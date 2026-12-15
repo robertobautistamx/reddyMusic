@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="shortcut_search"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="com.example.reddy_music.ACTION_SEARCH"
+            android:targetPackage="com.example.reddy_music"
+            android:targetClass="com.example.reddy_music.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_favorites"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_favorites">
+        <intent
+            android:action="com.example.reddy_music.ACTION_FAVORITES"
+            android:targetPackage="com.example.reddy_music"
+            android:targetClass="com.example.reddy_music.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_shuffle"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_shuffle">
+        <intent
+            android:action="com.example.reddy_music.ACTION_SHUFFLE"
+            android:targetPackage="com.example.reddy_music"
+            android:targetClass="com.example.reddy_music.MainActivity" />
+    </shortcut>
+</shortcuts>

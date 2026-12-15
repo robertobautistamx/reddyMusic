@@ -1,0 +1,472 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/audio/player_provider.dart';
+import '../../core/database/app_database.dart';
+import '../../core/database/database_provider.dart';
+import '../personalization/providers/personalization_provider.dart';
+import 'services/lyrics_service.dart';
+
+/// Pantalla completa de Letras con fondo dinámico, soporte real para
+/// metadatos embebidos, archivos `.lrc` / `.txt`, importación manual, edición,
+/// desplazamiento automático sincronizado, toque para adelantar, ajuste de
+/// sincronización y tamaño de texto.
+class LyricsScreen extends ConsumerStatefulWidget {
+  const LyricsScreen({super.key, this.trackOverride});
+
+  final Track? trackOverride;
+
+  @override
+  ConsumerState<LyricsScreen> createState() => _LyricsScreenState();
+}
+
+class _LyricsScreenState extends ConsumerState<LyricsScreen> {
+  final ScrollController _scrollController = ScrollController();
+  LoadedLyrics? _lyrics;
+  String? _loadedTrackId;
+  bool _loading = true;
+  bool _userDragging = false;
+  int _lastAutoScrolledIndex = -1;
+  int _offsetMs = 0;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadLyrics(Track track) async {
+    if (_loadedTrackId == track.id && !_loading) return;
+    _loadedTrackId = track.id;
+    setState(() {
+      _loading = true;
+      _lastAutoScrolledIndex = -1;
+    });
+    final loaded = await LyricsService.loadForTrack(
+      track: track,
+      lyricsDao: ref.read(lyricsDaoProvider),
+    );
+    if (!mounted || _loadedTrackId != track.id) return;
+    setState(() {
+      _lyrics = loaded;
+      _offsetMs = loaded?.offsetMs ?? 0;
+      _loading = false;
+    });
+  }
+
+  Future<void> _importLyricsFile(Track track) async {
+    final picked = await FilePicker.pickFiles(
+      dialogTitle: 'Importar archivo de letras (.lrc o .txt)',
+      type: FileType.custom,
+      allowedExtensions: const ['lrc', 'txt'],
+    );
+    final file = picked.firstOrNull;
+    if (file == null) return;
+
+    try {
+      final path = file.path;
+      final text = (path != null && path.isNotEmpty)
+          ? await File(path).readAsString()
+          : String.fromCharCodes(await file.readAsBytes());
+      final parsed = LyricsService.parse(text, source: 'imported');
+      await ref
+          .read(lyricsDaoProvider)
+          .saveLyrics(
+            trackId: track.id,
+            content: parsed.rawText,
+            isSynced: parsed.isSynced,
+            offsetMs: parsed.offsetMs,
+          );
+      setState(() {
+        _lyrics = parsed;
+        _offsetMs = parsed.offsetMs;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo leer el archivo: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _editLyricsDialog(Track track) async {
+    final controller = TextEditingController(text: _lyrics?.rawText ?? '');
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Editar letras'),
+        content: SizedBox(
+          width: 460,
+          child: TextField(
+            controller: controller,
+            maxLines: 14,
+            decoration: const InputDecoration(
+              hintText:
+                  'Pega texto plano o líneas LRC con tiempo, por ejemplo:\n[00:12.50] Primera línea...',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ),
+        actions: [
+          if (_lyrics != null)
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(''),
+              child: const Text('Eliminar'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (saved == null) return;
+
+    if (saved.trim().isEmpty) {
+      await ref.read(lyricsDaoProvider).deleteForTrack(track.id);
+      setState(() => _lyrics = null);
+      return;
+    }
+
+    final parsed = LyricsService.parse(
+      saved,
+      source: 'manual',
+      offsetMs: _offsetMs,
+    );
+    await ref
+        .read(lyricsDaoProvider)
+        .saveLyrics(
+          trackId: track.id,
+          content: parsed.rawText,
+          isSynced: parsed.isSynced,
+          offsetMs: _offsetMs,
+        );
+    setState(() => _lyrics = parsed);
+  }
+
+  Future<void> _adjustOffset(Track track, int deltaMs) async {
+    final next = (_offsetMs + deltaMs).clamp(-5000, 5000);
+    setState(() => _offsetMs = next);
+    if (_lyrics != null) {
+      await ref.read(lyricsDaoProvider).updateOffset(track.id, next);
+      setState(() {
+        _lyrics = LoadedLyrics(
+          rawText: _lyrics!.rawText,
+          lines: _lyrics!.lines,
+          isSynced: _lyrics!.isSynced,
+          source: _lyrics!.source,
+          offsetMs: next,
+        );
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final track =
+        widget.trackOverride ??
+        ref.watch(playerStateProvider.select((s) => s.currentTrack));
+    final palette = ref.watch(currentTrackPaletteProvider).asData?.value;
+    final prefs = ref.watch(activePersonalizationProvider);
+    final position = ref
+        .watch(playerPositionProvider)
+        .maybeWhen(data: (d) => d, orElse: () => Duration.zero);
+
+    if (track != null && _loadedTrackId != track.id) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadLyrics(track);
+      });
+    }
+
+    final bgTop = palette?.darkMuted ?? const Color(0xFF15161D);
+    final bgBottom =
+        palette?.dominant.withAlpha(110) ?? const Color(0xFF0A0B0F);
+
+    final activeIdx = _lyrics?.activeLineIndex(position) ?? -1;
+    if (activeIdx >= 0 &&
+        activeIdx != _lastAutoScrolledIndex &&
+        !_userDragging &&
+        _scrollController.hasClients) {
+      _lastAutoScrolledIndex = activeIdx;
+      final targetOffset = (activeIdx * 54.0 - 120.0).clamp(
+        0.0,
+        _scrollController.position.maxScrollExtent,
+      );
+      _scrollController.animateTo(
+        targetOffset,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              track?.title ?? 'Letras',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            if (track != null)
+              Text(
+                track.artist,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: Colors.white70),
+              ),
+          ],
+        ),
+        actions: [
+          if (track != null) ...[
+            IconButton(
+              tooltip: 'Importar archivo .lrc / .txt',
+              icon: const Icon(Icons.file_open_outlined),
+              onPressed: () => _importLyricsFile(track),
+            ),
+            IconButton(
+              tooltip: 'Editar letras',
+              icon: const Icon(Icons.edit_note_rounded),
+              onPressed: () => _editLyricsDialog(track),
+            ),
+          ],
+        ],
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bgTop, bgBottom, const Color(0xFF08090C)],
+          ),
+        ),
+        child: SafeArea(
+          child: track == null
+              ? const Center(
+                  child: Text(
+                    'No hay canción activa',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                )
+              : Column(
+                  children: [
+                    // --- Barra de controles de tamaño y sincronización ---
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.text_fields_rounded,
+                            color: Colors.white70,
+                            size: 18,
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: prefs.lyricsFontSize,
+                              min: 14,
+                              max: 28,
+                              activeColor: Colors.white,
+                              inactiveColor: Colors.white24,
+                              onChanged: (v) => ref
+                                  .read(personalizationProvider.notifier)
+                                  .modify((c) => c.copyWith(lyricsFontSize: v)),
+                            ),
+                          ),
+                          if (_lyrics?.isSynced ?? false) ...[
+                            IconButton(
+                              tooltip: 'Adelantar letras -0.25s',
+                              icon: const Icon(
+                                Icons.remove_circle_outline,
+                                color: Colors.white70,
+                                size: 20,
+                              ),
+                              onPressed: () => _adjustOffset(track, -250),
+                            ),
+                            Text(
+                              '${(_offsetMs / 1000).toStringAsFixed(2)}s',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Retrasar letras +0.25s',
+                              icon: const Icon(
+                                Icons.add_circle_outline,
+                                color: Colors.white70,
+                                size: 20,
+                              ),
+                              onPressed: () => _adjustOffset(track, 250),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: _loading
+                          ? const Center(
+                              child: Text(
+                                'Buscando letras locales...',
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                            )
+                          : (_lyrics == null || _lyrics!.isEmpty)
+                          ? _EmptyLyricsView(
+                              onImport: () => _importLyricsFile(track),
+                              onEdit: () => _editLyricsDialog(track),
+                            )
+                          : NotificationListener<ScrollNotification>(
+                              onNotification: (n) {
+                                if (n is ScrollStartNotification &&
+                                    n.dragDetails != null) {
+                                  _userDragging = true;
+                                } else if (n is ScrollEndNotification) {
+                                  Future<void>.delayed(
+                                    const Duration(seconds: 2),
+                                    () {
+                                      if (mounted) _userDragging = false;
+                                    },
+                                  );
+                                }
+                                return true; // Aísla el scroll para no interferir con gestos padre
+                              },
+                              child: ListView.builder(
+                                controller: _scrollController,
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  36,
+                                  24,
+                                  120,
+                                ),
+                                itemCount: _lyrics!.lines.length,
+                                itemBuilder: (context, index) {
+                                  final line = _lyrics!.lines[index];
+                                  final isCurrent =
+                                      _lyrics!.isSynced && index == activeIdx;
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: line.timestamp == null
+                                        ? null
+                                        : () => ref
+                                              .read(audioHandlerProvider)
+                                              .seek(line.timestamp!),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                        horizontal: 6,
+                                      ),
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: const Duration(
+                                          milliseconds: 220,
+                                        ),
+                                        style: TextStyle(
+                                          fontSize: isCurrent
+                                              ? prefs.lyricsFontSize + 2
+                                              : prefs.lyricsFontSize,
+                                          height: 1.45,
+                                          fontWeight: isCurrent
+                                              ? FontWeight.w800
+                                              : FontWeight.w500,
+                                          color: _lyrics!.isSynced
+                                              ? (isCurrent
+                                                    ? Colors.white
+                                                    : Colors.white.withAlpha(
+                                                        115,
+                                                      ))
+                                              : Colors.white.withAlpha(230),
+                                        ),
+                                        child: Text(line.text),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyLyricsView extends StatelessWidget {
+  const _EmptyLyricsView({required this.onImport, required this.onEdit});
+
+  final VoidCallback onImport;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.lyrics_outlined,
+                size: 52,
+                color: Colors.white60,
+              ),
+              const SizedBox(height: 14),
+              const Text(
+                'Sin letras disponibles',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'No se encontraron letras embebidas ni archivos .lrc/.txt junto a esta canción. Puedes importar un archivo o escribirla manualmente.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, height: 1.4),
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: onImport,
+                    icon: const Icon(Icons.file_open_outlined),
+                    label: const Text('Importar .LRC / .TXT'),
+                  ),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white38),
+                    ),
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Escribir letra'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
