@@ -47,7 +47,6 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
 
 class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   PageController? _pageController;
-  double _pageOffset = 0;
   int _lastSyncedQueueIndex = -1;
   bool _isProgrammaticJump = false;
   bool _controlsVisible = true;
@@ -63,37 +62,31 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         .currentIndex
         .clamp(0, 999999);
     _lastSyncedQueueIndex = initialIndex;
-    _pageOffset = initialIndex.toDouble();
-    _pageController = PageController(initialPage: initialIndex)
-      ..addListener(_onPageScroll);
-  }
-
-  void _onPageScroll() {
-    final c = _pageController;
-    if (c == null || !c.hasClients) return;
-    final next = c.page ?? _pageOffset;
-    if ((next - _pageOffset).abs() > 0.002 && mounted) {
-      setState(() => _pageOffset = next);
-    }
+    _pageController = PageController(initialPage: initialIndex);
   }
 
   @override
   void dispose() {
     _heartTimer?.cancel();
-    _pageController?.removeListener(_onPageScroll);
     _pageController?.dispose();
     super.dispose();
   }
 
-  void _precacheAdjacentCovers(List<Track> queue, int currentIndex) {
+  Future<void> _precacheAdjacentCovers(
+    List<Track> queue,
+    int currentIndex,
+  ) async {
     if (!mounted) return;
     for (final idx in [currentIndex - 1, currentIndex + 1]) {
       if (idx >= 0 && idx < queue.length) {
         final coverPath = queue[idx].coverPath;
         if (coverPath != null && coverPath.isNotEmpty) {
           final file = File(coverPath);
-          if (file.existsSync()) {
-            precacheImage(ResizeImage(FileImage(file), width: 420), context);
+          if (await file.exists() && mounted) {
+            await precacheImage(
+              ResizeImage(FileImage(file), width: 420),
+              context,
+            );
           }
         }
       }
@@ -107,7 +100,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _precacheAdjacentCovers(state.queue, state.currentIndex);
+      unawaited(_precacheAdjacentCovers(state.queue, state.currentIndex));
       final c = _pageController;
       if (c == null || !c.hasClients) return;
       final currentPage = (c.page ?? c.initialPage.toDouble()).round();
@@ -144,7 +137,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           .read(personalizationProvider.notifier)
           .modify((c) => c.copyWith(swipeHintSeen: true));
     }
-    _precacheAdjacentCovers(state.queue, newPage);
+    unawaited(_precacheAdjacentCovers(state.queue, newPage));
     ref.read(audioHandlerProvider).playAtIndex(newPage, autoPlay: true);
   }
 
@@ -198,9 +191,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         children: [
           Text(
             'Diseño del reproductor',
-            style: Theme.of(
-              ctx,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(ctx).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -223,9 +215,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           const SizedBox(height: 18),
           Text(
             'Cambio de canción por gestos',
-            style: Theme.of(
-              ctx,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(ctx).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -262,9 +253,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           children: [
             Text(
               'Velocidad de reproducción',
-              style: Theme.of(
-                ctx,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(ctx).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -301,9 +291,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           children: [
             Text(
               'Temporizador de apagado',
-              style: Theme.of(
-                ctx,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(ctx).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -437,18 +426,20 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               track.coverPath != null &&
               track.coverPath!.isNotEmpty)
             Positioned.fill(
-              child: Opacity(
-                opacity: 0.26,
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(
-                    sigmaX: prefs.playerBlurSigma.clamp(4, 34),
-                    sigmaY: prefs.playerBlurSigma.clamp(4, 34),
-                  ),
-                  child: Image.file(
-                    File(track.coverPath!),
-                    fit: BoxFit.cover,
-                    cacheWidth: 160,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              child: RepaintBoundary(
+                child: Opacity(
+                  opacity: 0.26,
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX: prefs.playerBlurSigma.clamp(4, 34),
+                      sigmaY: prefs.playerBlurSigma.clamp(4, 34),
+                    ),
+                    child: Image.file(
+                      File(track.coverPath!),
+                      fit: BoxFit.cover,
+                      cacheWidth: 160,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),
@@ -618,7 +609,31 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                     _handleUserPageChanged(page, state),
                                 itemBuilder: (context, index) {
                                   final itemTrack = state.queue[index];
-                                  final delta = _pageOffset - index;
+                                  final controller = _pageController!;
+                                  final stage = PlayerArtworkStage(
+                                    track: itemTrack,
+                                    designStyle: prefs.playerDesign,
+                                    isPlaying:
+                                        state.isPlaying &&
+                                        index == state.currentIndex,
+                                    accentColor: accentColor,
+                                    visualizerPrefs: prefs.visualizer,
+                                    reduceMotion: reduceMotion,
+                                    maxSize: artworkSize,
+                                    heroTag: index == state.currentIndex
+                                        ? 'now_playing_cover_${itemTrack.id}'
+                                        : null,
+                                    lyricsPreviewText: itemTrack.embeddedLyrics,
+                                    onOpenLyrics: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => LyricsScreen(
+                                            trackOverride: itemTrack,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
                                   return Center(
                                     child: GestureDetector(
                                       onTap: _touchLocked
@@ -643,37 +658,33 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                               context,
                                               itemTrack,
                                             ),
-                                      child: MotionEffects.transformPageItem(
-                                        context: context,
-                                        effect: prefs.motion.trackChangeEffect,
-                                        prefs: prefs.motion,
-                                        delta: delta,
-                                        reduceMotion: reduceMotion,
-                                        child: PlayerArtworkStage(
-                                          track: itemTrack,
-                                          designStyle: prefs.playerDesign,
-                                          isPlaying:
-                                              state.isPlaying &&
-                                              index == state.currentIndex,
-                                          accentColor: accentColor,
-                                          visualizerPrefs: prefs.visualizer,
-                                          reduceMotion: reduceMotion,
-                                          maxSize: artworkSize,
-                                          heroTag: index == state.currentIndex
-                                              ? 'now_playing_cover_${itemTrack.id}'
-                                              : null,
-                                          lyricsPreviewText:
-                                              itemTrack.embeddedLyrics,
-                                          onOpenLyrics: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute<void>(
-                                                builder: (_) => LyricsScreen(
-                                                  trackOverride: itemTrack,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
+                                      child: AnimatedBuilder(
+                                        animation: controller,
+                                        child: stage,
+                                        builder: (context, child) {
+                                          final page =
+                                              controller.positions.length ==
+                                                      1 &&
+                                                  controller
+                                                      .position
+                                                      .hasContentDimensions
+                                              ? (controller.page ??
+                                                    controller.initialPage
+                                                        .toDouble())
+                                              : controller.initialPage
+                                                    .toDouble();
+                                          return MotionEffects.transformPageItem(
+                                            context: context,
+                                            effect:
+                                                prefs.motion.trackChangeEffect,
+                                            prefs: prefs.motion,
+                                            delta: page - index,
+                                            reduceMotion: reduceMotion,
+                                            child:
+                                                child ??
+                                                const SizedBox.shrink(),
+                                          );
+                                        },
                                       ),
                                     ),
                                   );

@@ -13,7 +13,6 @@ import '../library/screens/album_detail_screen.dart';
 import '../library/screens/artist_detail_screen.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/providers/personalization_provider.dart';
-import '../playlists/models/playlist_models.dart';
 import '../playlists/providers/playlists_providers.dart';
 import '../playlists/screens/playlist_detail_screen.dart';
 import '../playlists/widgets/playlist_cover_mosaic.dart';
@@ -49,27 +48,9 @@ class HomeScreen extends ConsumerWidget {
     final cs = theme.colorScheme;
     final strings = ref.watch(appStringsProvider);
     final prefs = ref.watch(activePersonalizationProvider);
-
-    final allTracks =
-        ref.watch(allActiveTracksProvider).asData?.value ?? const [];
-    final recentlyPlayed =
-        ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const [];
-    final favorites =
-        ref.watch(allFavoritesTracksProvider).asData?.value ?? const [];
-    final recentlyAdded =
-        ref.watch(libraryRecentTracksProvider).asData?.value ?? const [];
-    final mostPlayed =
-        ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
-    final forgotten =
-        ref.watch(libraryForgottenTracksProvider).asData?.value ?? const [];
-    final albums = ref.watch(libraryAlbumsProvider).asData?.value ?? const [];
-    final artists = ref.watch(libraryArtistsProvider).asData?.value ?? const [];
-    final playlists =
-        ref.watch(playlistsSummaryProvider).asData?.value ?? const [];
-    final currentTrack = ref.watch(
-      playerStateProvider.select((s) => s.currentTrack),
+    final totalTracks = ref.watch(
+      allActiveTracksProvider.select((v) => v.asData?.value.length ?? 0),
     );
-    final isPlaying = ref.watch(playerStateProvider.select((s) => s.isPlaying));
 
     final visibleSections = [
       for (final id in prefs.homeSectionOrder)
@@ -88,9 +69,9 @@ class HomeScreen extends ConsumerWidget {
                 letterSpacing: -0.4,
               ),
             ),
-            if (allTracks.isNotEmpty)
+            if (totalTracks > 0)
               Text(
-                '${allTracks.length} canciones en tu dispositivo',
+                '$totalTracks canciones en tu dispositivo',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: cs.onSurfaceVariant,
                 ),
@@ -120,7 +101,7 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: allTracks.isEmpty
+      body: totalTracks == 0
           ? _EmptyHomeLibrary(onOpenSettings: onOpenSettings)
           : CustomScrollView(
               slivers: [
@@ -160,24 +141,17 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // --- Secciones dinámicas según orden y visibilidad del usuario ---
+                // --- Secciones dinámicas aisladas para evitar rebuilds globales ---
                 for (final sectionId in visibleSections)
-                  ..._buildSectionSlivers(
-                    context: context,
-                    ref: ref,
-                    sectionId: sectionId,
-                    compact: prefs.homeCompactCards,
-                    currentTrack: currentTrack,
-                    isPlaying: isPlaying,
-                    allTracks: allTracks,
-                    recentlyPlayed: recentlyPlayed,
-                    favorites: favorites,
-                    recentlyAdded: recentlyAdded,
-                    mostPlayed: mostPlayed,
-                    forgotten: forgotten,
-                    albums: albums,
-                    artists: artists,
-                    playlists: playlists,
+                  SliverToBoxAdapter(
+                    child: RepaintBoundary(
+                      child: _HomeSectionBlock(
+                        sectionId: sectionId,
+                        compact: prefs.homeCompactCards,
+                        onOpenLibrary: onOpenLibrary,
+                        onOpenPlaylists: onOpenPlaylists,
+                      ),
+                    ),
                   ),
 
                 const SliverToBoxAdapter(child: SizedBox(height: 28)),
@@ -185,116 +159,131 @@ class HomeScreen extends ConsumerWidget {
             ),
     );
   }
+}
 
-  List<Widget> _buildSectionSlivers({
-    required BuildContext context,
-    required WidgetRef ref,
-    required HomeSectionId sectionId,
-    required bool compact,
-    required Track? currentTrack,
-    required bool isPlaying,
-    required List<Track> allTracks,
-    required List<Track> recentlyPlayed,
-    required List<Track> favorites,
-    required List<Track> recentlyAdded,
-    required List<Track> mostPlayed,
-    required List<Track> forgotten,
-    required List<AlbumSummary> albums,
-    required List<ArtistSummary> artists,
-    required List<PlaylistSummary> playlists,
-  }) {
+/// Bloque aislado de una sección de Inicio.
+///
+/// Cada sección observa exclusivamente sus propios providers, evitando
+/// reconstruir la pantalla completa cuando cambia la pista activa o SQLite.
+class _HomeSectionBlock extends ConsumerWidget {
+  const _HomeSectionBlock({
+    required this.sectionId,
+    required this.compact,
+    required this.onOpenLibrary,
+    required this.onOpenPlaylists,
+  });
+
+  final HomeSectionId sectionId;
+  final bool compact;
+  final VoidCallback onOpenLibrary;
+  final VoidCallback onOpenPlaylists;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     switch (sectionId) {
       case HomeSectionId.continueListening:
+        final currentTrack = ref.watch(
+          playerStateProvider.select((s) => s.currentTrack),
+        );
+        final isPlaying = ref.watch(
+          playerStateProvider.select((s) => s.isPlaying),
+        );
+        final recentlyPlayed =
+            ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const [];
         final resumeTrack = currentTrack ?? recentlyPlayed.firstOrNull;
-        if (resumeTrack == null) return const [];
-        return [
-          SliverToBoxAdapter(
-            child: _ContinueListeningBanner(
-              track: resumeTrack,
-              isPlaying: currentTrack?.id == resumeTrack.id && isPlaying,
-              onPlay: () {
-                final handler = ref.read(audioHandlerProvider);
-                if (currentTrack?.id == resumeTrack.id) {
-                  handler.togglePlayPause();
-                } else {
-                  handler.playQueue(
-                    recentlyPlayed.isNotEmpty ? recentlyPlayed : allTracks,
-                    initialIndex: recentlyPlayed.isNotEmpty ? 0 : 0,
-                  );
-                }
-              },
-            ),
-          ),
-        ];
+        if (resumeTrack == null) return const SizedBox.shrink();
+        return _ContinueListeningBanner(
+          track: resumeTrack,
+          isPlaying: currentTrack?.id == resumeTrack.id && isPlaying,
+          onPlay: () {
+            final handler = ref.read(audioHandlerProvider);
+            if (currentTrack?.id == resumeTrack.id) {
+              handler.togglePlayPause();
+            } else {
+              final allTracks =
+                  ref.read(allActiveTracksProvider).asData?.value ?? const [];
+              handler.playQueue(
+                recentlyPlayed.isNotEmpty ? recentlyPlayed : allTracks,
+                initialIndex: 0,
+              );
+            }
+          },
+        );
 
       case HomeSectionId.quickShuffle:
-        if (allTracks.length < 2) return const [];
-        return [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: () {
-                        final copy = List<Track>.of(allTracks)..shuffle();
-                        ref.read(audioHandlerProvider).playQueue(copy);
-                      },
-                      icon: const Icon(Icons.shuffle_rounded, size: 19),
-                      label: const Text('Mezcla aleatoria'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: onOpenLibrary,
-                      icon: const Icon(Icons.library_music_outlined, size: 19),
-                      label: const Text('Ver biblioteca'),
-                    ),
-                  ),
-                ],
+        final totalTracks = ref.watch(
+          allActiveTracksProvider.select((v) => v.asData?.value.length ?? 0),
+        );
+        if (totalTracks < 2) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: () {
+                    final allTracks =
+                        ref.read(allActiveTracksProvider).asData?.value ??
+                        const <Track>[];
+                    if (allTracks.isEmpty) return;
+                    final copy = List<Track>.of(allTracks)..shuffle();
+                    ref.read(audioHandlerProvider).playQueue(copy);
+                  },
+                  icon: const Icon(Icons.shuffle_rounded, size: 19),
+                  label: const Text('Mezcla aleatoria'),
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onOpenLibrary,
+                  icon: const Icon(Icons.library_music_outlined, size: 19),
+                  label: const Text('Ver biblioteca'),
+                ),
+              ),
+            ],
           ),
-        ];
+        );
 
       case HomeSectionId.recentlyPlayed:
-        if (recentlyPlayed.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        final recentlyPlayed =
+            ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const [];
+        if (recentlyPlayed.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: recentlyPlayed.take(15).toList(),
           compact: compact,
         );
 
       case HomeSectionId.favorites:
-        if (favorites.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        final favorites =
+            ref.watch(allFavoritesTracksProvider).asData?.value ?? const [];
+        if (favorites.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: favorites.take(15).toList(),
           compact: compact,
         );
 
       case HomeSectionId.recentlyAdded:
-        if (recentlyAdded.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        final recentlyAdded =
+            ref.watch(libraryRecentTracksProvider).asData?.value ?? const [];
+        if (recentlyAdded.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: recentlyAdded.take(15).toList(),
           compact: compact,
         );
 
       case HomeSectionId.topArtists:
-        if (artists.isEmpty) return const [];
-        return [
-          SliverToBoxAdapter(child: _SectionHeader(title: sectionId.label)),
-          SliverToBoxAdapter(
-            child: SizedBox(
+        final artists =
+            ref.watch(libraryArtistsProvider).asData?.value ?? const [];
+        if (artists.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeader(title: sectionId.label),
+            SizedBox(
               height: compact ? 106 : 124,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -317,15 +306,18 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-          ),
-        ];
+          ],
+        );
 
       case HomeSectionId.recentAlbums:
-        if (albums.isEmpty) return const [];
-        return [
-          SliverToBoxAdapter(child: _SectionHeader(title: sectionId.label)),
-          SliverToBoxAdapter(
-            child: SizedBox(
+        final albums =
+            ref.watch(libraryAlbumsProvider).asData?.value ?? const [];
+        if (albums.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeader(title: sectionId.label),
+            SizedBox(
               height: compact ? 174 : 204,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -368,9 +360,9 @@ class HomeScreen extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                         ],
@@ -380,21 +372,22 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-          ),
-        ];
+          ],
+        );
 
       case HomeSectionId.playlists:
-        if (playlists.isEmpty) return const [];
-        return [
-          SliverToBoxAdapter(
-            child: _SectionHeader(
+        final playlists =
+            ref.watch(playlistsSummaryProvider).asData?.value ?? const [];
+        if (playlists.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeader(
               title: sectionId.label,
               actionLabel: 'Ver todas',
               onAction: onOpenPlaylists,
             ),
-          ),
-          SliverToBoxAdapter(
-            child: SizedBox(
+            SizedBox(
               height: compact ? 166 : 194,
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -438,9 +431,9 @@ class HomeScreen extends ConsumerWidget {
                             '${pl.trackCount} pistas',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                         ],
@@ -450,38 +443,38 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
             ),
-          ),
-        ];
+          ],
+        );
 
       case HomeSectionId.mostPlayed:
-        if (mostPlayed.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        final mostPlayed =
+            ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
+        if (mostPlayed.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: mostPlayed.take(15).toList(),
           compact: compact,
         );
 
       case HomeSectionId.discoverLibrary:
+        final allTracks =
+            ref.watch(allActiveTracksProvider).asData?.value ?? const [];
         final now = DateTime.now();
         final rng = math.Random(now.year * 1000 + now.month * 31 + now.day);
         final pool = List<Track>.of(allTracks)..shuffle(rng);
         final pick = pool.take(12).toList();
-        if (pick.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        if (pick.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: pick,
           compact: compact,
         );
 
       case HomeSectionId.forgottenTracks:
-        if (forgotten.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        final forgotten =
+            ref.watch(libraryForgottenTracksProvider).asData?.value ?? const [];
+        if (forgotten.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: forgotten.take(12).toList(),
           compact: compact,
@@ -490,38 +483,50 @@ class HomeScreen extends ConsumerWidget {
       case HomeSectionId.localRecommendations:
         // Recomendaciones 100 % locales: canciones del mismo artista o género
         // que tus temas más escuchados o favoritos.
+        final mostPlayed =
+            ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
+        final favorites =
+            ref.watch(allFavoritesTracksProvider).asData?.value ?? const [];
         final seedArtists = <String>{
           for (final t in mostPlayed.take(5)) t.artist,
           for (final t in favorites.take(5)) t.artist,
         };
-        if (seedArtists.isEmpty) return const [];
+        if (seedArtists.isEmpty) return const SizedBox.shrink();
+        final allTracks =
+            ref.watch(allActiveTracksProvider).asData?.value ?? const [];
         final recs = allTracks
             .where((t) => seedArtists.contains(t.artist))
             .take(14)
             .toList();
-        if (recs.isEmpty) return const [];
-        return _trackCarouselSliver(
-          context: context,
-          ref: ref,
+        if (recs.isEmpty) return const SizedBox.shrink();
+        return _TrackCarouselSection(
           title: sectionId.label,
           tracks: recs,
           compact: compact,
         );
     }
   }
+}
 
-  List<Widget> _trackCarouselSliver({
-    required BuildContext context,
-    required WidgetRef ref,
-    required String title,
-    required List<Track> tracks,
-    required bool compact,
-  }) {
+class _TrackCarouselSection extends ConsumerWidget {
+  const _TrackCarouselSection({
+    required this.title,
+    required this.tracks,
+    required this.compact,
+  });
+
+  final String title;
+  final List<Track> tracks;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final cardSize = compact ? 118.0 : 144.0;
-    return [
-      SliverToBoxAdapter(child: _SectionHeader(title: title)),
-      SliverToBoxAdapter(
-        child: SizedBox(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionHeader(title: title),
+        SizedBox(
           height: cardSize + 54,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -551,9 +556,8 @@ class HomeScreen extends ConsumerWidget {
                         track.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       Text(
                         track.artist,
@@ -570,8 +574,8 @@ class HomeScreen extends ConsumerWidget {
             },
           ),
         ),
-      ),
-    ];
+      ],
+    );
   }
 }
 
@@ -593,10 +597,8 @@ class _SectionHeader extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
             ),
           ),
           if (actionLabel != null && onAction != null)
@@ -776,10 +778,8 @@ class _ArtistPillCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface),
             ),
           ],
         ),

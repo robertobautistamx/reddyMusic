@@ -81,6 +81,37 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA journal_mode = WAL');
+      await customStatement('PRAGMA synchronous = NORMAL');
+      await customStatement('PRAGMA temp_store = MEMORY');
+      await customStatement('PRAGMA cache_size = -16000');
+
+      // Índices compuestos idempotentes para acelerar filtros y agrupaciones
+      // frecuentes de biblioteca e historial sin alterar schemaVersion.
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_tracks_active_title '
+        'ON tracks (is_missing, title)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_tracks_active_favorite '
+        'ON tracks (is_missing, is_favorite)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_tracks_active_play_count '
+        'ON tracks (is_missing, play_count DESC)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_tracks_active_added_at '
+        'ON tracks (is_missing, added_at DESC)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_tracks_active_genre '
+        'ON tracks (is_missing, genre)',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_playback_events_track_played '
+        'ON playback_events (track_id, played_at DESC)',
+      );
     },
   );
 

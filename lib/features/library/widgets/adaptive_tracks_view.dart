@@ -41,24 +41,17 @@ class AdaptiveTracksView extends ConsumerStatefulWidget {
 
 class _AdaptiveTracksViewState extends ConsumerState<AdaptiveTracksView> {
   PageController? _coverFlowController;
-  double _coverFlowPage = 0;
+  final ValueNotifier<int> _coverFlowIndex = ValueNotifier<int>(0);
 
   @override
   void dispose() {
     _coverFlowController?.dispose();
+    _coverFlowIndex.dispose();
     super.dispose();
   }
 
   PageController _ensureCoverFlowController() {
-    _coverFlowController ??= PageController(viewportFraction: 0.68)
-      ..addListener(() {
-        if (mounted && _coverFlowController!.hasClients) {
-          setState(() {
-            _coverFlowPage = _coverFlowController!.page ?? 0;
-          });
-        }
-      });
-    return _coverFlowController!;
+    return _coverFlowController ??= PageController(viewportFraction: 0.68);
   }
 
   @override
@@ -430,8 +423,6 @@ class _AdaptiveTracksViewState extends ConsumerState<AdaptiveTracksView> {
     bool reduceMotion,
   ) {
     final controller = _ensureCoverFlowController();
-    final activeIdx = _coverFlowPage.round().clamp(0, widget.tracks.length - 1);
-    final activeTrack = widget.tracks[activeIdx];
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -442,77 +433,93 @@ class _AdaptiveTracksViewState extends ConsumerState<AdaptiveTracksView> {
           child: PageView.builder(
             controller: controller,
             itemCount: widget.tracks.length,
+            onPageChanged: (index) => _coverFlowIndex.value = index,
             itemBuilder: (context, index) {
               final track = widget.tracks[index];
-              final delta = _coverFlowPage - index;
+              final card = GestureDetector(
+                onTap: () => ref
+                    .read(audioHandlerProvider)
+                    .playQueue(widget.tracks, initialIndex: index),
+                onLongPress: () => showTrackInfoSheet(context, track),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(config.coverRadius + 4),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: TrackCover(
+                      coverPath: track.coverPath,
+                      size: 260,
+                      borderRadius: config.coverRadius + 4,
+                      iconSize: 64,
+                    ),
+                  ),
+                ),
+              );
               return Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 6,
                   vertical: 16,
                 ),
-                child: MotionEffects.transformPageItem(
-                  context: context,
-                  effect: ScrollEffectType.coverFlow,
-                  prefs: motion,
-                  delta: delta,
-                  reduceMotion: reduceMotion,
-                  child: GestureDetector(
-                    onTap: () => ref
-                        .read(audioHandlerProvider)
-                        .playQueue(widget.tracks, initialIndex: index),
-                    onLongPress: () => showTrackInfoSheet(context, track),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        config.coverRadius + 4,
-                      ),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: TrackCover(
-                          coverPath: track.coverPath,
-                          size: 260,
-                          borderRadius: config.coverRadius + 4,
-                          iconSize: 64,
-                        ),
-                      ),
-                    ),
-                  ),
+                child: AnimatedBuilder(
+                  animation: controller,
+                  child: card,
+                  builder: (context, child) {
+                    final page =
+                        controller.positions.length == 1 &&
+                            controller.position.hasContentDimensions
+                        ? (controller.page ?? controller.initialPage.toDouble())
+                        : controller.initialPage.toDouble();
+                    return MotionEffects.transformPageItem(
+                      context: context,
+                      effect: ScrollEffectType.coverFlow,
+                      prefs: motion,
+                      delta: page - index,
+                      reduceMotion: reduceMotion,
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
                 ),
               );
             },
           ),
         ),
         const SizedBox(height: 10),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              Text(
-                activeTrack.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ValueListenableBuilder<int>(
+          valueListenable: _coverFlowIndex,
+          builder: (context, rawIdx, _) {
+            final activeIdx = rawIdx.clamp(0, widget.tracks.length - 1);
+            final activeTrack = widget.tracks[activeIdx];
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  Text(
+                    activeTrack.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${activeTrack.artist} · ${activeTrack.album}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.tonalIcon(
+                    onPressed: () => ref
+                        .read(audioHandlerProvider)
+                        .playQueue(widget.tracks, initialIndex: activeIdx),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('Reproducir selección'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                '${activeTrack.artist} · ${activeTrack.album}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: () => ref
-                    .read(audioHandlerProvider)
-                    .playQueue(widget.tracks, initialIndex: activeIdx),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Reproducir selección'),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ],
     );

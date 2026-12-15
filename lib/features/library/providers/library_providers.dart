@@ -61,7 +61,7 @@ final librarySongsProvider = StreamProvider<List<Track>>((ref) {
 });
 
 /// Stream reactivo de canciones marcadas como favoritas.
-final libraryFavoritesProvider = StreamProvider<List<Track>>((ref) {
+final libraryFavoritesProvider = StreamProvider.autoDispose<List<Track>>((ref) {
   final dao = ref.watch(tracksDaoProvider);
   final query = ref.watch(librarySearchQueryProvider);
   final sort = ref.watch(librarySortOptionProvider);
@@ -101,17 +101,23 @@ final libraryNeverPlayedProvider = StreamProvider<List<Track>>((ref) {
 });
 
 /// Stream reactivo de canciones reproducidas recientemente.
-final libraryRecentlyPlayedProvider = StreamProvider<List<Track>>((ref) {
+final libraryRecentlyPlayedProvider = StreamProvider.autoDispose<List<Track>>((
+  ref,
+) {
   return ref.watch(tracksDaoProvider).watchRecentlyPlayedTracks(limit: 30);
 });
 
 /// Stream reactivo de canciones reproducidas en los últimos 7 días.
-final libraryPlayedThisWeekProvider = StreamProvider<List<Track>>((ref) {
+final libraryPlayedThisWeekProvider = StreamProvider.autoDispose<List<Track>>((
+  ref,
+) {
   return ref.watch(tracksDaoProvider).watchPlayedInLastDays(7);
 });
 
 /// Stream reactivo de canciones que hace >30 días no se escuchan.
-final libraryForgottenTracksProvider = StreamProvider<List<Track>>((ref) {
+final libraryForgottenTracksProvider = StreamProvider.autoDispose<List<Track>>((
+  ref,
+) {
   return ref.watch(tracksDaoProvider).watchForgottenTracks();
 });
 
@@ -130,7 +136,9 @@ final libraryArtistsProvider = StreamProvider<List<ArtistSummary>>((ref) {
 });
 
 /// Stream reactivo de géneros agrupados por SQLite.
-final libraryGenresProvider = StreamProvider<List<GenreSummary>>((ref) {
+final libraryGenresProvider = StreamProvider.autoDispose<List<GenreSummary>>((
+  ref,
+) {
   final dao = ref.watch(tracksDaoProvider);
   final query = ref.watch(librarySearchQueryProvider);
   return dao.watchGenres(query: query);
@@ -144,33 +152,25 @@ final libraryFoldersProvider = StreamProvider<List<FolderSummary>>((ref) {
 });
 
 /// Stream reactivo de las canciones pertenecientes a un álbum específico.
-final albumTracksProvider = StreamProvider.family<List<Track>, String>((
-  ref,
-  albumName,
-) {
-  return ref.watch(tracksDaoProvider).watchTracksByAlbum(albumName);
-});
+final albumTracksProvider = StreamProvider.autoDispose
+    .family<List<Track>, String>((ref, albumName) {
+      return ref.watch(tracksDaoProvider).watchTracksByAlbum(albumName);
+    });
 
 /// Stream reactivo de las canciones pertenecientes a un artista específico.
-final artistTracksProvider = StreamProvider.family<List<Track>, String>((
-  ref,
-  artistName,
-) {
-  return ref.watch(tracksDaoProvider).watchTracksByArtist(artistName);
-});
+final artistTracksProvider = StreamProvider.autoDispose
+    .family<List<Track>, String>((ref, artistName) {
+      return ref.watch(tracksDaoProvider).watchTracksByArtist(artistName);
+    });
 
 /// Stream reactivo de las canciones pertenecientes a un género específico.
-final genreTracksProvider = StreamProvider.family<List<Track>, String>((
-  ref,
-  genreName,
-) {
-  return ref.watch(tracksDaoProvider).watchTracksByGenre(genreName);
-});
+final genreTracksProvider = StreamProvider.autoDispose
+    .family<List<Track>, String>((ref, genreName) {
+      return ref.watch(tracksDaoProvider).watchTracksByGenre(genreName);
+    });
 
 /// Stream reactivo de las canciones ubicadas en una carpeta específica.
-final folderTracksProvider = StreamProvider.family<List<Track>, String>((
-  ref,
-  folderPath,
-) {
-  return ref.watch(tracksDaoProvider).watchTracksByFolder(folderPath);
-});
+final folderTracksProvider = StreamProvider.autoDispose
+    .family<List<Track>, String>((ref, folderPath) {
+      return ref.watch(tracksDaoProvider).watchTracksByFolder(folderPath);
+    });

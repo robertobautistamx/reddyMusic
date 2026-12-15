@@ -213,6 +213,16 @@ class _VisualizerPainter extends CustomPainter {
 
   void _paintWaves(Canvas canvas, Size size, {required bool neon}) {
     final layers = neon ? 3 : 2;
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = neon ? 2.4 : 2.0;
+    final glowPaint = neon
+        ? (Paint()
+            ..style = PaintingStyle.stroke
+            ..color = primaryColor.withValues(alpha: 0.24)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6))
+        : null;
+
     for (var layer = 0; layer < layers; layer++) {
       final path = Path();
       final midY = size.height * 0.5;
@@ -236,23 +246,12 @@ class _VisualizerPainter extends CustomPainter {
           path.lineTo(x, y);
         }
       }
-      if (neon) {
-        canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 6.0 - layer
-            ..color = primaryColor.withValues(alpha: 0.24)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-        );
+      if (glowPaint != null) {
+        glowPaint.strokeWidth = 6.0 - layer;
+        canvas.drawPath(path, glowPaint);
       }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = neon ? 2.4 : 2.0
-          ..color = layer == 0 ? primaryColor : secondaryColor,
-      );
+      strokePaint.color = layer == 0 ? primaryColor : secondaryColor;
+      canvas.drawPath(path, strokePaint);
     }
   }
 
@@ -267,14 +266,13 @@ class _VisualizerPainter extends CustomPainter {
 
     for (var i = 0; i < rays; i++) {
       final angle = (i / rays) * math.pi * 2 + phase * 0.25;
+      final cosA = math.cos(angle);
+      final sinA = math.sin(angle);
       final len = baseR * 0.95 * _energy(i, rays);
-      final p1 = Offset(
-        center.dx + math.cos(angle) * baseR,
-        center.dy + math.sin(angle) * baseR,
-      );
+      final p1 = Offset(center.dx + cosA * baseR, center.dy + sinA * baseR);
       final p2 = Offset(
-        center.dx + math.cos(angle) * (baseR + len),
-        center.dy + math.sin(angle) * (baseR + len),
+        center.dx + cosA * (baseR + len),
+        center.dy + sinA * (baseR + len),
       );
       canvas.drawLine(p1, p2, paint);
     }
@@ -282,6 +280,7 @@ class _VisualizerPainter extends CustomPainter {
 
   void _paintParticles(Canvas canvas, Size size) {
     const count = 26;
+    final paint = Paint();
     for (var i = 0; i < count; i++) {
       final t = i / count;
       final x = t * size.width;
@@ -290,11 +289,8 @@ class _VisualizerPainter extends CustomPainter {
           size.height * (0.85 - e * 0.72) +
           math.sin(phase * 2 + i) * (active ? 5 : 0);
       final r = (2.5 + e * 5.0 * intensity).clamp(2.0, 8.0);
-      canvas.drawCircle(
-        Offset(x, y),
-        r,
-        Paint()..color = i.isEven ? primaryColor : secondaryColor,
-      );
+      paint.color = i.isEven ? primaryColor : secondaryColor;
+      canvas.drawCircle(Offset(x, y), r, paint);
     }
   }
 
@@ -317,18 +313,15 @@ class _VisualizerPainter extends CustomPainter {
   void _paintPulse(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final maxR = math.min(size.width, size.height) * 0.46;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
     for (var ring = 0; ring < 3; ring++) {
       final progress = ((phase / (2 * math.pi)) + ring / 3) % 1.0;
       final radius = maxR * (0.35 + (active ? progress : 0.25) * 0.65);
       final alpha = active ? (1.0 - progress) * 0.65 : 0.2;
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..color = primaryColor.withValues(alpha: alpha.clamp(0.05, 0.8)),
-      );
+      paint.color = primaryColor.withValues(alpha: alpha.clamp(0.05, 0.8));
+      canvas.drawCircle(center, radius, paint);
     }
   }
 

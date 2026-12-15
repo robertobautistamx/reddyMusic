@@ -205,27 +205,27 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
         );
 
       case PlayerDesignStyle.translucentGlass:
+        final glassCard = Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white.withAlpha(24),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withAlpha(48)),
+          ),
+          child: TrackCover(
+            coverPath: widget.track.coverPath,
+            size: size * 0.86,
+            borderRadius: 14,
+            iconSize: 60,
+            heroTag: widget.heroTag,
+          ),
+        );
+        if (widget.reduceMotion) return glassCard;
         return ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: BackdropFilter(
-            filter: widget.reduceMotion
-                ? ImageFilter.blur(sigmaX: 0, sigmaY: 0)
-                : ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(24),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withAlpha(48)),
-              ),
-              child: TrackCover(
-                coverPath: widget.track.coverPath,
-                size: size * 0.86,
-                borderRadius: 14,
-                iconSize: 60,
-                heroTag: widget.heroTag,
-              ),
-            ),
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: glassCard,
           ),
         );
 
@@ -379,8 +379,7 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
                 Expanded(
                   child: Center(
                     child: Text(
-                      widget.lyricsPreviewText ??
-                          'Toca aquí para abrir, importar o editar la letra de esta canción.',
+                      widget.lyricsPreviewText ?? 'Toca aquí para abrir, importar o editar la letra de esta canción.',
                       maxLines: 7,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

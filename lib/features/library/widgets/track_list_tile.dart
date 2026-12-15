@@ -55,11 +55,14 @@ class TrackListTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tokens = ReddyColorTokens.of(context);
-    final currentTrackId = ref.watch(
-      playerStateProvider.select((s) => s.currentTrack?.id),
+    final isCurrentTrack = ref.watch(
+      playerStateProvider.select((s) => s.currentTrack?.id == track.id),
     );
-    final isPlaying = ref.watch(playerStateProvider.select((s) => s.isPlaying));
-    final isCurrentTrack = currentTrackId == track.id;
+    final isPlaying = ref.watch(
+      playerStateProvider.select(
+        (s) => showTrackNumber && s.currentTrack?.id == track.id && s.isPlaying,
+      ),
+    );
 
     final subtitleParts = <String>[
       if (showArtist) track.artist,

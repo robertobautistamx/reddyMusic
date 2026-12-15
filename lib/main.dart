@@ -21,6 +21,12 @@ import 'shared/widgets/responsive_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Acota la caché de bitmaps decodificados para mantener scroll fluido sin
+  // picos de memoria ni presión de GC en bibliotecas con miles de portadas.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 250
+    ..maximumSizeBytes = 64 << 20;
+
   // En Windows y Linux usamos libmpv (LGPL v3) como backend de just_audio.
   // En Android e iOS just_audio utiliza ExoPlayer y AVPlayer nativos.
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
@@ -74,7 +80,9 @@ class ReddyMusicApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(activePersonalizationProvider);
-    final dynamicPalette = ref.watch(currentTrackPaletteProvider).asData?.value;
+    final dynamicPalette = prefs.useDynamicCoverColors
+        ? ref.watch(currentTrackPaletteProvider).asData?.value
+        : null;
 
     final themeMode = switch (prefs.themePreset) {
       ThemePresetId.system => ThemeMode.system,

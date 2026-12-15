@@ -13,6 +13,12 @@ import '../../features/personalization/models/personalization_models.dart';
 /// - Los parámetros configurables: intensidad, velocidad, duración, dirección,
 ///   profundidad y desenfoque.
 abstract final class MotionEffects {
+  static Widget _maybeOpacity(double opacity, Widget child) {
+    final clamped = opacity.clamp(0.0, 1.0);
+    if (clamped >= 0.995) return child;
+    return Opacity(opacity: clamped, child: child);
+  }
+
   /// Construye una transición para [AnimatedSwitcher] o vistas de cambio de pista
   /// aplicando cualquiera de los 18 [ScrollEffectType].
   static Widget buildTransition({
@@ -36,6 +42,10 @@ abstract final class MotionEffects {
       animation: animation,
       child: child,
       builder: (context, builtChild) {
+        final safeChild = builtChild ?? const SizedBox.shrink();
+        if (animation.value >= 0.999) {
+          return safeChild;
+        }
         final t = Curves.easeOutCubic.transform(
           animation.value.clamp(0.0, 1.0),
         );
@@ -48,45 +58,45 @@ abstract final class MotionEffects {
               opacity: animation,
               child: Transform.translate(
                 offset: Offset(0, inv * 10 * intensity * dir),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.cascade:
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
+            return _maybeOpacity(
+              t,
+              Transform.translate(
                 offset: Offset(0, inv * 28 * intensity * dir),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.fade:
-            return Opacity(opacity: t, child: builtChild);
+            return _maybeOpacity(t, safeChild);
 
           case ScrollEffectType.scale:
             final s = 1.0 - (0.12 * intensity * inv);
-            return Opacity(
-              opacity: t.clamp(0.0, 1.0),
-              child: Transform.scale(scale: s, child: builtChild),
+            return _maybeOpacity(
+              t,
+              Transform.scale(scale: s, child: safeChild),
             );
 
           case ScrollEffectType.parallax:
-            return Opacity(
-              opacity: (0.4 + 0.6 * t).clamp(0.0, 1.0),
-              child: Transform.translate(
+            return _maybeOpacity(
+              0.4 + 0.6 * t,
+              Transform.translate(
                 offset: Offset(inv * 42 * intensity * dir, 0),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.stack:
             final s = 0.88 + 0.12 * t;
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
+            return _maybeOpacity(
+              t,
+              Transform.translate(
                 offset: Offset(0, inv * 32 * intensity * dir),
-                child: Transform.scale(scale: s, child: builtChild),
+                child: Transform.scale(scale: s, child: safeChild),
               ),
             );
 
@@ -95,12 +105,12 @@ abstract final class MotionEffects {
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0014 * (0.5 + depth))
               ..rotateY(angle);
-            return Opacity(
-              opacity: (0.35 + 0.65 * t).clamp(0.0, 1.0),
-              child: Transform(
+            return _maybeOpacity(
+              0.35 + 0.65 * t,
+              Transform(
                 alignment: Alignment.center,
                 transform: matrix,
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
@@ -112,12 +122,12 @@ abstract final class MotionEffects {
               ..multiply(
                 Matrix4.diagonal3Values(0.86 + 0.14 * t, 0.86 + 0.14 * t, 1.0),
               );
-            return Opacity(
-              opacity: t,
-              child: Transform(
+            return _maybeOpacity(
+              t,
+              Transform(
                 alignment: Alignment.center,
                 transform: matrix,
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
@@ -126,54 +136,48 @@ abstract final class MotionEffects {
                 0.72 +
                 0.28 * t * (0.7 + 0.3 * intensity) +
                 (1 - intensity) * 0.1;
-            return Opacity(
-              opacity: t,
-              child: Transform.scale(
-                scale: s.clamp(0.7, 1.0),
-                child: builtChild,
-              ),
+            return _maybeOpacity(
+              t,
+              Transform.scale(scale: s.clamp(0.7, 1.0), child: safeChild),
             );
 
           case ScrollEffectType.blur:
             final sigma = inv * prefs.blurAmount * intensity * 0.45;
-            if (sigma < 0.4) return Opacity(opacity: t, child: builtChild);
-            return Opacity(
-              opacity: t,
-              child: ImageFiltered(
+            if (sigma < 0.4) return _maybeOpacity(t, safeChild);
+            return _maybeOpacity(
+              t,
+              ImageFiltered(
                 imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.sideSlide:
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
+            return _maybeOpacity(
+              t,
+              Transform.translate(
                 offset: Offset(inv * 56 * intensity * dir, 0),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.wave:
             final dx = math.sin(inv * math.pi) * 26 * intensity * dir;
             final dy = inv * 18 * intensity;
-            return Opacity(
-              opacity: t,
-              child: Transform.translate(
-                offset: Offset(dx, dy),
-                child: builtChild,
-              ),
+            return _maybeOpacity(
+              t,
+              Transform.translate(offset: Offset(dx, dy), child: safeChild),
             );
 
           case ScrollEffectType.depth:
             final s = 1.0 - inv * (0.22 * (0.4 + depth));
-            return Opacity(
-              opacity: t,
-              child: Transform.scale(
+            return _maybeOpacity(
+              t,
+              Transform.scale(
                 scale: s.clamp(0.65, 1.0),
                 child: Transform.translate(
                   offset: Offset(0, inv * 16 * depth * dir),
-                  child: builtChild,
+                  child: safeChild,
                 ),
               ),
             );
@@ -183,14 +187,14 @@ abstract final class MotionEffects {
             final matrix = Matrix4.identity()
               ..setEntry(3, 2, 0.0018 * (0.5 + depth))
               ..rotateY(angle);
-            return Opacity(
-              opacity: (0.25 + 0.75 * t).clamp(0.0, 1.0),
-              child: Transform(
+            return _maybeOpacity(
+              0.25 + 0.75 * t,
+              Transform(
                 alignment: dir > 0
                     ? Alignment.centerLeft
                     : Alignment.centerRight,
                 transform: matrix,
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
@@ -201,25 +205,25 @@ abstract final class MotionEffects {
                     ? Alignment.topCenter
                     : Alignment.bottomCenter,
                 heightFactor: t.clamp(0.01, 1.0),
-                child: builtChild,
+                child: safeChild,
               ),
             );
 
           case ScrollEffectType.vinylDisc:
             final turns = inv * 0.25 * intensity * dir;
-            return Opacity(
-              opacity: t,
-              child: Transform.rotate(
+            return _maybeOpacity(
+              t,
+              Transform.rotate(
                 angle: turns * 2 * math.pi,
                 child: Transform.scale(
                   scale: 0.85 + 0.15 * t,
-                  child: builtChild,
+                  child: safeChild,
                 ),
               ),
             );
 
           case ScrollEffectType.none:
-            return builtChild ?? const SizedBox.shrink();
+            return safeChild;
         }
       },
     );
@@ -236,7 +240,10 @@ abstract final class MotionEffects {
     bool reduceMotion = false,
   }) {
     final disableSystem = MediaQuery.disableAnimationsOf(context);
-    if (disableSystem || reduceMotion || effect == ScrollEffectType.none) {
+    if (disableSystem ||
+        reduceMotion ||
+        effect == ScrollEffectType.none ||
+        delta.abs() < 0.002) {
       return child;
     }
 
@@ -249,31 +256,31 @@ abstract final class MotionEffects {
     switch (effect) {
       case ScrollEffectType.classic:
       case ScrollEffectType.minimal:
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.2 * intensity).clamp(0.4, 1.0),
-          child: child,
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.2 * intensity).clamp(0.4, 1.0),
+          child,
         );
 
       case ScrollEffectType.cascade:
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.45 * intensity).clamp(0.2, 1.0),
-          child: Transform.translate(
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.45 * intensity).clamp(0.2, 1.0),
+          Transform.translate(
             offset: Offset(0, clamped * 24 * intensity * sign),
             child: child,
           ),
         );
 
       case ScrollEffectType.fade:
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.85 * intensity).clamp(0.1, 1.0),
-          child: child,
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.85 * intensity).clamp(0.1, 1.0),
+          child,
         );
 
       case ScrollEffectType.scale:
         final s = 1.0 - absDelta * 0.18 * intensity;
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.35).clamp(0.4, 1.0),
-          child: Transform.scale(scale: s, child: child),
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.35).clamp(0.4, 1.0),
+          Transform.scale(scale: s, child: child),
         );
 
       case ScrollEffectType.parallax:
@@ -284,9 +291,9 @@ abstract final class MotionEffects {
 
       case ScrollEffectType.stack:
         final s = 1.0 - absDelta * 0.14 * intensity;
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.5).clamp(0.2, 1.0),
-          child: Transform.translate(
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.5).clamp(0.2, 1.0),
+          Transform.translate(
             offset: Offset(0, -clamped * 28 * intensity * sign),
             child: Transform.scale(scale: s, child: child),
           ),
@@ -312,24 +319,21 @@ abstract final class MotionEffects {
         return Transform(
           alignment: Alignment.center,
           transform: matrix,
-          child: Opacity(
-            opacity: (1.0 - absDelta * 0.35).clamp(0.35, 1.0),
-            child: child,
-          ),
+          child: _maybeOpacity((1.0 - absDelta * 0.35).clamp(0.35, 1.0), child),
         );
 
       case ScrollEffectType.zoom:
         final s = (1.0 - absDelta * 0.32 * intensity).clamp(0.65, 1.0);
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.55).clamp(0.25, 1.0),
-          child: Transform.scale(scale: s, child: child),
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.55).clamp(0.25, 1.0),
+          Transform.scale(scale: s, child: child),
         );
 
       case ScrollEffectType.blur:
         final sigma = absDelta * prefs.blurAmount * intensity * 0.45;
-        final faded = Opacity(
-          opacity: (1.0 - absDelta * 0.4).clamp(0.3, 1.0),
-          child: child,
+        final faded = _maybeOpacity(
+          (1.0 - absDelta * 0.4).clamp(0.3, 1.0),
+          child,
         );
         if (sigma < 0.5) return faded;
         return ImageFiltered(
@@ -340,10 +344,7 @@ abstract final class MotionEffects {
       case ScrollEffectType.sideSlide:
         return Transform.translate(
           offset: Offset(clamped * 54 * intensity * sign, 0),
-          child: Opacity(
-            opacity: (1.0 - absDelta * 0.4).clamp(0.3, 1.0),
-            child: child,
-          ),
+          child: _maybeOpacity((1.0 - absDelta * 0.4).clamp(0.3, 1.0), child),
         );
 
       case ScrollEffectType.wave:
@@ -355,9 +356,9 @@ abstract final class MotionEffects {
 
       case ScrollEffectType.depth:
         final s = 1.0 - absDelta * 0.24 * (0.3 + depth);
-        return Opacity(
-          opacity: (1.0 - absDelta * 0.55).clamp(0.2, 1.0),
-          child: Transform.scale(scale: s, child: child),
+        return _maybeOpacity(
+          (1.0 - absDelta * 0.55).clamp(0.2, 1.0),
+          Transform.scale(scale: s, child: child),
         );
 
       case ScrollEffectType.cube3d:
@@ -376,7 +377,7 @@ abstract final class MotionEffects {
         return ClipRect(
           child: Align(
             heightFactor: factor,
-            child: Opacity(opacity: factor, child: child),
+            child: _maybeOpacity(factor, child),
           ),
         );
 
@@ -461,6 +462,7 @@ class ScrollEffectItemWrapper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (reduceMotion ||
+        index >= 16 ||
         effect == ScrollEffectType.none ||
         effect == ScrollEffectType.classic ||
         MediaQuery.disableAnimationsOf(context)) {
@@ -481,6 +483,9 @@ class ScrollEffectItemWrapper extends StatelessWidget {
       curve: Curves.easeOutCubic,
       child: child,
       builder: (context, value, builtChild) {
+        if (value >= 0.999) {
+          return builtChild ?? const SizedBox.shrink();
+        }
         return MotionEffects.buildTransition(
           context: context,
           effect: effect,

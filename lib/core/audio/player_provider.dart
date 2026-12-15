@@ -56,15 +56,13 @@ final currentTrackPaletteProvider = FutureProvider<CoverPalette?>((ref) async {
 });
 
 /// Observa en vivo desde SQLite si una pista específica está marcada como favorita.
-final trackFavoriteStatusProvider = StreamProvider.family<bool, String>((
-  ref,
-  trackId,
-) {
-  final db = ref.watch(appDatabaseProvider);
-  return (db.select(db.tracks)..where((t) => t.id.equals(trackId)))
-      .watchSingleOrNull()
-      .map((track) => track?.isFavorite ?? false);
-});
+final trackFavoriteStatusProvider = StreamProvider.autoDispose
+    .family<bool, String>((ref, trackId) {
+      final db = ref.watch(appDatabaseProvider);
+      return (db.select(db.tracks)..where((t) => t.id.equals(trackId)))
+          .watchSingleOrNull()
+          .map((track) => track?.isFavorite ?? false);
+    });
 
 /// Helper rápido para alternar favorito tanto en SQLite como en el reproductor.
 Future<void> toggleTrackFavorite(WidgetRef ref, Track track) async {
