@@ -7,29 +7,23 @@ import '../tables/music_folders_table.dart';
 
 part 'music_folders_dao.g.dart';
 
-/// DAO encargado de administrar las carpetas raíz y carpetas excluidas del escaneo.
 @DriftAccessor(tables: [MusicFolders, ExcludedFolders])
 class MusicFoldersDao extends DatabaseAccessor<AppDatabase>
     with _$MusicFoldersDaoMixin {
   MusicFoldersDao(super.db);
 
-  /// Observa en tiempo real la lista de carpetas configuradas.
   Stream<List<MusicFolder>> watchAllFolders() {
     return (select(
       musicFolders,
     )..orderBy([(t) => OrderingTerm.asc(t.addedAt)])).watch();
   }
 
-  /// Obtiene una fotografía actual de todas las carpetas configuradas.
   Future<List<MusicFolder>> getAllFolders() {
     return (select(
       musicFolders,
     )..orderBy([(t) => OrderingTerm.asc(t.addedAt)])).get();
   }
 
-  /// Agrega una carpeta nueva normalizando su ruta.
-  ///
-  /// Devuelve `true` si se insertó, o `false` si ya existía en la lista.
   Future<bool> addFolder(String rawPath) async {
     final normalizedPath = p.normalize(rawPath);
     final existing = await (select(
@@ -40,18 +34,15 @@ class MusicFoldersDao extends DatabaseAccessor<AppDatabase>
       return false;
     }
 
-    await into(
-      musicFolders,
-    ).insert(MusicFoldersCompanion.insert(path: normalizedPath));
+    await into(musicFolders)
+        .insert(MusicFoldersCompanion.insert(path: normalizedPath));
     return true;
   }
 
-  /// Elimina una carpeta de la lista de escaneo.
   Future<void> removeFolder(int folderId) async {
     await (delete(musicFolders)..where((t) => t.id.equals(folderId))).go();
   }
 
-  /// Actualiza la marca de tiempo del último escaneo completado para las carpetas.
   Future<void> markFoldersScanned(
     Iterable<int> folderIds,
     DateTime scannedAt,
@@ -64,9 +55,6 @@ class MusicFoldersDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  // --- Carpetas excluidas ---
-
-  /// Observa las carpetas excluidas del escaneo (ej. notas de voz o tonos).
   Stream<List<ExcludedFolder>> watchExcludedFolders() {
     return (select(
       excludedFolders,
@@ -84,9 +72,8 @@ class MusicFoldersDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.path.equals(normalizedPath))).getSingleOrNull();
     if (existing != null) return false;
 
-    await into(
-      excludedFolders,
-    ).insert(ExcludedFoldersCompanion.insert(path: normalizedPath));
+    await into(excludedFolders)
+        .insert(ExcludedFoldersCompanion.insert(path: normalizedPath));
     return true;
   }
 

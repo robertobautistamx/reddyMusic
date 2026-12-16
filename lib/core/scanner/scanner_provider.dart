@@ -10,17 +10,14 @@ import 'android_media_store_bridge.dart';
 import 'library_scanner_service.dart';
 import 'scanner_models.dart';
 
-/// Provider del servicio de permisos de almacenamiento/audio local.
 final storagePermissionServiceProvider = Provider<StoragePermissionService>(
   (ref) => const StoragePermissionService(),
 );
 
-/// Provider del puente MediaStore nativo de Android.
 final androidMediaStoreBridgeProvider = Provider<AndroidMediaStoreBridge>(
   (ref) => const AndroidMediaStoreBridge(),
 );
 
-/// Estado reactivo del permiso de música local en Android.
 class AudioPermissionNotifier extends AsyncNotifier<StoragePermissionStatus> {
   @override
   Future<StoragePermissionStatus> build() {
@@ -28,7 +25,6 @@ class AudioPermissionNotifier extends AsyncNotifier<StoragePermissionStatus> {
     return service.checkAudioPermission();
   }
 
-  /// Solicita el permiso al sistema y actualiza el estado en la interfaz.
   Future<StoragePermissionStatus> requestPermission() async {
     final service = ref.read(storagePermissionServiceProvider);
     final result = await service.requestAudioPermission();
@@ -36,7 +32,6 @@ class AudioPermissionNotifier extends AsyncNotifier<StoragePermissionStatus> {
     return result;
   }
 
-  /// Vuelve a comprobar el estado (útil tras volver de los ajustes de Android).
   Future<StoragePermissionStatus> refresh() async {
     final service = ref.read(storagePermissionServiceProvider);
     final result = await service.checkAudioPermission();
@@ -55,32 +50,27 @@ final audioPermissionProvider =
       AudioPermissionNotifier.new,
     );
 
-/// Stream reactivo con las carpetas de música configuradas por el usuario.
 final musicFoldersStreamProvider = StreamProvider<List<MusicFolder>>((ref) {
   final dao = ref.watch(musicFoldersDaoProvider);
   return dao.watchAllFolders();
 });
 
-/// Stream reactivo con las carpetas excluidas del escaneo.
 final excludedFoldersStreamProvider = StreamProvider<List<ExcludedFolder>>((
   ref,
 ) {
   return ref.watch(musicFoldersDaoProvider).watchExcludedFolders();
 });
 
-/// Stream reactivo con la cantidad total de canciones disponibles en biblioteca.
 final activeTrackCountProvider = StreamProvider<int>((ref) {
   final dao = ref.watch(tracksDaoProvider);
   return dao.watchActiveTrackCount();
 });
 
-/// Stream reactivo con la cantidad de canciones marcadas como "Archivo no encontrado".
 final missingTrackCountProvider = StreamProvider<int>((ref) {
   final dao = ref.watch(tracksDaoProvider);
   return dao.watchMissingTrackCount();
 });
 
-/// Provider del servicio coordinador de escaneo.
 final libraryScannerServiceProvider = Provider<LibraryScannerService>((ref) {
   return LibraryScannerService(
     foldersDao: ref.watch(musicFoldersDaoProvider),
@@ -88,12 +78,10 @@ final libraryScannerServiceProvider = Provider<LibraryScannerService>((ref) {
   );
 });
 
-/// Controlador de estado (Riverpod 3) que gestiona permisos, carpetas y escaneo en vivo.
 class ScannerController extends Notifier<ScanProgress> {
   @override
   ScanProgress build() => const ScanProgress();
 
-  /// Verifica y solicita al usuario el permiso de acceso a música local (Android).
   Future<bool> _ensurePermission() async {
     final permissionStatus = await ref
         .read(audioPermissionProvider.notifier)
@@ -117,7 +105,6 @@ class ScannerController extends Notifier<ScanProgress> {
     return false;
   }
 
-  /// Solicita el permiso explícitamente desde el banner de Ajustes.
   Future<bool> requestStoragePermission() async {
     final granted = await _ensurePermission();
     if (granted && state.permissionDenied) {
@@ -126,8 +113,6 @@ class ScannerController extends Notifier<ScanProgress> {
     return granted;
   }
 
-  /// En Android: detecta automáticamente todas las carpetas con música del
-  /// teléfono mediante MediaStore, las agrega a SQLite y las escanea al instante.
   Future<int> discoverAndScanAndroidMusic() async {
     if (state.isScanning) return 0;
 
@@ -157,14 +142,11 @@ class ScannerController extends Notifier<ScanProgress> {
       if (inserted) addedFolders++;
     }
 
-    // Liberamos el estado discovering para que scanLibrary pueda ejecutarse.
     state = const ScanProgress();
     await scanLibrary();
     return addedFolders;
   }
 
-  /// Abre el selector nativo de carpetas, agrega la elegida a SQLite y
-  /// dispara automáticamente el escaneo en segundo plano.
   Future<bool> pickAndAddFolder() async {
     if (state.isScanning) return false;
 
@@ -203,12 +185,10 @@ class ScannerController extends Notifier<ScanProgress> {
     final foldersDao = ref.read(musicFoldersDaoProvider);
     final inserted = await foldersDao.addFolder(resolvedPath);
 
-    // Aunque la carpeta ya existiera, disparamos el escaneo para detectar archivos nuevos.
     await scanLibrary();
     return inserted;
   }
 
-  /// Quita una carpeta de la lista y actualiza el estado de la biblioteca.
   Future<void> removeFolder(int folderId) async {
     if (state.isScanning) return;
 
@@ -217,7 +197,6 @@ class ScannerController extends Notifier<ScanProgress> {
     await scanLibrary();
   }
 
-  /// Permite excluir una carpeta específica del escaneo local.
   Future<bool> pickAndExcludeFolder() async {
     final uri = await FilePicker.pickDirectory(
       dialogTitle: 'Selecciona una carpeta para excluir',
@@ -233,7 +212,6 @@ class ScannerController extends Notifier<ScanProgress> {
     await ref.read(musicFoldersDaoProvider).removeExcludedFolder(id);
   }
 
-  /// Lanza el escaneo (incremental por defecto, o completo si [forceFullRescan]).
   Future<void> scanLibrary({bool forceFullRescan = false}) async {
     if (state.isScanning) return;
 
@@ -263,17 +241,9 @@ class ScannerController extends Notifier<ScanProgress> {
   }
 }
 
-/// Provider principal para observar el progreso del escaneo y ejecutar acciones.
 final scannerControllerProvider =
     NotifierProvider<ScannerController, ScanProgress>(ScannerController.new);
 
-/// Convierte el [Uri] devuelto por `FilePicker.pickDirectory()` a una ruta local.
-///
-/// - En Windows / macOS / Linux / iOS devuelve un `file://` URI -> `toFilePath()`.
-/// - En Android SAF (`content://...tree/primary%3AMusic`) lo traduce al path
-///   de almacenamiento interno (`/storage/emulated/0/Music`).
-/// - En tarjetas SD Android (`content://...tree/1234-5678%3AMusic`) lo traduce
-///   a `/storage/1234-5678/Music`.
 String? resolveDirectoryUriToPath(Uri uri) {
   if (uri.scheme == 'file') {
     return p.normalize(uri.toFilePath());
@@ -285,7 +255,7 @@ String? resolveDirectoryUriToPath(Uri uri) {
     final treeIndex = decoded.indexOf(treeMarker);
     if (treeIndex != -1) {
       var treeSpec = decoded.substring(treeIndex + treeMarker.length);
-      // En algunos teléfonos Android el URI termina en `/document/...`; lo recortamos.
+
       final docIndex = treeSpec.indexOf('/document/');
       if (docIndex != -1) {
         treeSpec = treeSpec.substring(0, docIndex);
@@ -307,8 +277,6 @@ String? resolveDirectoryUriToPath(Uri uri) {
     }
   }
 
-  // En android_file_picker sin opciones SAF, `pickDirectory` devuelve una ruta
-  // directa sin esquema (ej. `/storage/emulated/0/Music`).
   final fallback = Uri.decodeFull(uri.path);
   return fallback.isEmpty ? null : p.normalize(fallback);
 }

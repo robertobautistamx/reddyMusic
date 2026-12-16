@@ -10,7 +10,6 @@ import '../../library/widgets/track_list_tile.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/playlist_models.dart';
 
-/// Pantalla de detalle para las 7 Playlists Inteligentes generadas localmente.
 class SmartPlaylistDetailScreen extends ConsumerWidget {
   const SmartPlaylistDetailScreen({super.key, required this.type});
 
@@ -104,9 +103,9 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                         ),

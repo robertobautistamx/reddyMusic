@@ -5,12 +5,6 @@ import '../../../core/animations/motion_effects.dart';
 import '../models/personalization_models.dart';
 import '../providers/personalization_provider.dart';
 
-/// Galería interactiva de los **18 efectos de Scroll y Motion Design**.
-///
-/// Permite probar cada efecto deslizando un carrusel real antes de aplicarlo,
-/// ajustar intensidad, velocidad, duración, dirección, profundidad y desenfoque,
-/// y asignar efectos independientes a Biblioteca, Inicio, Cambio de canción,
-/// Apertura del reproductor y Navegación.
 class MotionGalleryScreen extends ConsumerStatefulWidget {
   const MotionGalleryScreen({super.key});
 
@@ -93,7 +87,6 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // --- Selector de superficie ---
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -112,7 +105,6 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- Vista previa interactiva (deslizable) ---
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -194,7 +186,6 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
           ),
           const SizedBox(height: 14),
 
-          // --- Galería de los 18 efectos ---
           Text(
             '18 efectos disponibles',
             style: theme.textTheme.titleSmall?.copyWith(
@@ -218,7 +209,6 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
           ),
           const SizedBox(height: 18),
 
-          // --- Controles de ajuste fino ---
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),

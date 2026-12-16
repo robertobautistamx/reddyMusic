@@ -7,7 +7,6 @@ import '../models/library_models.dart';
 import '../providers/library_providers.dart';
 import '../widgets/track_list_tile.dart';
 
-/// Pantalla de detalle para explorar y reproducir canciones de una carpeta local.
 class FolderDetailScreen extends ConsumerWidget {
   const FolderDetailScreen({super.key, required this.folder});
 
@@ -37,9 +36,8 @@ class FolderDetailScreen extends ConsumerWidget {
                       folder.folderPath,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant),
                     ),
                     const SizedBox(height: 10),
                     Row(

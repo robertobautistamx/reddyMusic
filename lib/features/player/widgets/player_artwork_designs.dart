@@ -8,11 +8,6 @@ import '../../../shared/widgets/track_cover.dart';
 import '../../personalization/models/personalization_models.dart';
 import 'music_visualizer.dart';
 
-/// Renderizador de portada para los **12 estilos de reproductor**.
-///
-/// Todos los estilos comparten el mismo motor de audio y estado sin duplicar lógica.
-/// En los estilos **Disco de vinilo** y **Disco compacto CD**, el disco gira
-/// suavemente mientras la canción se reproduce y desacelera suavemente al pausar.
 class PlayerArtworkStage extends StatefulWidget {
   const PlayerArtworkStage({
     super.key,
@@ -84,7 +79,6 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
         _spinController.repeat();
       }
     } else if (_spinController.isAnimating) {
-      // Desaceleración suave al pausar en lugar de frenar de golpe.
       final target = (_spinController.value + 0.025).clamp(0.0, 1.0);
       _spinController.animateTo(
         target,

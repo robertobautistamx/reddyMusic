@@ -10,8 +10,6 @@ import 'daos/search_history_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/tracks_dao.dart';
 
-/// Provider global que mantiene una única instancia de [AppDatabase]
-/// durante todo el ciclo de vida de la aplicación.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final database = AppDatabase();
   ref.onDispose(database.close);
@@ -50,7 +48,6 @@ final customThemesDaoProvider = Provider<CustomThemesDao>(
   (ref) => ref.watch(appDatabaseProvider).customThemesDao,
 );
 
-/// Provider asíncrono que entrega el identificador único (UUID) de este equipo.
 final deviceIdProvider = FutureProvider<String>((ref) async {
   final settingsDao = ref.watch(settingsDaoProvider);
   return settingsDao.getOrCreateDeviceId();

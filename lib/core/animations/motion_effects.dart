@@ -5,13 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../features/personalization/models/personalization_models.dart';
 
-/// Motor central de Motion Design y los 18 efectos de scroll / transición.
-///
-/// Respeta automáticamente:
-/// - La preferencia del sistema `MediaQuery.disableAnimationsOf(context)`.
-/// - El modo rendimiento / ahorro de batería de Reddy Music.
-/// - Los parámetros configurables: intensidad, velocidad, duración, dirección,
-///   profundidad y desenfoque.
 abstract final class MotionEffects {
   static Widget _maybeOpacity(double opacity, Widget child) {
     final clamped = opacity.clamp(0.0, 1.0);
@@ -19,8 +12,6 @@ abstract final class MotionEffects {
     return Opacity(opacity: clamped, child: child);
   }
 
-  /// Construye una transición para [AnimatedSwitcher] o vistas de cambio de pista
-  /// aplicando cualquiera de los 18 [ScrollEffectType].
   static Widget buildTransition({
     required BuildContext context,
     required ScrollEffectType effect,
@@ -229,8 +220,6 @@ abstract final class MotionEffects {
     );
   }
 
-  /// Aplica un efecto continuo basado en el desplazamiento relativo `delta`
-  /// (`pageOffset - index`, típicamente en `[-1.5, 1.5]`) para `PageView.builder`.
   static Widget transformPageItem({
     required BuildContext context,
     required ScrollEffectType effect,
@@ -395,7 +384,6 @@ abstract final class MotionEffects {
     }
   }
 
-  /// Crea una ruta de navegación con animación configurable (ej. abrir el reproductor).
   static PageRoute<T> buildPlayerRoute<T>({
     required WidgetBuilder builder,
     required MotionPreferences prefs,
@@ -441,8 +429,6 @@ abstract final class MotionEffects {
   }
 }
 
-/// Envuelve elementos de listas/cuadrículas con animación sutil de entrada en cascada
-/// (solo para los primeros elementos visibles, evitando costo innecesario en listas de 10,000+).
 class ScrollEffectItemWrapper extends StatelessWidget {
   const ScrollEffectItemWrapper({
     super.key,

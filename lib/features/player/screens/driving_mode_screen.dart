@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
 
-/// Modo Conducción: controles extra-grandes y de alto contraste pensados
-/// para reducir distracciones al conducir.
 class DrivingModeScreen extends ConsumerWidget {
   const DrivingModeScreen({super.key});
 

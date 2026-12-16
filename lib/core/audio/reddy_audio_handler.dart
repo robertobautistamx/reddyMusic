@@ -15,7 +15,6 @@ import 'player_state.dart';
 import 'windows_smtc_bridge.dart';
 import 'wrapped_playback_tracker.dart';
 
-/// Claves internas en `AppSettings` para persistir sesión y audio avanzado.
 abstract final class AudioSessionSettingKeys {
   static const String lastQueueIds = 'session_last_queue_ids';
   static const String lastQueueIndex = 'session_last_queue_index';
@@ -27,16 +26,6 @@ abstract final class AudioSessionSettingKeys {
   static const String statsEnabled = 'stats_tracking_enabled';
 }
 
-/// Motor centralizado de reproducción de Reddy Music (única fuente de verdad).
-///
-/// Correcciones clave de Fase 1 y Fase 2:
-/// - Stream de posición separado (`positionStream`) para cero rebuilds globales a 5 Hz.
-/// - Token generacional `_loadGeneration` que evita race conditions y doble reproducción.
-/// - Pipeline nativo Android (`AndroidEqualizer` + `AndroidLoudnessEnhancer`).
-/// - Crossfade gradual, fade en pausa/reanudación, velocidad, tono, repetición A–B y temporizador.
-/// - Gestión completa de `AudioSession` (llamadas, ducking, desconexión de audífonos y Bluetooth).
-/// - Persistencia y restauración limpia de la última sesión sin auto-reproducir.
-/// - Sincronización con notificación nativa Android, Windows SMTC y widget de inicio Android.
 class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   ReddyAudioHandler({
     AppDatabase? database,
@@ -87,7 +76,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   PlayerUiState _uiState = const PlayerUiState();
   Duration _currentPosition = Duration.zero;
 
-  /// Token monotónico para descartar cargas obsoletas en cambios rápidos de canción.
   int _loadGeneration = 0;
   bool _isCrossfadingOut = false;
   bool _pausedByInterruption = false;
@@ -103,20 +91,16 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   PlayerUiState get uiState => _uiState;
   Duration get currentPosition => _currentPosition;
 
-  /// Stream de baja frecuencia (canción, cola, estado, efectos, temporizador).
   Stream<PlayerUiState> get uiStateStream => _stateController.stream;
 
-  /// Stream de alta frecuencia exclusivo para barras de progreso y letras sincronizadas.
   Stream<Duration> get positionStream => _positionController.stream;
 
-  /// Indica si el ecualizador multibanda por hardware está disponible (Android real).
   bool get isHardwareEqualizerSupported =>
       _enableAudioEngine &&
       !kIsWeb &&
       Platform.isAndroid &&
       _androidEqualizer != null;
 
-  /// Inicializa integraciones de SO (AudioSession, SMTC, Widget Android) y restaura sesión.
   Future<void> initializeSystemIntegrations() async {
     await _loadPersistedAudioSettings();
 
@@ -127,7 +111,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         final session = await AudioSession.instance;
         await session.configure(const AudioSessionConfiguration.music());
 
-        // Nunca reanudamos automáticamente tras desconectar auriculares.
         _subscriptions.add(
           session.becomingNoisyEventStream.listen((_) {
             _pausedByInterruption = false;
@@ -135,7 +118,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
           }),
         );
 
-        // Gestión limpia de llamadas y alertas: pausa y reanuda solo si corresponde.
         _subscriptions.add(
           session.interruptionEventStream.listen((event) {
             if (event.begin) {
@@ -189,9 +171,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     await restoreLastSession();
   }
 
-  // --- Acciones principales de reproducción ---
-
-  /// Carga una lista de canciones y reproduce la canción en [initialIndex].
   Future<void> playQueue(List<Track> tracks, {int initialIndex = 0}) async {
     if (tracks.isEmpty) return;
     _pausedByInterruption = false;
@@ -200,7 +179,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     unawaited(_persistSession(force: true));
   }
 
-  /// Inserta una canción justo después de la actual ("Reproducir a continuación").
   Future<void> playNext(Track track) async {
     final becameCurrent = _queue.playNext(track);
     if (becameCurrent) {
@@ -211,7 +189,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     unawaited(_persistSession(force: true));
   }
 
-  /// Agrega una canción al final de la cola ("Agregar al final").
   Future<void> addToQueueEnd(Track track) async {
     final becameCurrent = _queue.addToEnd(track);
     if (becameCurrent) {
@@ -222,7 +199,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     unawaited(_persistSession(force: true));
   }
 
-  /// Salta a una posición específica de la cola *Up Next* (también usado por scroll).
   Future<void> playAtIndex(int index, {bool autoPlay = true}) async {
     if (!_queue.jumpToIndex(index)) return;
     _pausedByInterruption = false;
@@ -352,8 +328,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     _emitUiState();
   }
-
-  // --- Audio Avanzado (Fase 7 real) ---
 
   @override
   Future<void> setSpeed(double speed) async {
@@ -485,8 +459,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     unawaited(_persistAudioEffects(nextEffects));
   }
 
-  // --- Repetición A–B real ---
-
   void setAbLoopPointA([Duration? point]) {
     final p = point ?? _currentPosition;
     _emitUiState(abLoopStart: p, clearAbLoopEnd: true);
@@ -507,8 +479,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_uiState.abLoopStart == null && _uiState.abLoopEnd == null) return;
     _emitUiState(clearAbLoopStart: true, clearAbLoopEnd: true);
   }
-
-  // --- Temporizador de apagado real ---
 
   void setSleepTimerDuration(Duration duration) {
     _sleepCountdownTimer?.cancel();
@@ -567,8 +537,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       enabled ? 'true' : 'false',
     );
   }
-
-  // --- Overrides de BaseAudioHandler (Notificación, Pantalla de Bloqueo y Bluetooth) ---
 
   @override
   Future<void> play() async {
@@ -706,8 +674,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     await _stateController.close();
   }
 
-  // --- Restauración de última sesión (sin auto-reproducir) ---
-
   Future<void> restoreLastSession() async {
     final db = _database;
     if (db == null || _uiState.hasTrack) return;
@@ -779,12 +745,8 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         duration: Duration(milliseconds: track.durationMs),
       );
       unawaited(_syncHomeWidget(force: true));
-    } catch (_) {
-      // Si la sesión guardada está corrupta, arrancamos limpios sin crashear.
-    }
+    } catch (_) {}
   }
-
-  // --- Lógica interna ---
 
   Future<void> _loadAndPlayCurrentTrack({
     required bool autoPlay,
@@ -832,7 +794,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       unawaited(_syncHomeWidget(force: true));
 
       if (_enableAudioEngine && _player != null) {
-        // Detenemos cualquier reproducción en curso antes de cargar la nueva fuente.
         await _player!.stop();
         if (myGen != _loadGeneration || _disposed) return;
 
@@ -913,7 +874,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       player.positionStream.listen((position) {
         _updatePosition(position);
 
-        // Repetición A-B real.
         if (_uiState.isAbLoopActive &&
             _uiState.isPlaying &&
             position >= _uiState.abLoopEnd!) {
@@ -921,7 +881,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
           return;
         }
 
-        // Crossfade real configurable (0..12 s).
         final cfSec = _uiState.effects.crossfadeSeconds;
         final total = _uiState.effectiveDuration;
         if (cfSec > 0 &&
@@ -978,7 +937,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _handleTrackCompleted() async {
     await _tracker?.flushCurrentSession();
 
-    // Temporizador: detener al terminar la canción actual.
     if (_uiState.sleepTimerMode == SleepTimerMode.endOfTrack) {
       cancelSleepTimer();
       await _player?.pause();
@@ -996,7 +954,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
 
-    // Temporizador: detener al terminar la cola actual.
     final isLastInQueue = _queue.currentIndex + 1 >= _queue.queue.length;
     if (_uiState.sleepTimerMode == SleepTimerMode.endOfPlaylist &&
         isLastInQueue) {

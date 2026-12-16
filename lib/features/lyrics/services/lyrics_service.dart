@@ -5,7 +5,6 @@ import 'package:path/path.dart' as p;
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/lyrics_dao.dart';
 
-/// Una línea individual de letra (con timestamp opcional cuando proviene de LRC).
 class LyricLine {
   const LyricLine({required this.text, this.timestamp});
 
@@ -13,7 +12,6 @@ class LyricLine {
   final Duration? timestamp;
 }
 
-/// Resultado real cargado desde SQLite, sidecar `.lrc`/`.txt` o metadatos embebidos.
 class LoadedLyrics {
   const LoadedLyrics({
     required this.rawText,
@@ -31,7 +29,6 @@ class LoadedLyrics {
 
   bool get isEmpty => rawText.trim().isEmpty;
 
-  /// Devuelve el índice de la línea activa para [position], aplicando [offsetMs].
   int activeLineIndex(Duration position) {
     if (!isSynced || lines.isEmpty) return -1;
     final adjustedMs = position.inMilliseconds + offsetMs;
@@ -48,8 +45,6 @@ class LoadedLyrics {
   }
 }
 
-/// Servicio local de letras: lee SQLite, archivos `.lrc`, `.txt` y tags embebidos.
-/// Nunca inventa ni muestra letras falsas cuando no existen.
 abstract final class LyricsService {
   static const int maxLyricsBytes = 512 * 1024;
 
@@ -83,7 +78,6 @@ abstract final class LyricsService {
       }
     }
 
-    // 3. Letras embebidas en los metadatos del archivo (USLT / LYRICS).
     final embedded = track.embeddedLyrics;
     if (embedded != null && embedded.trim().isNotEmpty) {
       return parse(embedded, source: 'embedded');
@@ -92,7 +86,6 @@ abstract final class LyricsService {
     return null;
   }
 
-  /// Parsea texto LRC sincronizado o texto plano TXT.
   static LoadedLyrics parse(
     String rawText, {
     String source = 'manual',
@@ -118,7 +111,6 @@ abstract final class LyricsService {
       final trimmed = rawLine.trim();
       if (trimmed.isEmpty) continue;
 
-      // Metadato LRC [offset:+/-ms]
       final offsetMatch = RegExp(
         r'^\[offset:\s*([+-]?\d+)\s*\]$',
         caseSensitive: false,
@@ -128,7 +120,6 @@ abstract final class LyricsService {
         continue;
       }
 
-      // Otros metadatos LRC como [ar:], [ti:], [al:], [by:]
       if (RegExp(
         r'^\[(ar|ti|al|by|au|re|ve):.*\]$',
         caseSensitive: false,

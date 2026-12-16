@@ -1,10 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Catálogo centralizado de funcionalidades del apartado Premium.
-///
-/// Por decisión del producto, **todas están desbloqueadas gratuitamente**
-/// ("Premium · Gratis por ahora"), con arquitectura preparada para gestión
-/// centralizada futura sin dispersar condicionales por la interfaz.
 enum PremiumFeature {
   advancedAnimations(
     'Animaciones avanzadas',
@@ -61,14 +56,11 @@ enum PremiumFeature {
   final String description;
 }
 
-/// Servicio centralizado de acceso a funcionalidades Premium.
 class FeatureAccessService {
   const FeatureAccessService();
 
-  /// Todas las funciones Premium están habilitadas gratuitamente por ahora.
   bool get isFreePreviewActive => true;
 
-  /// Punto único de evaluación de permisos (evita condicionales dispersos).
   bool isFeatureEnabled(PremiumFeature feature) => true;
 
   String get badgeLabel => 'Premium · Gratis por ahora';

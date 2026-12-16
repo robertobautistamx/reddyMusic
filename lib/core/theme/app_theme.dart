@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../features/personalization/models/personalization_models.dart';
 import 'cover_palette_service.dart';
 
-/// Tokens visuales centralizados de Reddy Music (espaciados, radios y roles).
 abstract final class AppTokens {
   static const double spaceXs = 4;
   static const double spaceSm = 8;
@@ -11,14 +10,12 @@ abstract final class AppTokens {
   static const double spaceLg = 24;
   static const double spaceXl = 32;
 
-  /// Combinación intencional de esquinas sutiles (evita sobrecarga "todo pill").
   static const double radiusSharp = 6;
   static const double radiusCover = 10;
   static const double radiusSurface = 14;
   static const double radiusSheet = 20;
 }
 
-/// Extensión de tema para exponer los roles de color personalizados y semánticos.
 class ReddyColorTokens extends ThemeExtension<ReddyColorTokens> {
   const ReddyColorTokens({
     required this.progressBar,
@@ -97,11 +94,6 @@ class ReddyColorTokens extends ThemeExtension<ReddyColorTokens> {
   }
 }
 
-/// Generador central de [ThemeData] para Reddy Music.
-///
-/// Soporta los 15 temas predeterminados, los 11 colores personalizables,
-/// colores dinámicos extraídos de la carátula con contraste WCAG automático
-/// y el modo AMOLED negro puro (`#000000`).
 abstract final class AppTheme {
   static const Color brandSeed = Color(0xFFE03E36);
 

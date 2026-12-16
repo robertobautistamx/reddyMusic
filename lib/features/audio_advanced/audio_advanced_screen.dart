@@ -5,16 +5,6 @@ import '../../core/audio/audio_effects_state.dart';
 import '../../core/audio/player_provider.dart';
 import '../library/models/library_models.dart';
 
-/// Pantalla de Audio Avanzado real:
-/// - Ecualizador hardware real en Android (`AndroidEqualizer`) con 12 presets + bandas editables.
-/// - Refuerzo de volumen / graves real (`AndroidLoudnessEnhancer` en Android).
-/// - Velocidad de reproducción (`0.5x – 2.0x`) y Tono (`0.5x – 2.0x`).
-/// - Crossfade real configurable (`0 – 12 s`), Fade en pausa/reanudar y Gapless.
-/// - Repetición A–B real con marcadores.
-/// - Temporizador de apagado (minutos, fin de canción o fin de cola).
-///
-/// No incluye controles decorativos falsos: si una plataforma no expone
-/// ecualizador hardware o balance estéreo L/R nativo, se documenta claramente.
 class AudioAdvancedScreen extends ConsumerStatefulWidget {
   const AudioAdvancedScreen({super.key});
 
@@ -58,7 +48,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // --- 1. Ecualizador hardware ---
           _SectionCard(
             title: 'Ecualizador',
             subtitle: supportsEq
@@ -135,12 +124,10 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- 2. Refuerzo de volumen / normalización (AndroidLoudnessEnhancer) ---
           if (supportsEq) ...[
             _SectionCard(
               title: 'Refuerzo de sonoridad (Loudness)',
-              subtitle:
-                  'Incrementa la ganancia real de salida mediante AndroidLoudnessEnhancer',
+              subtitle: 'Incrementa la ganancia real de salida mediante AndroidLoudnessEnhancer',
               trailing: Switch(
                 value: effects.loudnessBoostEnabled,
                 onChanged: (v) => handler.setLoudnessBoost(enabled: v),
@@ -159,7 +146,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
             const SizedBox(height: 12),
           ],
 
-          // --- 3. Velocidad y Tono ---
           _SectionCard(
             title: 'Velocidad y tono',
             subtitle: 'Control en tiempo real del motor de reproducción',
@@ -224,7 +210,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- 4. Crossfade, Fade gradual y Gapless ---
           _SectionCard(
             title: 'Transiciones de audio',
             subtitle: 'Crossfade configurable entre 0 y 12 segundos',
@@ -276,7 +261,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- 5. Repetición A–B ---
           _SectionCard(
             title: 'Repetición A–B',
             subtitle: state.isAbLoopActive
@@ -319,7 +303,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- 6. Temporizador de apagado ---
           _SectionCard(
             title: 'Temporizador de apagado',
             subtitle: state.isSleepTimerActive
@@ -364,7 +347,6 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ),
           const SizedBox(height: 12),
 
-          // --- Nota honesta de limitaciones técnicas ---
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

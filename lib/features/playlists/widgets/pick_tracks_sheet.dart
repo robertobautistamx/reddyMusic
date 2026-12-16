@@ -5,8 +5,6 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
 
-/// Hoja modal con buscador y selección múltiple para añadir canciones de la
-/// biblioteca directamente a una playlist.
 Future<void> showPickTracksForPlaylistSheet(
   BuildContext context, {
   required String playlistId,

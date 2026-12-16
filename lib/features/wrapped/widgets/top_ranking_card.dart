@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../models/wrapped_models.dart';
 
-/// Tarjeta reutilizable y animada para mostrar los rankings Top 5
-/// (Canciones, Artistas, Álbumes o Géneros).
 class TopRankingCard extends StatelessWidget {
   const TopRankingCard({
     super.key,

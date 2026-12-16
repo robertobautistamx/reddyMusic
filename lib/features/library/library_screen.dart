@@ -18,13 +18,6 @@ import 'widgets/adaptive_tracks_view.dart';
 import 'widgets/albums_grid.dart';
 import 'widgets/artists_list.dart';
 
-/// Pantalla principal de la Biblioteca Musical completa.
-///
-/// Organiza la música local en 9 secciones:
-/// Canciones, Artistas, Álbumes, Géneros, Carpetas, Playlists,
-/// Agregadas recientemente, Más escuchadas y Nunca reproducidas.
-/// Incluye botón rápido Lista/Cuadrícula, ordenamiento de 9 criterios + asc/desc
-/// y detector de posibles duplicados (sin eliminarlos automáticamente).
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({
     super.key,
@@ -337,8 +330,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   hasActiveQuery: false,
                   emptyIcon: Icons.local_fire_department_outlined,
                   emptyTitle: 'Sin historial suficiente',
-                  emptySubtitle:
-                      'Reproduce algunas canciones y aquí aparecerán tus temas más escuchados.',
+                  emptySubtitle: 'Reproduce algunas canciones y aquí aparecerán tus temas más escuchados.',
                   onOpenSettings: null,
                   onClearSearch: _clearSearch,
                 ),
@@ -348,8 +340,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   hasActiveQuery: false,
                   emptyIcon: Icons.explore_outlined,
                   emptyTitle: '¡Has escuchado toda tu música!',
-                  emptySubtitle:
-                      'Todas las canciones de tu biblioteca tienen al menos una reproducción.',
+                  emptySubtitle: 'Todas las canciones de tu biblioteca tienen al menos una reproducción.',
                   onOpenSettings: null,
                   onClearSearch: _clearSearch,
                 ),
@@ -438,9 +429,7 @@ class _AlbumsTabView extends ConsumerWidget {
             title: hasActiveQuery
                 ? 'Sin álbumes encontrados'
                 : 'Aún no hay álbumes',
-            subtitle: hasActiveQuery
-                ? 'Prueba con otro término.'
-                : 'Escanea tus carpetas locales en Ajustes para agrupar tus álbumes.',
+            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Escanea tus carpetas locales en Ajustes para agrupar tus álbumes.',
             actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
@@ -488,9 +477,7 @@ class _ArtistsTabView extends ConsumerWidget {
             title: hasActiveQuery
                 ? 'Sin artistas encontrados'
                 : 'Aún no hay artistas',
-            subtitle: hasActiveQuery
-                ? 'Prueba con otro término.'
-                : 'Escanea tus carpetas locales en Ajustes para organizar por artista.',
+            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Escanea tus carpetas locales en Ajustes para organizar por artista.',
             actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
@@ -537,9 +524,7 @@ class _GenresTabView extends ConsumerWidget {
             title: hasActiveQuery
                 ? 'Sin géneros encontrados'
                 : 'Aún no hay géneros',
-            subtitle: hasActiveQuery
-                ? 'Prueba con otro término.'
-                : 'Los géneros se agrupan automáticamente a partir de los metadatos.',
+            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Los géneros se agrupan automáticamente a partir de los metadatos.',
             actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
@@ -580,16 +565,14 @@ class _GenresTabView extends ConsumerWidget {
                       genre.genre,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${genre.trackCount} ${genre.trackCount == 1 ? 'canción' : 'canciones'}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ],
                 ),

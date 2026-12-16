@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/track_cover.dart';
 
-/// Muestra la portada personalizada de una playlist, o un mosaico automático 2x2
-/// con las portadas de sus canciones cuando hay 2 o más distintas.
 class PlaylistCoverMosaic extends StatelessWidget {
   const PlaylistCoverMosaic({
     super.key,

@@ -9,7 +9,6 @@ import '../library/widgets/adaptive_tracks_view.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/providers/personalization_provider.dart';
 
-/// Pestaña dedicada de Favoritos en la navegación principal.
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({
     super.key,

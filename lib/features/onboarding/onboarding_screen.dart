@@ -9,13 +9,6 @@ import '../../core/scanner/scanner_provider.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/providers/personalization_provider.dart';
 
-/// Experiencia de bienvenida corta, moderna y 100 % opcional en 6 pasos:
-/// 1. Presentación del reproductor.
-/// 2. Explicación clara del acceso local a la música.
-/// 3. Solicitud de permisos necesarios (con explicación y reintento si se rechaza).
-/// 4. Selección inicial de tema.
-/// 5. Escaneo de biblioteca.
-/// 6. Explicación breve de los gestos.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, this.onCompleted});
 
@@ -90,7 +83,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     controller: _pageController,
                     onPageChanged: (i) => setState(() => _step = i),
                     children: [
-                      // 1. Presentación
                       _OnboardingPage(
                         icon: Icons.graphic_eq_rounded,
                         title: 'Bienvenido a Reddy Music',
@@ -98,7 +90,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             'Tu reproductor de música 100 % local, privado y sin anuncios. '
                             'Reproduce MP3, FLAC, M4A, OGG, WAV y Opus con calidad nativa y sin depender de internet.',
                       ),
-                      // 2. Explicación del acceso
+
                       _OnboardingPage(
                         icon: Icons.folder_open_rounded,
                         title: 'Acceso únicamente a tu música',
@@ -106,7 +98,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             'Reddy Music solo lee los archivos de audio en las carpetas que tú elijas. '
                             'Nunca subimos tus canciones ni recopilamos datos personales.',
                       ),
-                      // 3. Solicitud de permisos
+
                       _OnboardingPage(
                         icon: Icons.verified_user_outlined,
                         title: 'Permiso de audio local',
@@ -187,12 +179,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               )
                             : null,
                       ),
-                      // 4. Selección inicial de tema
+
                       _OnboardingPage(
                         icon: Icons.palette_outlined,
                         title: 'Elige tu apariencia inicial',
-                        body:
-                            'Puedes personalizar 15 temas, colores por componente, diseños de reproductor y animaciones cuando quieras.',
+                        body: 'Puedes personalizar 15 temas, colores por componente, diseños de reproductor y animaciones cuando quieras.',
                         extra: Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -218,12 +209,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ],
                         ),
                       ),
-                      // 5. Escaneo de biblioteca
+
                       _OnboardingPage(
                         icon: Icons.library_music_rounded,
                         title: 'Escanea tu biblioteca',
-                        body:
-                            'El escaneo se ejecuta en segundo plano para que puedas empezar a escuchar de inmediato.',
+                        body: 'El escaneo se ejecuta en segundo plano para que puedas empezar a escuchar de inmediato.',
                         extra: Column(
                           children: [
                             Wrap(
@@ -273,7 +263,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           ],
                         ),
                       ),
-                      // 6. Explicación breve de gestos
+
                       _OnboardingPage(
                         icon: Icons.swipe_vertical_rounded,
                         title: 'Gestos rápidos e intuitivos',

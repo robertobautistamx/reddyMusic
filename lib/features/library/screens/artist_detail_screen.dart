@@ -8,7 +8,6 @@ import '../models/library_models.dart';
 import '../providers/library_providers.dart';
 import '../widgets/track_list_tile.dart';
 
-/// Vista de detalle de un artista con todas sus canciones disponibles.
 class ArtistDetailScreen extends ConsumerWidget {
   const ArtistDetailScreen({super.key, required this.artist});
 

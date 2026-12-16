@@ -1,4 +1,3 @@
-/// Idiomas soportados por el sistema de traducciones centralizado de Reddy Music.
 enum AppLanguage {
   es('Español'),
   en('English');
@@ -10,14 +9,12 @@ enum AppLanguage {
       code == 'en' ? AppLanguage.en : AppLanguage.es;
 }
 
-/// Diccionario centralizado de textos de la interfaz (Español predeterminado + Inglés).
 class AppStrings {
   const AppStrings(this.language);
 
   final AppLanguage language;
   bool get isEn => language == AppLanguage.en;
 
-  // Navegación principal
   String get navHome => isEn ? 'Home' : 'Inicio';
   String get navSearch => isEn ? 'Search' : 'Buscar';
   String get navLibrary => isEn ? 'Library' : 'Biblioteca';
@@ -28,7 +25,6 @@ class AppStrings {
   String get navPremium => isEn ? 'Premium' : 'Premium';
   String get navSettings => isEn ? 'Settings' : 'Ajustes';
 
-  // Alias breves convenientes
   String get playlists => navPlaylists;
   String get stats => navStats;
   String get personalization => navPersonalization;
@@ -39,7 +35,6 @@ class AppStrings {
   String get playAll => isEn ? 'Play all' : 'Reproducir';
   String get shuffle => isEn ? 'Shuffle' : 'Aleatorio';
 
-  // Saludo por hora
   String greetingForHour(int hour) {
     if (hour >= 5 && hour < 12) {
       return isEn ? 'Good morning' : 'Buenos días';
@@ -50,7 +45,6 @@ class AppStrings {
     return isEn ? 'Good evening' : 'Buenas noches';
   }
 
-  // Búsqueda
   String get searchPlaceholder => isEn
       ? 'Search songs, artists, albums or folders'
       : 'Buscar canciones, artistas, álbumes o carpetas';
@@ -64,7 +58,6 @@ class AppStrings {
   String get exploreCategories =>
       isEn ? 'Explore your music' : 'Explora tu música';
 
-  // Acciones comunes
   String get playNow => isEn ? 'Play now' : 'Reproducir';
   String get playNext => isEn ? 'Play next' : 'Reproducir a continuación';
   String get addToQueue => isEn ? 'Add to queue' : 'Agregar a la cola';
@@ -82,11 +75,9 @@ class AppStrings {
   String get restoreDefaults =>
       isEn ? 'Restore defaults' : 'Restaurar predeterminados';
 
-  // Premium
   String get premiumFreeTag =>
       isEn ? 'Premium · Free for now' : 'Premium · Gratis por ahora';
 
-  // Reproductor
   String get queueTitle => isEn ? 'Playback queue' : 'Cola de reproducción';
   String get lyricsTitle => isEn ? 'Lyrics' : 'Letras';
   String get equalizerTitle =>

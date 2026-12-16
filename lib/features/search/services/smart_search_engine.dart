@@ -7,7 +7,6 @@ import '../../../core/database/app_database.dart';
 import '../../library/models/library_models.dart';
 import '../../playlists/models/playlist_models.dart';
 
-/// Filtros horizontales disponibles cuando el usuario escribe en Buscar.
 enum SearchResultFilter {
   all('Todo'),
   songs('Canciones'),
@@ -20,7 +19,6 @@ enum SearchResultFilter {
   final String label;
 }
 
-/// Resultado completo y ordenado por relevancia del motor de búsqueda inteligente.
 class SmartSearchResults {
   const SmartSearchResults({
     this.tracks = const [],
@@ -51,12 +49,6 @@ class SmartSearchResults {
       playlists.length;
 }
 
-/// Motor de búsqueda offline inteligente:
-/// - Ignora mayúsculas, minúsculas y acentos (`á→a`, `ñ→n`, `ü→u`, etc.).
-/// - Tolera espacios adicionales y búsquedas combinadas (`artista + canción`).
-/// - Prioriza coincidencias exactas y prefijos sobre coincidencias parciales.
-/// - Tolera pequeños errores ortográficos mediante distancia de Levenshtein.
-/// - Usa `compute` en bibliotecas grandes (> 350 pistas) para no bloquear la UI.
 abstract final class SmartSearchEngine {
   static Future<SmartSearchResults> search({
     required String rawQuery,
@@ -69,7 +61,6 @@ abstract final class SmartSearchEngine {
     final normalized = normalizeForSearch(rawQuery);
     if (normalized.isEmpty) return const SmartSearchResults();
 
-    // Para bibliotecas grandes ejecutamos el scoring de pistas en un Isolate.
     final matchedTracks = allTracks.length > 350
         ? await compute(
             _rankTracksIsolate,
@@ -110,7 +101,6 @@ abstract final class SmartSearchEngine {
     );
   }
 
-  /// Normaliza texto: minúsculas, sin acentos/diacríticos y sin espacios extra.
   static String normalizeForSearch(String input) {
     final lower = input.toLowerCase().trim();
     if (lower.isEmpty) return '';
@@ -225,7 +215,6 @@ abstract final class SmartSearchEngine {
     if (primary.contains(fullQuery)) return 680;
     if (combined.contains(fullQuery)) return 620;
 
-    // Búsqueda combinada por tokens (ej. "luna alba" o errores ortográficos leves).
     final words = combined.split(' ').where((w) => w.isNotEmpty).toList();
     var totalScore = 0;
 
@@ -237,7 +226,6 @@ abstract final class SmartSearchEngine {
       } else if (combined.contains(token)) {
         totalScore += 95;
       } else if (token.length >= 4) {
-        // Tolerancia a pequeños errores ortográficos (Levenshtein acotado).
         final maxEdits = token.length >= 7 ? 2 : 1;
         var matchedFuzzy = false;
         for (final word in words) {
@@ -258,7 +246,6 @@ abstract final class SmartSearchEngine {
     return totalScore;
   }
 
-  /// Distancia de Levenshtein con corte temprano para alto rendimiento.
   static int _levenshtein(String a, String b, {required int maxDistance}) {
     if (a == b) return 0;
     final lenA = a.length;

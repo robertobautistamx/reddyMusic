@@ -7,7 +7,6 @@ import '../../../shared/widgets/track_cover.dart';
 import '../../library/models/library_models.dart';
 import '../../playlists/widgets/playlist_editor_dialog.dart';
 
-/// Abre la Cola de Reproducción Avanzada (*Up Next*).
 Future<void> showQueueSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -17,13 +16,6 @@ Future<void> showQueueSheet(BuildContext context) {
   );
 }
 
-/// Cola de reproducción completa:
-/// - Ver canción actual, anteriores y próximas.
-/// - Reordenar arrastrando y soltar (`onReorderItem`).
-/// - Eliminar canciones deslizando (`Dismissible`) con opción **Deshacer**.
-/// - Selección múltiple para eliminar varias canciones a la vez.
-/// - Guardar toda la cola actual como una nueva playlist en SQLite.
-/// - Limpiar la cola.
 class QueueSheet extends ConsumerStatefulWidget {
   const QueueSheet({super.key});
 
@@ -132,7 +124,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
       builder: (context, scrollController) {
         return Column(
           children: [
-            // --- Encabezado ---
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
               child: Row(
@@ -208,7 +199,6 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
             ),
             const Divider(height: 1),
 
-            // --- Lista reordenable + swipe-to-delete ---
             Expanded(
               child: state.queue.isEmpty
                   ? Center(

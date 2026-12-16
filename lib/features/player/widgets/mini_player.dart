@@ -12,11 +12,6 @@ import '../../personalization/models/personalization_models.dart';
 import '../../personalization/providers/personalization_provider.dart';
 import '../screens/now_playing_screen.dart';
 
-/// Mini reproductor rediseñado con 7 estilos seleccionables y gestos completos:
-/// - Tocar o deslizar hacia arriba: abre el reproductor completo con animación fluida.
-/// - Deslizar horizontalmente: cambia a la canción siguiente o anterior.
-/// - Mantener presionado: abre opciones rápidas e información de la pista.
-/// - Barra de progreso aislada que solo reconstruye su línea de 2.5 px.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key});
 

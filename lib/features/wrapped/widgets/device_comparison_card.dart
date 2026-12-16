@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/wrapped_models.dart';
 
-/// Tarjeta comparativa animada entre PC y Celular (ej. "65 % en PC y 35 % en Celular").
 class DeviceComparisonCard extends StatelessWidget {
   const DeviceComparisonCard({super.key, required this.deviceSplit});
 
@@ -45,7 +44,6 @@ class DeviceComparisonCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            // Barra dividida animada PC vs. Celular.
             TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: pcRatio),
               duration: const Duration(milliseconds: 600),
@@ -133,9 +131,8 @@ class _DeviceLegendItem extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(fontWeight: FontWeight.w600),
         ),
       ],
     );

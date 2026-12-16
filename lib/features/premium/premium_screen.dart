@@ -8,12 +8,6 @@ import '../personalization/widgets/visualizer_studio_sheet.dart';
 import '../wrapped/wrapped_screen.dart';
 import 'feature_access_service.dart';
 
-/// Apartado **Premium — Temporalmente Gratis**.
-///
-/// Muestra todas las funciones avanzadas desbloqueadas gratuitamente bajo la
-/// etiqueta discreta **"Premium · Gratis por ahora"**, sin cobros, anuncios
-/// ni bloqueos artificiales, administrado de forma centralizada por
-/// [FeatureAccessService].
 class PremiumScreen extends ConsumerWidget {
   const PremiumScreen({super.key});
 
@@ -41,9 +35,8 @@ class PremiumScreen extends ConsumerWidget {
       PremiumFeature.advancedAudio => const AudioAdvancedScreen(),
     };
 
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => destination));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => destination));
   }
 
   IconData _iconFor(PremiumFeature f) => switch (f) {
@@ -72,7 +65,6 @@ class PremiumScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // --- Cabecera elegante diferenciada ---
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -125,7 +117,6 @@ class PremiumScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 18),
 
-          // --- Catálogo de 12 funciones Premium ---
           for (final feature in PremiumFeature.values)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),

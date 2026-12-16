@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-/// Modos disponibles para el temporizador de apagado.
 enum SleepTimerMode {
   off('Desactivado'),
   duration('Por tiempo'),
@@ -11,7 +10,6 @@ enum SleepTimerMode {
   final String label;
 }
 
-/// Presets reales para el ecualizador de 5 bandas (en dB, de -10 a +10).
 class EqualizerPreset {
   const EqualizerPreset({
     required this.id,
@@ -22,7 +20,6 @@ class EqualizerPreset {
   final String id;
   final String name;
 
-  /// Ganancias relativas por banda (60 Hz, 230 Hz, 910 Hz, 3.6 kHz, 14 kHz).
   final List<double> gainsDb;
 
   static const List<EqualizerPreset> defaults = [
@@ -57,7 +54,6 @@ class EqualizerPreset {
   }
 }
 
-/// Información real de una banda de hardware expuesta por `AndroidEqualizer`.
 class HardwareEqBand {
   const HardwareEqBand({
     required this.index,
@@ -84,7 +80,6 @@ class HardwareEqBand {
   }
 }
 
-/// Configuración persistible de efectos y comportamiento avanzado de audio.
 class AudioEffectsConfig {
   const AudioEffectsConfig({
     this.equalizerEnabled = false,
@@ -104,22 +99,16 @@ class AudioEffectsConfig {
   final List<double> customBandGainsDb;
   final bool loudnessBoostEnabled;
 
-  /// Ganancia real aplicada por `AndroidLoudnessEnhancer` (0.0 a 12.0 dB).
   final double loudnessGainDb;
 
-  /// Velocidad de reproducción real (`0.5` a `2.0`).
   final double speed;
 
-  /// Tono de reproducción real (`0.5` a `2.0`).
   final double pitch;
 
-  /// Crossfade configurable entre `0` y `12` segundos.
   final int crossfadeSeconds;
 
-  /// Entrada y salida gradual del volumen al pausar/reanudar.
   final bool fadeOnPauseResume;
 
-  /// Transición continua sin pausa artificial entre pistas.
   final bool gaplessEnabled;
 
   AudioEffectsConfig copyWith({

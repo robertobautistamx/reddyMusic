@@ -3,11 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../models/wrapped_models.dart';
 
-/// Cuadrícula responsiva con las 4 tarjetas destacadas del Wrapped:
-/// - Mes pico
-/// - Canción más repetida
-/// - Horario musical habitual
-/// - Racha máxima (Streak)
 class WrappedHighlightCards extends StatelessWidget {
   const WrappedHighlightCards({super.key, required this.report});
 

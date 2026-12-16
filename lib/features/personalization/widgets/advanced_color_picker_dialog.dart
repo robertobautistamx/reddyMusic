@@ -2,11 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Selector avanzado de colores con:
-/// - Rueda cromática interactiva HSV (`CustomPainter`)
-/// - Valores HEX editables
-/// - Deslizadores RGB y controles de Brillo, Saturación y Transparencia
-/// - Colores recientes, colores favoritos y paletas recomendadas
 Future<Color?> showAdvancedColorPickerDialog(
   BuildContext context, {
   required Color initialColor,
@@ -168,7 +163,6 @@ class _AdvancedColorPickerDialogState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --- Rueda cromática HSV ---
               Center(
                 child: _ColorWheel(
                   hue: _hsv.hue,
@@ -184,7 +178,6 @@ class _AdvancedColorPickerDialogState
               ),
               const SizedBox(height: 12),
 
-              // --- HEX ---
               Row(
                 children: [
                   Expanded(
@@ -207,7 +200,6 @@ class _AdvancedColorPickerDialogState
               ),
               const SizedBox(height: 10),
 
-              // --- Brillo, Saturación y Alpha ---
               _LabeledSlider(
                 label: 'Brillo',
                 value: _hsv.value,
@@ -246,7 +238,6 @@ class _AdvancedColorPickerDialogState
                   },
                 ),
 
-              // --- Canales RGB ---
               const Divider(height: 18),
               _LabeledSlider(
                 label: 'R',
@@ -279,7 +270,6 @@ class _AdvancedColorPickerDialogState
                 ),
               ),
 
-              // --- Recientes y Favoritos ---
               if (widget.recentColors.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 const Text(

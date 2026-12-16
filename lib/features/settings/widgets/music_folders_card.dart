@@ -7,8 +7,6 @@ import '../../../core/platform/storage_permission_service.dart';
 import '../../../core/scanner/scanner_models.dart';
 import '../../../core/scanner/scanner_provider.dart';
 
-/// Tarjeta modular dentro de Ajustes para gestionar las carpetas locales de
-/// música, lanzar escaneos en segundo plano y ver el progreso en tiempo real.
 class MusicFoldersCard extends ConsumerWidget {
   const MusicFoldersCard({super.key});
 
@@ -37,7 +35,6 @@ class MusicFoldersCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // --- Encabezado y contadores en tiempo real ---
             Row(
               children: [
                 Expanded(
@@ -64,7 +61,6 @@ class MusicFoldersCard extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
 
-            // Banner de permiso de música local (visible en Android cuando aún no se concede).
             if (permissionStatus != StoragePermissionStatus.granted) ...[
               Container(
                 width: double.infinity,
@@ -143,7 +139,6 @@ class MusicFoldersCard extends ConsumerWidget {
               ),
             ],
 
-            // Chips de resumen de biblioteca
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -167,7 +162,6 @@ class MusicFoldersCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
 
-            // Botones de acción (Wrap evita desbordes en pantallas angostas)
             Wrap(
               spacing: 10,
               runSpacing: 10,
@@ -230,7 +224,6 @@ class MusicFoldersCard extends ConsumerWidget {
               ],
             ),
 
-            // --- Indicador de progreso o resumen del último escaneo ---
             if (scanProgress.phase != ScanPhase.idle) ...[
               const SizedBox(height: 16),
               _ScanStatusBanner(
@@ -245,7 +238,6 @@ class MusicFoldersCard extends ConsumerWidget {
             const Divider(height: 1),
             const SizedBox(height: 8),
 
-            // --- Lista de carpetas configuradas ---
             foldersAsync.when(
               loading: () => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -469,7 +461,6 @@ class _ScanStatusBanner extends StatelessWidget {
       );
     }
 
-    // Fases activas: discovering, scanning o saving.
     final title = switch (progress.phase) {
       ScanPhase.discovering => 'Buscando archivos de audio...',
       ScanPhase.scanning =>
@@ -558,10 +549,8 @@ class _StatPill extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: foregroundColor,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: foregroundColor, fontWeight: FontWeight.w600),
           ),
         ],
       ),

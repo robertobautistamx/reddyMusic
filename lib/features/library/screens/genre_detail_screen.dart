@@ -7,7 +7,6 @@ import '../models/library_models.dart';
 import '../providers/library_providers.dart';
 import '../widgets/track_list_tile.dart';
 
-/// Pantalla de detalle para explorar y reproducir canciones de un género local.
 class GenreDetailScreen extends ConsumerWidget {
   const GenreDetailScreen({super.key, required this.genre});
 

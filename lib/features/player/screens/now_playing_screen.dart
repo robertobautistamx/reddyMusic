@@ -26,18 +26,6 @@ import '../widgets/player_artwork_designs.dart';
 import 'driving_mode_screen.dart';
 import 'queue_sheet.dart';
 
-/// Reproductor inmersivo de pantalla completa de Reddy Music.
-///
-/// Características clave:
-/// - Cambio de canciones mediante scroll (`PageView.builder`) configurable:
-///   vertical, horizontal, botones clásicos o gestos desactivados.
-/// - Precarga de portada siguiente/anterior y sincronización bidireccional
-///   con notificación, pantalla de bloqueo y avance automático sin bucles.
-/// - Gestos inteligentes: tocar portada oculta/muestra controles, doble toque
-///   marca favorito, mantener presionado abre opciones rápidas y deslizar desde
-///   el borde superior minimiza el reproductor.
-/// - Barra de progreso aislada (`playerPositionProvider`) para 0 rebuilds a 5 Hz.
-/// - Los 12 diseños del reproductor, 8 visualizadores, bloqueo táctil y modo conducción.
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
 
@@ -130,7 +118,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     if (newPage == state.currentIndex) return;
 
     _lastSyncedQueueIndex = newPage;
-    // Marca que el usuario ya descubrió el gesto de scroll.
+
     final prefs = ref.read(activePersonalizationProvider);
     if (!prefs.swipeHintSeen) {
       ref
@@ -407,7 +395,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // --- 1. Fondo dinámico basado en carátula + desenfoque configurable ---
           AnimatedContainer(
             duration: reduceMotion
                 ? Duration.zero
@@ -445,7 +432,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ),
             ),
 
-          // --- 2. Contenido principal ---
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -459,7 +445,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
-                        // --- Barra superior (deslizar hacia abajo desde aquí minimiza) ---
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onVerticalDragEnd: _touchLocked
@@ -593,7 +578,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           ),
                         ),
 
-                        // --- Escenario de portada con PageView.builder (Scroll para cambiar pista) ---
                         Expanded(
                           child: Stack(
                             alignment: Alignment.center,
@@ -691,7 +675,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 },
                               ),
 
-                              // Corazón breve al dar doble toque sobre la portada
                               IgnorePointer(
                                 child: AnimatedScale(
                                   scale: _showHeartBurst ? 1.15 : 0.0,
@@ -705,7 +688,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 ),
                               ),
 
-                              // Indicación visual de primer uso para descubrir el scroll
                               if (!prefs.swipeHintSeen && allowSwipePaging)
                                 Positioned(
                                   bottom: 8,
@@ -756,7 +738,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           ),
                         ),
 
-                        // Visualizador independiente (si está activo y no integrado en el diseño)
                         if (prefs.visualizer.enabled &&
                             !prefs.visualizer.behindCover &&
                             prefs.playerDesign != PlayerDesignStyle.visualizer)
@@ -770,7 +751,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                             ),
                           ),
 
-                        // --- Panel de metadatos y controles (ocultable con toque si está habilitado) ---
                         AnimatedOpacity(
                           opacity: _controlsVisible ? 1.0 : 0.12,
                           duration: const Duration(milliseconds: 220),
@@ -781,7 +761,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // Título, Artista (tocable), Álbum (tocable) + Favorito
                                   Row(
                                     children: [
                                       Expanded(
@@ -890,7 +869,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
                                   const SizedBox(height: 8),
 
-                                  // Barra de progreso aislada (elapsed + remaining)
                                   _PlayerProgressBar(
                                     duration: state.effectiveDuration,
                                     accentColor: tokens.progressBar,
@@ -902,7 +880,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
                                   const SizedBox(height: 6),
 
-                                  // Controles principales
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -989,7 +966,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                     ],
                                   ),
 
-                                  // Control de volumen en escritorio
                                   if (isDesktop) ...[
                                     const SizedBox(height: 4),
                                     Row(
@@ -1015,7 +991,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
                                   const SizedBox(height: 6),
 
-                                  // Fila inferior de herramientas: Letras, EQ/Audio, Temporizador, Velocidad, Cola
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
@@ -1097,7 +1072,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             ),
           ),
 
-          // --- 3. Overlay de bloqueo táctil con desbloqueo accesible ---
           if (_touchLocked)
             Positioned.fill(
               child: Container(
@@ -1130,8 +1104,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   }
 }
 
-/// Barra de progreso aislada que escucha ÚNICAMENTE `playerPositionProvider`,
-/// evitando reconstruir el reproductor completo 5 veces por segundo.
 class _PlayerProgressBar extends ConsumerStatefulWidget {
   const _PlayerProgressBar({
     required this.duration,

@@ -14,15 +14,6 @@ import '../../shared/widgets/track_cover.dart';
 import 'models/wrapped_models.dart';
 import 'providers/wrapped_providers.dart';
 
-/// Pantalla de Estadísticas Musicales Locales / Wrapped.
-///
-/// Incluye:
-/// - 6 filtros: Hoy, Últimos 7 días, Últimos 30 días, Este mes, Este año y Todo.
-/// - Top 10 canciones, Top 10 artistas, Top 5 álbumes y Top 5 géneros.
-/// - Gráfico de horarios de escucha (24 horas) y racha máxima de días consecutivos.
-/// - Historial reciente de reproducciones.
-/// - Exportar/compartir tarjeta de resumen como imagen PNG (`RepaintBoundary`).
-/// - Activar/desactivar registro de estadísticas y borrar historial con confirmación.
 class WrappedScreen extends ConsumerStatefulWidget {
   const WrappedScreen({super.key});
 
@@ -191,7 +182,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
       ),
       body: Column(
         children: [
-          // --- Filtros de periodo (6 opciones) ---
           SizedBox(
             height: 46,
             child: ListView.separated(
@@ -297,14 +287,12 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
                   children: [
-                    // --- Tarjeta resumen compartible como imagen PNG ---
                     RepaintBoundary(
                       key: _shareCardKey,
                       child: _ShareableSummaryCard(report: report),
                     ),
                     const SizedBox(height: 14),
 
-                    // --- Métricas clave ---
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -335,7 +323,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // --- Gráfico de horarios de reproducción (24 h) ---
                     if (report.hourlyPlayCounts.length == 24) ...[
                       Card(
                         child: Padding(
@@ -368,7 +355,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // --- Top 10 Canciones ---
                     if (report.topTracks.isNotEmpty) ...[
                       _RankingCard(
                         title: 'Top ${report.topTracks.length} canciones',
@@ -377,7 +363,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       const SizedBox(height: 14),
                     ],
 
-                    // --- Top 10 Artistas ---
                     if (report.topArtists.isNotEmpty) ...[
                       _RankingCard(
                         title: 'Top ${report.topArtists.length} artistas',
@@ -386,7 +371,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       const SizedBox(height: 14),
                     ],
 
-                    // --- Top Álbumes ---
                     if (report.topAlbums.isNotEmpty) ...[
                       _RankingCard(
                         title: 'Álbumes más escuchados',
@@ -395,7 +379,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       const SizedBox(height: 14),
                     ],
 
-                    // --- Top Géneros ---
                     if (report.topGenres.isNotEmpty) ...[
                       _RankingCard(
                         title: 'Géneros frecuentes',
@@ -404,7 +387,6 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       const SizedBox(height: 14),
                     ],
 
-                    // --- Historial musical reciente ---
                     if (report.recentHistory.isNotEmpty)
                       Card(
                         child: Padding(
@@ -582,18 +564,16 @@ class _MiniMetricTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 2),
           Text(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),

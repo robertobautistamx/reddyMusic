@@ -1,4 +1,3 @@
-/// Opciones rápidas de ordenamiento (compatibles con versiones previas).
 enum TrackSortOption {
   titleAsc('Nombre (A–Z)'),
   titleDesc('Nombre (Z–A)'),
@@ -15,7 +14,6 @@ enum TrackSortOption {
   final String label;
 }
 
-/// Resumen agrupado de un álbum calculado directamente por SQLite.
 class AlbumSummary {
   const AlbumSummary({
     required this.album,
@@ -34,7 +32,6 @@ class AlbumSummary {
   final int? year;
 }
 
-/// Resumen agrupado de un artista calculado directamente por SQLite.
 class ArtistSummary {
   const ArtistSummary({
     required this.artist,
@@ -49,7 +46,6 @@ class ArtistSummary {
   final String? coverPath;
 }
 
-/// Resumen agrupado de un género musical.
 class GenreSummary {
   const GenreSummary({
     required this.genre,
@@ -62,7 +58,6 @@ class GenreSummary {
   final String? coverPath;
 }
 
-/// Resumen agrupado de una carpeta local que contiene canciones indexadas.
 class FolderSummary {
   const FolderSummary({
     required this.folderPath,
@@ -77,7 +72,6 @@ class FolderSummary {
   final String? coverPath;
 }
 
-/// Formatea una duración en milisegundos como `mm:ss` o `h:mm:ss`.
 String formatDurationMs(int durationMs) {
   if (durationMs <= 0) return '0:00';
   final totalSeconds = durationMs ~/ 1000;
@@ -93,7 +87,6 @@ String formatDurationMs(int durationMs) {
   return '$minutes:$secStr';
 }
 
-/// Formatea un tamaño de archivo en bytes de forma legible (KB / MB / GB).
 String formatFileSizeBytes(int bytes) {
   if (bytes <= 0) return '—';
   if (bytes < 1024) return '$bytes B';

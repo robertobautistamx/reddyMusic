@@ -11,8 +11,6 @@ import '../tables/tracks_table.dart';
 
 part 'playlists_dao.g.dart';
 
-/// DAO encargado de gestionar las playlists personalizadas, sus canciones,
-/// portada personalizada, mosaicos de portadas, duplicación y exportación M3U8.
 @DriftAccessor(tables: [Playlists, PlaylistTracks, Tracks])
 class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     with _$PlaylistsDaoMixin {
@@ -20,7 +18,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
 
   static const _uuid = Uuid();
 
-  /// Observa todas las playlists con conteo, faltantes, duración y hasta 4 portadas.
   Stream<List<PlaylistSummary>> watchPlaylists() {
     const sql = '''
       SELECT
@@ -87,15 +84,12 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Observa los metadatos de una playlist específica en tiempo real.
   Stream<Playlist?> watchPlaylistById(String playlistId) {
     return (select(
       playlists,
     )..where((p) => p.id.equals(playlistId))).watchSingleOrNull();
   }
 
-  /// Observa todas las canciones de una playlist en su orden exacto (`position ASC`),
-  /// incluyendo aquellas marcadas como "Archivo no encontrado".
   Stream<List<PlaylistTrackEntry>> watchPlaylistEntries(String playlistId) {
     final query =
         select(playlistTracks).join([
@@ -122,7 +116,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Crea una nueva playlist y devuelve su UUID.
   Future<String> createPlaylist({
     required String name,
     String description = '',
@@ -144,7 +137,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     return id;
   }
 
-  /// Actualiza el nombre y la descripción de una playlist existente.
   Future<void> updatePlaylist({
     required String playlistId,
     required String name,
@@ -159,7 +151,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Asigna o limpia una portada personalizada para la playlist.
   Future<void> updateCustomCover({
     required String playlistId,
     String? coverPath,
@@ -172,7 +163,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Duplica una playlist completa preservando el orden exacto de canciones.
   Future<String?> duplicatePlaylist(String sourcePlaylistId) async {
     final source = await (select(
       playlists,
@@ -199,12 +189,10 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     return newId;
   }
 
-  /// Elimina la playlist y, por clave foránea en cascada, sus entradas en `playlist_tracks`.
   Future<void> deletePlaylist(String playlistId) async {
     await (delete(playlists)..where((p) => p.id.equals(playlistId))).go();
   }
 
-  /// Agrega una o varias canciones al final de la playlist conservando el orden.
   Future<void> addTracksToPlaylist(
     String playlistId,
     List<String> trackIds,
@@ -242,7 +230,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Quita una entrada específica y reindexa las posiciones (`0, 1, 2...`).
   Future<void> removeEntryFromPlaylist({
     required String playlistId,
     required int entryId,
@@ -256,8 +243,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Reordena una canción dentro de la playlist (recibe índices ya ajustados
-  /// tal como entrega `onReorderItem`) y persiste las posiciones exactas en SQLite.
   Future<void> reorderEntries({
     required String playlistId,
     required int oldIndex,
@@ -301,7 +286,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Genera el contenido estándar M3U8 de una playlist para exportarla.
   Future<String> buildM3u8Content(String playlistId) async {
     final entries = await watchPlaylistEntries(playlistId).first;
     final buffer = StringBuffer('#EXTM3U\n');
@@ -375,7 +359,6 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     return (playlistId: id, matched: matchedIds.length, unmatched: unmatched);
   }
 
-  /// Reindexa secuencialmente las posiciones (`0..N-1`) de una playlist.
   Future<void> _reindexPositions(String playlistId) async {
     final rows =
         await (select(playlistTracks)

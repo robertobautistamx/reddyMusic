@@ -4,12 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/providers/personalization_provider.dart';
 
-/// Hoja modal para personalizar la Pantalla de Inicio Inteligente:
-/// - Reordenar las 12 secciones dinámicas mediante arrastrar y soltar.
-/// - Ocultar o mostrar secciones individualmente.
-/// - Cambiar estilo de tarjetas (compacto vs. amplio).
-/// - Elegir pestaña inicial al abrir Reddy Music.
-/// - Restaurar distribución predeterminada.
 Future<void> showHomeCustomizeSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,

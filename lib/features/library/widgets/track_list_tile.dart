@@ -11,11 +11,6 @@ import '../models/library_models.dart';
 
 enum _TrackMenuAction { playNow, playNext, addToEnd, addToPlaylist, info }
 
-/// Fila ligera y virtualizable para mostrar una canción a 60/120 fps.
-///
-/// Soporta configuración de densidad, tamaño/redondeado de carátula,
-/// visibilidad de metadatos, colores semánticos personalizados y menú completo
-/// (Reproducir, A continuación, Cola, Playlist, Información/Compartir).
 class TrackListTile extends ConsumerWidget {
   const TrackListTile({
     super.key,

@@ -13,11 +13,9 @@ import 'widgets/playlist_editor_dialog.dart';
 
 enum _PlaylistMenuAction { edit, duplicate, delete }
 
-/// Pantalla principal de Playlists personalizadas + 7 Playlists Inteligentes locales.
 class PlaylistsScreen extends ConsumerWidget {
   const PlaylistsScreen({super.key, this.embedded = false});
 
-  /// Cuando es true, se renderiza dentro de una pestaña de Biblioteca sin AppBar propio.
   final bool embedded;
 
   @override
@@ -28,7 +26,6 @@ class PlaylistsScreen extends ConsumerWidget {
 
     final body = CustomScrollView(
       slivers: [
-        // --- Acciones rápidas cuando está embebida ---
         if (embedded)
           SliverToBoxAdapter(
             child: Padding(
@@ -51,7 +48,6 @@ class PlaylistsScreen extends ConsumerWidget {
             ),
           ),
 
-        // --- Sección de Playlists Inteligentes (100 % locales) ---
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
@@ -88,7 +84,6 @@ class PlaylistsScreen extends ConsumerWidget {
           ),
         ),
 
-        // --- Encabezado de playlists personalizadas ---
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -101,7 +96,6 @@ class PlaylistsScreen extends ConsumerWidget {
           ),
         ),
 
-        // --- Lista de playlists personalizadas ---
         playlistsAsync.when(
           loading: () => const SliverToBoxAdapter(
             child: Padding(

@@ -6,12 +6,6 @@ import 'package:flutter/services.dart';
 
 import '../database/app_database.dart';
 
-/// Puente seguro entre el reproductor de Reddy Music y los controles multimedia
-/// nativos de Windows (SMTC: panel de volumen y teclas multimedia del teclado).
-///
-/// Se comunica mediante `MethodChannel` con nuestra implementación C++ WinRT
-/// en `windows/runner/windows_smtc_channel.cpp` (sin requerir Rust ni cargokit).
-/// En Android/iOS o pruebas donde SMTC no aplica, todas las llamadas son no-op.
 class WindowsSmtcBridge {
   static const MethodChannel _channel = MethodChannel(
     'com.reddy.music/windows_smtc',
@@ -19,7 +13,6 @@ class WindowsSmtcBridge {
 
   bool _initialized = false;
 
-  /// Conecta los eventos de teclas multimedia de Windows con el reproductor.
   Future<void> initialize({
     required Future<void> Function() onPlay,
     required Future<void> Function() onPause,
@@ -49,7 +42,6 @@ class WindowsSmtcBridge {
     _initialized = true;
   }
 
-  /// Actualiza título, artista y álbum visibles en el panel multimedia de Windows.
   Future<void> updateTrack(Track? track) async {
     if (kIsWeb || !Platform.isWindows || !_initialized) return;
 
@@ -64,12 +56,9 @@ class WindowsSmtcBridge {
         'artist': track.artist,
         'album': track.album,
       });
-    } catch (_) {
-      // Ignoramos errores transitorios o entorno de pruebas sin canal nativo.
-    }
+    } catch (_) {}
   }
 
-  /// Sincroniza el estado Play / Pausa / Detenido con Windows.
   Future<void> updatePlaybackStatus({
     required bool hasTrack,
     required bool isPlaying,
@@ -84,7 +73,6 @@ class WindowsSmtcBridge {
     } catch (_) {}
   }
 
-  /// Libera el handler al cerrar la aplicación.
   Future<void> dispose() async {
     if (_initialized) {
       _channel.setMethodCallHandler(null);

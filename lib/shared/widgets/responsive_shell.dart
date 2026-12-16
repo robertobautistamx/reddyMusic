@@ -23,12 +23,6 @@ import '../../features/wrapped/wrapped_screen.dart';
 const double kDesktopBreakpoint = 720;
 const double kExpandedRailBreakpoint = 1020;
 
-/// Navegación principal adaptativa de Reddy Music:
-/// - 4 destinos principales modernos: **Inicio · Buscar · Biblioteca · Favoritos**.
-/// - Acceso directo superior (y en panel lateral desktop) a Playlists, Estadísticas,
-///   Personalización, Premium y Ajustes.
-/// - Mini reproductor flotante o integrado siempre visible sobre la navegación.
-/// - Compatible con accesos rápidos desde el ícono de Android (`shortcuts.xml`).
 class ResponsiveShell extends ConsumerStatefulWidget {
   const ResponsiveShell({super.key});
 
@@ -81,9 +75,8 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
   }
 
   void _openSettings() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
   }
 
   void _openPersonalization() {
@@ -93,21 +86,18 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
   }
 
   void _openPremium() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const PremiumScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const PremiumScreen()));
   }
 
   void _openPlaylists() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const PlaylistsScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const PlaylistsScreen()));
   }
 
   void _openStats() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const WrappedScreen()));
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const WrappedScreen()));
   }
 
   void _openLibraryAtTab(int tabIndex) {
@@ -265,7 +255,6 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
           );
         }
 
-        // Diseño móvil (Android / iOS / ventanas angostas)
         return DesktopKeyboardShortcuts(
           child: Scaffold(
             body: content,

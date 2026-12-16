@@ -15,10 +15,6 @@ import 'widgets/advanced_color_picker_dialog.dart';
 import 'widgets/motion_gallery_sheet.dart';
 import 'widgets/visualizer_studio_sheet.dart';
 
-/// Apartado independiente de **Personalización** con vista previa en tiempo real,
-/// guardado/cancelación/restauración y organización en las 11 categorías solicitadas:
-/// Temas, Colores, Fondos, Reproductor, Biblioteca, Animaciones, Tipografía,
-/// Iconos, Mini reproductor, Navegación y Pantalla de inicio.
 class PersonalizationScreen extends ConsumerStatefulWidget {
   const PersonalizationScreen({super.key, this.initialTab = 0});
 
@@ -237,7 +233,6 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       ),
       body: Column(
         children: [
-          // --- Vista previa en tiempo real antes de guardar ---
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Theme(
@@ -246,7 +241,6 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             ),
           ),
 
-          // --- 11 pestañas de personalización ---
           TabBar(
             controller: _tabController,
             isScrollable: true,

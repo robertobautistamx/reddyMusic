@@ -3,7 +3,6 @@ import 'dart:math';
 import '../database/app_database.dart';
 import 'player_state.dart';
 
-/// Registro de una eliminación reciente para permitir "Deshacer" en la cola.
 class RemovedQueueEntry {
   const RemovedQueueEntry({required this.track, required this.index});
 
@@ -11,13 +10,6 @@ class RemovedQueueEntry {
   final int index;
 }
 
-/// Gestor puro y determinista de la cola de reproducción (*Up Next*).
-///
-/// Garantiza:
-/// - Shuffle inteligente que recorre toda la cola sin repetir antes de reiniciar.
-/// - Recuperación coherente del orden original al desactivar shuffle.
-/// - Eliminación individual o múltiple con soporte de Deshacer (`undoLastRemoval`).
-/// - Restauración de sesión guardada.
 class PlaybackQueue {
   PlaybackQueue({Random? random}) : _random = random ?? Random();
 
@@ -41,13 +33,11 @@ class PlaybackQueue {
     return _activeQueue[_currentIndex];
   }
 
-  /// Canciones ya reproducidas antes del índice actual.
   List<Track> get previousTracks {
     if (_currentIndex <= 0) return const [];
     return List.unmodifiable(_activeQueue.sublist(0, _currentIndex));
   }
 
-  /// Próximas canciones en espera después de la canción actual.
   List<Track> get upcomingTracks {
     if (_currentIndex < 0 || _currentIndex + 1 >= _activeQueue.length) {
       return const [];
@@ -55,7 +45,6 @@ class PlaybackQueue {
     return List.unmodifiable(_activeQueue.sublist(_currentIndex + 1));
   }
 
-  /// Reemplaza la cola actual y posiciona la canción seleccionada en [initialIndex].
   void setQueue(List<Track> tracks, {int initialIndex = 0}) {
     _undoStack.clear();
     if (tracks.isEmpty) {
@@ -78,7 +67,6 @@ class PlaybackQueue {
     }
   }
 
-  /// Restaura una sesión previamente guardada (mantiene orden exacto e índice).
   void restoreSnapshot({
     required List<Track> tracks,
     required int currentIndex,
@@ -97,7 +85,6 @@ class PlaybackQueue {
     _currentIndex = currentIndex.clamp(0, tracks.length - 1);
   }
 
-  /// Inserta una canción justo después de la canción actual ("Reproducir a continuación").
   bool playNext(Track track) {
     if (_activeQueue.isEmpty || _currentIndex < 0) {
       _originalQueue = [track];
@@ -112,7 +99,6 @@ class PlaybackQueue {
     return false;
   }
 
-  /// Agrega una canción al final de la cola ("Agregar al final").
   bool addToEnd(Track track) {
     if (_activeQueue.isEmpty || _currentIndex < 0) {
       _originalQueue = [track];
@@ -126,8 +112,6 @@ class PlaybackQueue {
     return false;
   }
 
-  /// Reordena una canción dentro de la cola (arrastrar y soltar en Up Next),
-  /// ajustando [_currentIndex] para que la canción que suena nunca se pierda.
   void reorder(int oldIndex, int newIndex) {
     if (oldIndex < 0 ||
         oldIndex >= _activeQueue.length ||
@@ -158,13 +142,11 @@ class PlaybackQueue {
     }
   }
 
-  /// Elimina una canción en [index], guardándola en la pila de Deshacer.
-  /// Devuelve `true` si se eliminó la canción que estaba sonando actualmente.
   bool removeAt(int index) {
     if (index < 0 || index >= _activeQueue.length) return false;
 
     final removed = _activeQueue.removeAt(index);
-    // Eliminamos solo UNA coincidencia en _originalQueue (corrige bug con duplicados).
+
     final origIdx = _originalQueue.indexWhere((t) => t.id == removed.id);
     if (origIdx >= 0) {
       _originalQueue.removeAt(origIdx);
@@ -193,8 +175,6 @@ class PlaybackQueue {
     return false;
   }
 
-  /// Elimina múltiples índices a la vez (selección múltiple en la cola).
-  /// Devuelve `true` si alguna de las canciones eliminadas era la activa.
   bool removeMultiple(Set<int> indices) {
     final sortedDesc = indices.toList()..sort((a, b) => b.compareTo(a));
     var affectedCurrent = false;
@@ -206,7 +186,6 @@ class PlaybackQueue {
     return affectedCurrent;
   }
 
-  /// Restaura la última canción eliminada en su posición original.
   bool undoLastRemoval() {
     if (_undoStack.isEmpty) return false;
     final entry = _undoStack.removeLast();
@@ -221,7 +200,6 @@ class PlaybackQueue {
     return true;
   }
 
-  /// Limpia toda la cola de reproducción.
   void clearAll() {
     _originalQueue = [];
     _activeQueue = [];
@@ -229,8 +207,6 @@ class PlaybackQueue {
     _undoStack.clear();
   }
 
-  /// Activa o desactiva el modo aleatorio inteligente sin repetir canciones
-  /// hasta recorrer toda la cola, y restaura el orden original al desactivar.
   void toggleShuffle() {
     _shuffleEnabled = !_shuffleEnabled;
     if (_activeQueue.isEmpty || _currentIndex < 0) return;
@@ -248,7 +224,6 @@ class PlaybackQueue {
     }
   }
 
-  /// Cambia al siguiente modo de repetición: Ninguno -> Todo -> Una.
   void cycleRepeatMode() {
     _repeatMode = _repeatMode.next;
   }
@@ -257,16 +232,12 @@ class PlaybackQueue {
     _repeatMode = mode;
   }
 
-  /// Salta directamente a un índice de la cola.
   bool jumpToIndex(int index) {
     if (index < 0 || index >= _activeQueue.length) return false;
     _currentIndex = index;
     return true;
   }
 
-  /// Avanza al siguiente índice según el modo de repetición.
-  /// En modo aleatorio + repetir todo, baraja una nueva pasada evitando repetir
-  /// la última canción al principio.
   bool moveNext({bool autoAdvance = false}) {
     if (_activeQueue.isEmpty || _currentIndex < 0) return false;
 
@@ -296,7 +267,6 @@ class PlaybackQueue {
     return false;
   }
 
-  /// Retrocede a la canción anterior (o al final si `RepeatModeSetting.all`).
   bool movePrevious() {
     if (_activeQueue.isEmpty || _currentIndex < 0) return false;
 
@@ -313,7 +283,6 @@ class PlaybackQueue {
     return false;
   }
 
-  /// Actualiza los datos en memoria de una pista (ej. tras marcar/quitar favorito).
   void syncTrackMetadata(Track updated) {
     for (var i = 0; i < _activeQueue.length; i++) {
       if (_activeQueue[i].id == updated.id) {

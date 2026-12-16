@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/wrapped_models.dart';
 
-/// Tarjeta principal animada del Wrapped: tiempo total escuchado (minutos y horas)
-/// y métricas generales del periodo seleccionado.
 class WrappedHeroCard extends StatelessWidget {
   const WrappedHeroCard({
     super.key,
@@ -82,7 +80,6 @@ class WrappedHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
 
-          // Contador animado de minutos y horas.
           TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: report.totalMinutes.toDouble()),
             duration: const Duration(milliseconds: 650),
@@ -166,10 +163,8 @@ class _HeroChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),

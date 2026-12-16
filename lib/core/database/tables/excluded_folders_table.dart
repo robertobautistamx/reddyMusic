@@ -1,7 +1,5 @@
 import 'package:drift/drift.dart';
 
-/// Carpetas excluidas explícitamente del escaneo de música local
-/// (ej. grabaciones de llamadas, notas de voz o tonos).
 class ExcludedFolders extends Table {
   IntColumn get id => integer().autoIncrement()();
 

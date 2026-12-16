@@ -1,6 +1,5 @@
 import '../../../core/database/app_database.dart';
 
-/// Filtros de periodo disponibles en el módulo de Estadísticas / Wrapped.
 enum WrappedPeriodType {
   today('Hoy'),
   last7Days('7 días'),
@@ -14,7 +13,6 @@ enum WrappedPeriodType {
   final String label;
 }
 
-/// Estado del filtro activo en la pantalla de Wrapped.
 class WrappedFilter {
   const WrappedFilter({required this.periodType, required this.selectedYear});
 
@@ -29,7 +27,6 @@ class WrappedFilter {
   }
 }
 
-/// Unión ligera de un evento de reproducción con su canción asociada.
 class PlaybackEventWithTrack {
   const PlaybackEventWithTrack({required this.event, required this.track});
 
@@ -37,7 +34,6 @@ class PlaybackEventWithTrack {
   final Track track;
 }
 
-/// Elemento clasificado en cualquiera de los Top 5 (canción, artista, álbum o género).
 class WrappedRankedItem {
   const WrappedRankedItem({
     required this.title,
@@ -56,7 +52,6 @@ class WrappedRankedItem {
   int get totalMinutes => (totalDurationMs / 60000).round();
 }
 
-/// Mes con mayor tiempo de escucha dentro del periodo analizado.
 class PeakMonthStat {
   const PeakMonthStat({
     required this.year,
@@ -74,7 +69,6 @@ class PeakMonthStat {
   int get totalMinutes => (totalDurationMs / 60000).round();
 }
 
-/// Horario musical predominante calculado según `localHour` (0–23).
 enum ListeningHabit {
   morning('Mañanero', '05:00 – 11:59'),
   afternoon('De tarde', '12:00 – 19:59'),
@@ -86,7 +80,6 @@ enum ListeningHabit {
   final String timeRange;
 }
 
-/// Distribución de escuchas por franja horaria.
 class ListeningHabitStat {
   const ListeningHabitStat({
     required this.dominant,
@@ -101,7 +94,6 @@ class ListeningHabitStat {
   final int nightPercent;
 }
 
-/// Comparativa de tiempo escuchado entre PC y Celular.
 class DeviceSplitStat {
   const DeviceSplitStat({
     required this.pcDurationMs,
@@ -130,7 +122,6 @@ class DeviceSplitStat {
   }
 }
 
-/// Reporte completo calculado para la vista Wrapped.
 class WrappedReport {
   const WrappedReport({
     required this.filter,
@@ -173,7 +164,6 @@ class WrappedReport {
   double get totalHours => totalDurationMs / 3600000.0;
 }
 
-/// Motor analítico puro que transforma los eventos filtrados en un [WrappedReport].
 WrappedReport computeWrappedReport({
   required List<PlaybackEventWithTrack> rows,
   required WrappedFilter filter,
@@ -233,7 +223,6 @@ WrappedReport computeWrappedReport({
     uniqueTrackIds.add(track.id);
     uniqueArtists.add(track.artist);
 
-    // 1. Acumuladores de Top 5.
     trackBuckets
         .putIfAbsent(
           track.id,
@@ -272,17 +261,14 @@ WrappedReport computeWrappedReport({
         .putIfAbsent(genreLabel, () => _MutableBucket(title: genreLabel))
         .add(ms);
 
-    // 2. Mes pico.
     final localDate = event.playedAt.toLocal();
     final monthKey = (localDate.year, localDate.month);
     monthBuckets.putIfAbsent(monthKey, _MonthAccumulator.new).add(ms);
 
-    // 3. Días activos para calcular racha máxima (Streak).
     activeLocalDays.add(
       DateTime(localDate.year, localDate.month, localDate.day),
     );
 
-    // 4. Horario habitual usando `localHour` (0..23).
     final hour = event.localHour.clamp(0, 23);
     hourlyCounts[hour]++;
     if (hour >= 5 && hour <= 11) {
@@ -293,7 +279,6 @@ WrappedReport computeWrappedReport({
       nightMs += ms > 0 ? ms : 1;
     }
 
-    // 5. Comparativa de dispositivos (PC vs. Celular).
     final deviceType = event.deviceType.toLowerCase();
     if (deviceType == 'windows' ||
         deviceType == 'macos' ||
@@ -306,13 +291,11 @@ WrappedReport computeWrappedReport({
     }
   }
 
-  // Top 10 canciones y artistas; Top 5 álbumes y géneros.
   final topTracks = _topN(trackBuckets.values, 10);
   final topArtists = _topN(artistBuckets.values, 10);
   final topAlbums = _topN(albumBuckets.values, 5);
   final topGenres = _topN(genreBuckets.values, 5);
 
-  // Canción más repetida: prioridad al mayor número de reproducciones.
   final allTracksByRepeats = trackBuckets.values.toList()
     ..sort((a, b) {
       final byCount = b.playCount.compareTo(a.playCount);
@@ -321,7 +304,6 @@ WrappedReport computeWrappedReport({
     });
   final mostRepeatedTrack = allTracksByRepeats.first.toRankedItem();
 
-  // Mes pico (mayor tiempo escuchado).
   final sortedMonths = monthBuckets.entries.toList()
     ..sort((a, b) {
       final byMs = b.value.totalDurationMs.compareTo(a.value.totalDurationMs);
@@ -336,7 +318,6 @@ WrappedReport computeWrappedReport({
     playCount: bestMonthEntry.value.playCount,
   );
 
-  // Horario musical predominante y porcentajes.
   final habitTotal = morningMs + afternoonMs + nightMs;
   final morningPct = habitTotal > 0
       ? (morningMs * 100 / habitTotal).round()
@@ -355,10 +336,8 @@ WrappedReport computeWrappedReport({
     dominantHabit = ListeningHabit.night;
   }
 
-  // Racha máxima de días consecutivos escuchando música.
   final maxStreakDays = _computeMaxStreakDays(activeLocalDays);
 
-  // Comparativa PC vs Celular (porcentajes suman 100 % cuando ambos/alguno tiene datos).
   final pcMobileTotal = pcMs + mobileMs;
   final pcPct = pcMobileTotal > 0 ? (pcMs * 100 / pcMobileTotal).round() : 0;
   final mobilePct = pcMobileTotal > 0 ? (100 - pcPct).clamp(0, 100) : 0;
@@ -414,7 +393,6 @@ int _computeMaxStreakDays(Set<DateTime> activeDays) {
   var currentStreak = 1;
 
   for (var i = 1; i < sortedDays.length; i++) {
-    // Comparamos usando DateTime.utc para evitar saltos por horario de verano (DST).
     final prevUtc = DateTime.utc(
       sortedDays[i - 1].year,
       sortedDays[i - 1].month,
@@ -439,7 +417,6 @@ int _computeMaxStreakDays(Set<DateTime> activeDays) {
   return maxStreak;
 }
 
-/// Formatea un total en milisegundos de forma amigable para tarjetas de Wrapped.
 String formatListeningTime(int durationMs) {
   final totalMinutes = (durationMs / 60000).round();
   if (totalMinutes < 60) {

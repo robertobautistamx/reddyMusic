@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Resultado devuelto por [showPlaylistEditorDialog].
 class PlaylistFormResult {
   const PlaylistFormResult({required this.name, required this.description});
 
@@ -8,7 +7,6 @@ class PlaylistFormResult {
   final String description;
 }
 
-/// Abre un diálogo reutilizable para crear o editar nombre/descripción de una playlist.
 Future<PlaylistFormResult?> showPlaylistEditorDialog(
   BuildContext context, {
   String? initialName,
@@ -129,7 +127,6 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
   }
 }
 
-/// Diálogo de confirmación antes de eliminar permanentemente una playlist.
 Future<bool> showDeletePlaylistDialog(
   BuildContext context, {
   required String playlistName,

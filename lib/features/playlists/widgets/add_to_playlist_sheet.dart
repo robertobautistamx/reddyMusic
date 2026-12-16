@@ -7,7 +7,6 @@ import '../../../shared/widgets/track_cover.dart';
 import '../providers/playlists_providers.dart';
 import 'playlist_editor_dialog.dart';
 
-/// Abre una hoja modal para agregar [track] a una playlist existente o crear una nueva.
 Future<void> showAddToPlaylistSheet(
   BuildContext context, {
   required Track track,

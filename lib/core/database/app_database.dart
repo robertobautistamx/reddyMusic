@@ -22,10 +22,6 @@ import 'tables/tracks_table.dart';
 
 part 'app_database.g.dart';
 
-/// Base de datos SQLite principal de Reddy Music gestionada con Drift.
-///
-/// En ejecución normal utiliza `drift_flutter` (SQLite en Isolate).
-/// En pruebas unitarias permite inyectar un [QueryExecutor] en memoria.
 @DriftDatabase(
   tables: [
     MusicFolders,
@@ -54,10 +50,6 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? _openDefaultConnection());
 
-  /// Versión del esquema SQLite.
-  /// v1 -> v2 agrega columnas técnicas en Tracks/Playlists y tablas de
-  /// historial de búsqueda, carpetas excluidas, letras y temas personalizados
-  /// preservando todos los datos existentes del usuario.
   @override
   int get schemaVersion => 2;
 
@@ -86,8 +78,6 @@ class AppDatabase extends _$AppDatabase {
       await customStatement('PRAGMA temp_store = MEMORY');
       await customStatement('PRAGMA cache_size = -16000');
 
-      // Índices compuestos idempotentes para acelerar filtros y agrupaciones
-      // frecuentes de biblioteca e historial sin alterar schemaVersion.
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_tracks_active_title '
         'ON tracks (is_missing, title)',

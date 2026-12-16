@@ -5,11 +5,6 @@ import '../database/daos/playback_events_dao.dart';
 import '../database/daos/settings_dao.dart';
 import '../platform/device_platform.dart';
 
-/// Registra sesiones reales de escucha en SQLite para alimentar el módulo Wrapped.
-///
-/// Acumula únicamente el tiempo efectivo mientras la música está reproduciéndose
-/// (pausar la canción no infla los minutos escuchados). Cuando la pista termina,
-/// cambia o se detiene, guarda un evento único con UUID si superó el umbral mínimo.
 class WrappedPlaybackTracker {
   WrappedPlaybackTracker({
     required PlaybackEventsDao playbackEventsDao,
@@ -28,11 +23,9 @@ class WrappedPlaybackTracker {
 
   static const _uuid = Uuid();
 
-  /// Umbral estándar: 30 segundos o el 50 % de pistas cortas (mínimo 5 s).
   static const int _standardThresholdMs = 30000;
   static const int _minShortTrackThresholdMs = 5000;
 
-  /// Permite activar o desactivar el registro de estadísticas locales desde Ajustes.
   bool trackingEnabled = true;
 
   Track? _activeTrack;
@@ -40,7 +33,6 @@ class WrappedPlaybackTracker {
   int _accumulatedMs = 0;
   String? _cachedDeviceId;
 
-  /// Notifica que cambió la pista activa (cierra y guarda la sesión anterior).
   Future<void> onTrackChanged(
     Track? nextTrack, {
     required bool isPlaying,
@@ -51,7 +43,6 @@ class WrappedPlaybackTracker {
     _playingSince = (nextTrack != null && isPlaying) ? _clock() : null;
   }
 
-  /// Notifica cambios entre reproducción y pausa para la pista actual.
   void onPlayingStateChanged(bool isPlaying) {
     if (_activeTrack == null) return;
 
@@ -62,7 +53,6 @@ class WrappedPlaybackTracker {
     }
   }
 
-  /// Cierra la sesión activa y, si cumple el umbral mínimo, la guarda en SQLite.
   Future<bool> flushCurrentSession() async {
     _pauseAccumulation();
 

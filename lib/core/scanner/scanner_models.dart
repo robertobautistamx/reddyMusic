@@ -1,4 +1,3 @@
-/// Extensiones de audio locales soportadas por Reddy Music.
 const Set<String> kSupportedAudioExtensions = {
   '.mp3',
   '.flac',
@@ -9,28 +8,8 @@ const Set<String> kSupportedAudioExtensions = {
   '.opus',
 };
 
-/// Etapas del ciclo de vida de un escaneo de biblioteca.
-enum ScanPhase {
-  /// Sin escaneo activo.
-  idle,
+enum ScanPhase { idle, discovering, scanning, saving, completed, error }
 
-  /// Recorriendo carpetas para contar los archivos de audio encontrados.
-  discovering,
-
-  /// Leyendo metadatos, calculando `partialHash` y guardando carátulas en Isolate.
-  scanning,
-
-  /// Guardando resultados en SQLite en una transacción por lote.
-  saving,
-
-  /// Escaneo finalizado correctamente.
-  completed,
-
-  /// Ocurrió un error durante el escaneo.
-  error,
-}
-
-/// Estado inmutable del progreso del escaneo observado por la interfaz.
 class ScanProgress {
   const ScanProgress({
     this.phase = ScanPhase.idle,
@@ -58,13 +37,11 @@ class ScanProgress {
   final bool permissionDenied;
   final bool permissionPermanentlyDenied;
 
-  /// Indica si hay un escaneo ejecutándose actualmente.
   bool get isScanning =>
       phase == ScanPhase.discovering ||
       phase == ScanPhase.scanning ||
       phase == ScanPhase.saving;
 
-  /// Fracción entre 0.0 y 1.0 para la barra de progreso (o `null` si indeterminada).
   double? get progressFraction {
     if (phase == ScanPhase.discovering) return null;
     if (phase == ScanPhase.saving || phase == ScanPhase.completed) return 1.0;
@@ -108,8 +85,6 @@ class ScanProgress {
   }
 }
 
-/// Fotografía ligera de una pista ya almacenada en SQLite, enviada al Isolate
-/// para poder omitir archivos sin cambios (escaneo incremental rápido).
 class ExistingTrackSnapshot {
   const ExistingTrackSnapshot({
     required this.id,
@@ -128,7 +103,6 @@ class ExistingTrackSnapshot {
   final bool isMissing;
 }
 
-/// Datos extraídos por el Isolate para una canción nueva o modificada.
 class ScannedTrackPayload {
   const ScannedTrackPayload({
     this.existingId,
@@ -173,7 +147,6 @@ class ScannedTrackPayload {
   final String? coverPath;
 }
 
-/// Resumen devuelto por el Isolate al finalizar la lectura de carpetas.
 class IsolateScanResult {
   const IsolateScanResult({
     required this.totalDiscovered,

@@ -6,8 +6,6 @@ import '../models/personalization_models.dart';
 import '../providers/personalization_provider.dart';
 import 'advanced_color_picker_dialog.dart';
 
-/// Estudio de Visualizadores Musicales Premium (gratis por ahora) con
-/// vista previa en tiempo real para los 8 estilos.
 class VisualizerStudioScreen extends ConsumerWidget {
   const VisualizerStudioScreen({super.key});
 
@@ -24,7 +22,6 @@ class VisualizerStudioScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // --- Vista previa en vivo ---
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -78,7 +75,6 @@ class VisualizerStudioScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
 
-          // --- Los 8 estilos ---
           Text(
             'Estilos disponibles',
             style: theme.textTheme.titleSmall?.copyWith(
@@ -107,7 +103,6 @@ class VisualizerStudioScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
 
-          // --- Parámetros ---
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),

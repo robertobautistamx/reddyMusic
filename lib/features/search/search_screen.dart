@@ -25,15 +25,6 @@ final _recentSearchHistoryProvider = StreamProvider<List<SearchHistoryData>>((
   return ref.watch(searchHistoryDaoProvider).watchRecent(limit: 12);
 });
 
-/// Pantalla de Búsqueda Inteligente completamente rediseñada.
-///
-/// - Barra accesible: "Buscar canciones, artistas, álbumes o carpetas"
-/// - Estado inicial visual: historial reciente (borrar uno o todo),
-///   categorías visuales (Canciones, Artistas, Álbumes, Géneros, Carpetas,
-///   Playlists, Favoritos), artistas frecuentes y reproducidas recientemente.
-/// - Al escribir: búsqueda inteligente en [SmartSearchEngine] (sin acentos,
-///   multi-token, tolerancia a errores tipográficos en Isolate) con filtros
-///   horizontales y sugerencias amigables si no hay coincidencias.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({
     super.key,

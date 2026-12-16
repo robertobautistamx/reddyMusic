@@ -7,14 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../../core/platform/device_platform.dart';
 
-/// Atajos de teclado globales pensados para Windows Desktop (y escritorio):
-/// - `Espacio`: Play / Pausa
-/// - `Flecha Derecha`: Adelantar 10 s (`Ctrl + Flecha Derecha`: Siguiente canción)
-/// - `Flecha Izquierda`: Retroceder 10 s (`Ctrl + Flecha Izquierda`: Canción anterior)
-/// - `Ctrl + Flecha Arriba / Abajo`: Subir / bajar volumen
-///
-/// Se desactiva automáticamente cuando el usuario está escribiendo en un campo
-/// de texto (como el buscador de la Biblioteca).
 class DesktopKeyboardShortcuts extends ConsumerStatefulWidget {
   const DesktopKeyboardShortcuts({super.key, required this.child});
 
@@ -43,7 +35,6 @@ class _DesktopKeyboardShortcutsState
     if (!DevicePlatform.isDesktop) return false;
     if (event is! KeyDownEvent) return false;
 
-    // Nunca interceptar teclas si el foco está dentro de un campo de texto.
     final focusedContext = FocusManager.instance.primaryFocus?.context;
     if (focusedContext != null && focusedContext.widget is EditableText) {
       return false;

@@ -6,7 +6,6 @@ import '../tables/custom_themes_table.dart';
 
 part 'custom_themes_dao.g.dart';
 
-/// DAO encargado de administrar los temas visuales personalizados guardados por el usuario.
 @DriftAccessor(tables: [CustomThemes])
 class CustomThemesDao extends DatabaseAccessor<AppDatabase>
     with _$CustomThemesDaoMixin {
@@ -14,14 +13,12 @@ class CustomThemesDao extends DatabaseAccessor<AppDatabase>
 
   static const _uuid = Uuid();
 
-  /// Observa todos los temas guardados ordenados del más reciente al más antiguo.
   Stream<List<CustomTheme>> watchAll() {
     return (select(
       customThemes,
     )..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])).watch();
   }
 
-  /// Guarda un tema nuevo o actualiza uno existente si se proporciona [id].
   Future<String> saveTheme({
     String? id,
     required String name,
@@ -42,7 +39,6 @@ class CustomThemesDao extends DatabaseAccessor<AppDatabase>
     return targetId;
   }
 
-  /// Elimina un tema guardado por su ID.
   Future<void> deleteTheme(String id) async {
     await (delete(customThemes)..where((t) => t.id.equals(id))).go();
   }

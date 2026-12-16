@@ -14,11 +14,6 @@ import '../../personalization/providers/personalization_provider.dart';
 import '../models/library_models.dart';
 import 'track_list_tile.dart';
 
-/// Renderizador adaptativo de canciones capaz de mostrar cualquier lista
-/// en los **13 estilos de visualización** configurables por sección.
-///
-/// Conserva la transición animada al cambiar de estilo (`AnimatedSwitcher`)
-/// y utiliza `RepaintBoundary` + constructores `builder` para listas de 10,000+ pistas.
 class AdaptiveTracksView extends ConsumerStatefulWidget {
   const AdaptiveTracksView({
     super.key,

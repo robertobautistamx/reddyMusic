@@ -11,8 +11,6 @@ import '../providers/backup_providers.dart';
 import '../screens/relink_tracks_screen.dart';
 import '../services/backup_service.dart';
 
-/// Tarjeta modular dentro de Ajustes para Exportar e Importar backups `.zip`
-/// portables entre PC y Celular, y abrir la vista de revinculación manual.
 class BackupCard extends ConsumerStatefulWidget {
   const BackupCard({super.key});
 
@@ -104,7 +102,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
       );
 
       if (!mounted) return;
-      if (savedUri == null) return; // Usuario canceló el diálogo.
+      if (savedUri == null) return;
 
       final sizeKb = (result.zipBytes.length / 1024).toStringAsFixed(1);
       ScaffoldMessenger.of(context)
@@ -160,7 +158,6 @@ class _BackupCardState extends ConsumerState<BackupCard> {
           .read(backupServiceProvider)
           .importBackupZip(bytes, mode: mode);
 
-      // Si se restauró el tema en modo Reemplazar, refrescamos el provider del tema.
       if (mode == BackupImportMode.replace) {
         ref.invalidate(themeModeProvider);
       }

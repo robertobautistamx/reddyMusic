@@ -18,12 +18,6 @@ import '../playlists/screens/playlist_detail_screen.dart';
 import '../playlists/widgets/playlist_cover_mosaic.dart';
 import 'home_customize_sheet.dart';
 
-/// Pantalla de Inicio Inteligente de Reddy Music.
-///
-/// Muestra saludo dinámico según la hora local, accesos directos superiores a
-/// Playlists, Estadísticas, Personalización, Premium y Ajustes, y hasta
-/// 12 secciones dinámicas basadas exclusivamente en datos reales del usuario
-/// (ocultando automáticamente cualquier sección vacía).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
     super.key,
@@ -105,7 +99,6 @@ class HomeScreen extends ConsumerWidget {
           ? _EmptyHomeLibrary(onOpenSettings: onOpenSettings)
           : CustomScrollView(
               slivers: [
-                // --- Accesos rápidos superiores (Playlists, Estadísticas, Personalización, Premium) ---
                 SliverToBoxAdapter(
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -141,7 +134,6 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // --- Secciones dinámicas aisladas para evitar rebuilds globales ---
                 for (final sectionId in visibleSections)
                   SliverToBoxAdapter(
                     child: RepaintBoundary(
@@ -161,10 +153,6 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Bloque aislado de una sección de Inicio.
-///
-/// Cada sección observa exclusivamente sus propios providers, evitando
-/// reconstruir la pantalla completa cuando cambia la pista activa o SQLite.
 class _HomeSectionBlock extends ConsumerWidget {
   const _HomeSectionBlock({
     required this.sectionId,
@@ -481,8 +469,6 @@ class _HomeSectionBlock extends ConsumerWidget {
         );
 
       case HomeSectionId.localRecommendations:
-        // Recomendaciones 100 % locales: canciones del mismo artista o género
-        // que tus temas más escuchados o favoritos.
         final mostPlayed =
             ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
         final favorites =

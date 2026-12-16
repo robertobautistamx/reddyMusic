@@ -1,6 +1,5 @@
 import '../../../core/database/app_database.dart';
 
-/// Resumen de una playlist para la lista principal (calculado en SQLite).
 class PlaylistSummary {
   const PlaylistSummary({
     required this.playlist,
@@ -19,8 +18,6 @@ class PlaylistSummary {
   final List<String> mosaicCovers;
 }
 
-/// Entrada individual de una playlist: une la fila de `PlaylistTracks`
-/// (posición exacta) con los metadatos completos de `Tracks`.
 class PlaylistTrackEntry {
   const PlaylistTrackEntry({
     required this.entryId,
@@ -36,12 +33,10 @@ class PlaylistTrackEntry {
   final DateTime addedAt;
   final Track track;
 
-  /// Verdadero cuando el archivo local ya no existe o falta revincularlo.
   bool get isFileMissing =>
       track.isMissing || track.filePath == null || track.filePath!.isEmpty;
 }
 
-/// 7 playlists inteligentes generadas 100 % localmente desde SQLite.
 enum SmartPlaylistType {
   favorites('Mis favoritas', 'Todas las canciones marcadas con corazón'),
   top50(

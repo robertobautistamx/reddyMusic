@@ -3,10 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../models/library_models.dart';
 
-/// Cuadrícula adaptativa y virtualizada de álbumes (`GridView.builder`).
-///
-/// Usa `SliverGridDelegateWithMaxCrossAxisExtent` para mostrar automáticamente
-/// 2 columnas en celular y 4–6 columnas en Windows Desktop.
 class AlbumsGrid extends StatelessWidget {
   const AlbumsGrid({
     super.key,

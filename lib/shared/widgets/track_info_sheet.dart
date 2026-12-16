@@ -10,8 +10,6 @@ import '../../core/database/database_provider.dart';
 import '../../features/library/models/library_models.dart';
 import 'track_cover.dart';
 
-/// Hoja modal con información técnica real del archivo de audio y acciones
-/// de compartir (archivo o texto) y eliminación física con confirmación.
 Future<void> showTrackInfoSheet(BuildContext context, Track track) {
   return showModalBottomSheet<void>(
     context: context,

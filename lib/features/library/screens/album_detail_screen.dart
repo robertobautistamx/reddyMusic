@@ -8,7 +8,6 @@ import '../models/library_models.dart';
 import '../providers/library_providers.dart';
 import '../widgets/track_list_tile.dart';
 
-/// Vista de detalle de un álbum con portada grande, resumen y pista por pista.
 class AlbumDetailScreen extends ConsumerWidget {
   const AlbumDetailScreen({super.key, required this.album});
 

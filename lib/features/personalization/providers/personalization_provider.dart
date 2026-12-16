@@ -9,14 +9,12 @@ import '../models/personalization_models.dart';
 
 const String _kPersonalizationSettingKey = 'app_personalization_v1';
 
-/// Controlador central de personalización (Riverpod 3) con persistencia SQLite.
 class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
   @override
   Future<AppPersonalization> build() async {
     final settingsDao = ref.watch(settingsDaoProvider);
     final raw = await settingsDao.getValue(_kPersonalizationSettingKey);
     if (raw == null || raw.isEmpty) {
-      // Primera apertura: respetamos el tema guardado de Fase 1 si ya existía.
       final legacyTheme = await settingsDao.getValue('theme_mode');
       final preset = switch (legacyTheme) {
         'light' => ThemePresetId.light,
@@ -32,7 +30,6 @@ class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
   AppPersonalization get current =>
       state.asData?.value ?? const AppPersonalization();
 
-  /// Actualiza y persiste la configuración completa en SQLite.
   Future<void> modify(
     AppPersonalization Function(AppPersonalization current) transform,
   ) async {
@@ -55,7 +52,6 @@ class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
     await replaceAll(defaults);
   }
 
-  /// Registra un color reciente y actualiza un rol de color.
   Future<void> rememberColor(int colorValue) async {
     await modify((c) {
       final updated = [
@@ -92,7 +88,6 @@ class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
     });
   }
 
-  /// Alterna rápidamente entre lista clásica y cuadrícula adaptable para una sección.
   Future<void> toggleSectionListGrid(LibrarySectionKey section) async {
     final view = current.viewForSection(section);
     final nextStyle = view.style.isGridLike
@@ -149,14 +144,12 @@ final personalizationProvider =
       PersonalizationNotifier.new,
     );
 
-/// Selector síncrono conveniente de [AppPersonalization].
 final activePersonalizationProvider = Provider<AppPersonalization>((ref) {
   return ref
       .watch(personalizationProvider)
       .maybeWhen(data: (v) => v, orElse: () => const AppPersonalization());
 });
 
-/// Provider del diccionario de traducciones activo (ES / EN).
 final appStringsProvider = Provider<AppStrings>((ref) {
   final lang = ref.watch(
     activePersonalizationProvider.select((p) => p.language),
@@ -164,7 +157,6 @@ final appStringsProvider = Provider<AppStrings>((ref) {
   return AppStrings(lang);
 });
 
-/// Stream reactivo con los temas personalizados guardados en SQLite.
 final savedCustomThemesProvider = StreamProvider<List<CustomTheme>>((ref) {
   return ref.watch(customThemesDaoProvider).watchAll();
 });

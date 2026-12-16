@@ -4,13 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../personalization/models/personalization_models.dart';
 
-/// Visualizador musical estilizado de 8 estilos seleccionables.
-///
-/// NOTA TÉCNICA TRANSPARENTE:
-/// Esta visualización es una animación estilizada reactiva al estado de
-/// reproducción y tempo visual (no solicita permiso de micrófono ni captura
-/// audio del sistema). Se detiene automáticamente al pausar la música, al
-/// pasar la app a segundo plano o cuando el modo rendimiento está activo.
 class MusicVisualizerWidget extends StatefulWidget {
   const MusicVisualizerWidget({
     super.key,

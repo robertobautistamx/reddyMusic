@@ -17,18 +17,13 @@ import 'features/personalization/models/personalization_models.dart';
 import 'features/personalization/providers/personalization_provider.dart';
 import 'shared/widgets/responsive_shell.dart';
 
-/// Punto de entrada principal de Reddy Music.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Acota la caché de bitmaps decodificados para mantener scroll fluido sin
-  // picos de memoria ni presión de GC en bibliotecas con miles de portadas.
   PaintingBinding.instance.imageCache
     ..maximumSize = 250
     ..maximumSizeBytes = 64 << 20;
 
-  // En Windows y Linux usamos libmpv (LGPL v3) como backend de just_audio.
-  // En Android e iOS just_audio utiliza ExoPlayer y AVPlayer nativos.
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
     JustAudioMediaKit.title = 'Reddy Music';
     JustAudioMediaKit.ensureInitialized(windows: true, linux: true);
@@ -69,11 +64,6 @@ Future<void> main() async {
   );
 }
 
-/// Widget raíz de Reddy Music.
-///
-/// Conecta el motor de personalización (15 temas, 11 roles de color, escala
-/// tipográfica, colores dinámicos de portada con contraste WCAG automático)
-/// y transiciones suaves de color entre canciones.
 class ReddyMusicApp extends ConsumerWidget {
   const ReddyMusicApp({super.key});
 

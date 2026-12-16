@@ -25,8 +25,6 @@ enum _DetailMenuAction {
   delete,
 }
 
-/// Pantalla de detalle de una playlist personalizada con portada personalizada,
-/// mosaico automático 2x2, duplicación, exportación M3U8 y reordenamiento drag & drop.
 class PlaylistDetailScreen extends ConsumerWidget {
   const PlaylistDetailScreen({super.key, required this.playlistId});
 

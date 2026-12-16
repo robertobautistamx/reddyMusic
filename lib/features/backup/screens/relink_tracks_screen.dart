@@ -7,8 +7,6 @@ import '../../../core/scanner/scanner_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../providers/backup_providers.dart';
 
-/// Pantalla para revincular manualmente canciones sin archivo local (`isMissing = true`),
-/// por ejemplo tras importar un backup desde otro dispositivo.
 class RelinkTracksScreen extends ConsumerWidget {
   const RelinkTracksScreen({super.key});
 

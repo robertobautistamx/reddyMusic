@@ -14,14 +14,6 @@ import '../../../core/scanner/cover_cache.dart';
 import '../../../core/scanner/partial_hash.dart';
 import '../models/backup_models.dart';
 
-/// Servicio de Backup Portable `.zip` (PC <-> Celular) y revinculación manual.
-///
-/// Genera un archivo `.zip` ligero (sin copiar MP3/FLAC) con:
-/// - `manifest.json`
-/// - `library_state.json`
-/// - `history.json`
-/// - `settings.json`
-/// - `playlists_m3u8/*.m3u8`
 class BackupService {
   BackupService({
     required AppDatabase database,
@@ -42,9 +34,6 @@ class BackupService {
   static const int maxPlaylistsPerBackup = 5000;
   static const int maxEventsPerBackup = 500000;
 
-  // --- EXPORTAR ---
-
-  /// Construye en memoria el archivo `.zip` ligero con todo el estado portable.
   Future<BackupExportResult> buildBackupZip() async {
     final now = DateTime.now();
     final deviceId = await _db.settingsDao.getOrCreateDeviceId();
@@ -69,7 +58,6 @@ class BackupService {
 
     final archive = Archive();
 
-    // 1. manifest.json
     final manifestJson = {
       'formatVersion': currentFormatVersion,
       'appName': 'Reddy Music',
@@ -85,7 +73,6 @@ class BackupService {
     };
     _addJsonFile(archive, 'manifest.json', manifestJson);
 
-    // 2. library_state.json (pistas + playlists con orden exacto)
     final libraryStateJson = {
       'tracks': [
         for (final t in allTracks)
@@ -126,7 +113,6 @@ class BackupService {
     };
     _addJsonFile(archive, 'library_state.json', libraryStateJson);
 
-    // 3. history.json (eventos del Wrapped con eventId único)
     final historyJson = {
       'events': [
         for (final ev in allEvents)
@@ -144,11 +130,9 @@ class BackupService {
     };
     _addJsonFile(archive, 'history.json', historyJson);
 
-    // 4. settings.json (solo ajustes portables; nunca exportamos device_id como ajuste destino)
     final settingsJson = {'theme_mode': themeMode ?? 'system'};
     _addJsonFile(archive, 'settings.json', settingsJson);
 
-    // 5. playlists_m3u8/*.m3u8 (respaldo estándar interoperable)
     final usedNames = <String>{};
     for (final pl in allPlaylists) {
       final safeBase = _sanitizeFileName(pl.name);
@@ -195,8 +179,6 @@ class BackupService {
       exportedAt: now,
     );
   }
-
-  // --- IMPORTAR ---
 
   Future<BackupImportSummary> importBackupZip(
     Uint8List zipBytes, {
@@ -248,7 +230,6 @@ class BackupService {
     await _db.transaction(() async {
       final existingTracks = await _db.select(_db.tracks).get();
 
-      // Construimos índices de coincidencia con los archivos locales ya escaneados.
       final byHash = <String, Track>{};
       final byNameAndSize = <String, Track>{};
       final byMetadataKey = <String, Track>{};
@@ -261,7 +242,6 @@ class BackupService {
             track.filePath != null &&
             track.filePath!.isNotEmpty;
 
-        // Priorizamos siempre pistas con archivo local activo en los índices.
         final hash = track.partialHash;
         if (hash != null && hash.isNotEmpty) {
           if (isActiveLocal || !byHash.containsKey(hash)) {
@@ -281,7 +261,6 @@ class BackupService {
       }
 
       if (mode == BackupImportMode.replace) {
-        // Limpiamos historial, playlists y pistas sin archivo local anterior.
         await _db.delete(_db.playbackEvents).go();
         await _db.delete(_db.playlistTracks).go();
         await _db.delete(_db.playlists).go();
@@ -289,7 +268,6 @@ class BackupService {
           _db.tracks,
         )..where((t) => t.isMissing.equals(true) | t.filePath.isNull())).go();
 
-        // Reseteamos favoritos/playCount de pistas locales antes de aplicar el backup.
         await _db
             .update(_db.tracks)
             .write(
@@ -300,7 +278,6 @@ class BackupService {
             );
       }
 
-      // Mapa: ID de pista en el backup -> ID real en la SQLite local.
       final trackIdMap = <String, String>{};
       final now = DateTime.now();
 
@@ -546,7 +523,6 @@ class BackupService {
         eventsImportedCount++;
       }
 
-      // --- Ajustes portables (ej. tema) ---
       if (settingsMap != null && mode == BackupImportMode.replace) {
         final importedTheme = settingsMap['theme_mode'] as String?;
         if (importedTheme == 'system' ||
@@ -568,12 +544,6 @@ class BackupService {
     );
   }
 
-  // --- REVINCULACIÓN MANUAL ---
-
-  /// Vincula manualmente una pista pendiente (`isMissing = true`) con un archivo local.
-  ///
-  /// Si ese archivo ya estaba escaneado bajo otro UUID en la biblioteca local,
-  /// fusiona limpiamente sus playlists, historial del Wrapped y favorito sin errores.
   Future<void> relinkTrackManually({
     required String missingTrackId,
     required String localFilePath,

@@ -7,15 +7,11 @@ import '../tables/tracks_table.dart';
 
 part 'playback_events_dao.g.dart';
 
-/// DAO encargado de registrar cada sesión de escucha para el módulo Wrapped
-/// y mantener actualizado el contador `playCount` de cada canción.
 @DriftAccessor(tables: [PlaybackEvents, Tracks])
 class PlaybackEventsDao extends DatabaseAccessor<AppDatabase>
     with _$PlaybackEventsDaoMixin {
   PlaybackEventsDao(super.db);
 
-  /// Registra una escucha válida en `playback_events` e incrementa `playCount`
-  /// en `tracks` dentro de una sola transacción atómica.
   Future<void> recordPlaybackEvent({
     required String eventId,
     required String trackId,
@@ -50,23 +46,18 @@ class PlaybackEventsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Obtiene todos los eventos registrados ordenados del más reciente al más antiguo.
   Future<List<PlaybackEvent>> getAllEvents() {
     return (select(
       playbackEvents,
     )..orderBy([(t) => OrderingTerm.desc(t.playedAt)])).get();
   }
 
-  /// Observa en tiempo real los eventos unidos a su canción dentro de un rango opcional.
-  ///
-  /// Alimenta el módulo Wrapped para Mes actual, Año seleccionado o Histórico total.
   Stream<List<PlaybackEventWithTrack>> watchEventsWithTracks({
     DateTime? startInclusive,
     DateTime? endExclusive,
   }) {
-    final query = select(
-      playbackEvents,
-    ).join([innerJoin(tracks, tracks.id.equalsExp(playbackEvents.trackId))]);
+    final query = select(playbackEvents)
+        .join([innerJoin(tracks, tracks.id.equalsExp(playbackEvents.trackId))]);
 
     if (startInclusive != null) {
       query.where(playbackEvents.playedAt.isBiggerOrEqualValue(startInclusive));
@@ -89,7 +80,6 @@ class PlaybackEventsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// Observa los años calendario que tienen al menos una reproducción registrada.
   Stream<List<int>> watchAvailableYears() {
     return select(playbackEvents).watch().map((events) {
       final years = <int>{DateTime.now().year};
@@ -101,7 +91,6 @@ class PlaybackEventsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Elimina todo el historial de reproducciones y reinicia `playCount` en pistas.
   Future<void> clearAllHistory() async {
     await transaction(() async {
       await delete(playbackEvents).go();

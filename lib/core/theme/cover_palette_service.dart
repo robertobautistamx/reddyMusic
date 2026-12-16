@@ -5,8 +5,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Paleta cromática extraída de la carátula de una canción con cálculo automático
-/// de contraste WCAG (>= 4.5:1 para texto normal) para legibilidad garantizada.
 class CoverPalette {
   const CoverPalette({
     required this.dominant,
@@ -31,7 +29,6 @@ class CoverPalette {
     );
   }
 
-  /// Calcula si blanco o negro oscuro ofrece mayor relación de contraste WCAG.
   static Color bestOnColor(Color background) {
     final whiteContrast = contrastRatio(Colors.white, background);
     final darkContrast = contrastRatio(const Color(0xFF111114), background);
@@ -40,7 +37,6 @@ class CoverPalette {
         : const Color(0xFF111114);
   }
 
-  /// Relación de contraste WCAG 2.1 entre dos colores (1.0 a 21.0).
   static double contrastRatio(Color a, Color b) {
     final l1 = a.computeLuminance();
     final l2 = b.computeLuminance();
@@ -49,7 +45,6 @@ class CoverPalette {
     return (lighter + 0.05) / (darker + 0.05);
   }
 
-  /// Ajusta luminosidad de un acento para que tenga contraste legible sobre [surface].
   static Color ensureReadableAccent(Color accent, Color surface) {
     if (contrastRatio(accent, surface) >= 3.2) return accent;
     final hsl = HSLColor.fromColor(accent);
@@ -61,10 +56,6 @@ class CoverPalette {
   }
 }
 
-/// Extractor ligero y cacheado de colores dominantes/vibrantes desde carátulas en disco.
-///
-/// Decodifica una miniatura de 32×32 px mediante `dart:ui` (< 2 ms) sin paquetes
-/// nativos extra y mantiene una caché LRU en memoria para transiciones suaves.
 class CoverPaletteService {
   static final LinkedHashMap<String, CoverPalette> _cache = LinkedHashMap();
   static const int _maxCacheEntries = 128;
@@ -78,7 +69,6 @@ class CoverPaletteService {
     return hit;
   }
 
-  /// Extrae (o lee de caché) la paleta dominante de [coverPath].
   static Future<CoverPalette?> extractFromPath(String? coverPath) async {
     if (coverPath == null || coverPath.isEmpty) return null;
     final cached = getCached(coverPath);
@@ -119,7 +109,6 @@ class CoverPaletteService {
   static CoverPalette? _analyzeRgbaPixels(List<int> rgba) {
     if (rgba.length < 4) return null;
 
-    // Agrupamos píxeles en cubos cuantizados de 5 bits por canal (32x32x32).
     final buckets = <int, _ColorBucket>{};
     for (var i = 0; i + 3 < rgba.length; i += 4) {
       final a = rgba[i + 3];
@@ -157,7 +146,6 @@ class CoverPaletteService {
       final hsl = HSLColor.fromColor(color);
       final weight = bucket.count.toDouble();
 
-      // Puntuación equilibrada para color dominante (evita blancos/negros puros).
       final lightnessQuality = 1.0 - (hsl.lightness - 0.42).abs() * 1.4;
       final domScore =
           weight *
@@ -168,7 +156,6 @@ class CoverPaletteService {
         bestDominant = color;
       }
 
-      // Color vibrante para acentos y controles.
       final vibLightness = 1.0 - (hsl.lightness - 0.52).abs() * 1.6;
       final vibScore =
           math.sqrt(weight) *
@@ -179,7 +166,6 @@ class CoverPaletteService {
         bestVibrant = color;
       }
 
-      // Color suave/oscuro para fondos inmersivos.
       final mutedLightness = 1.0 - (hsl.lightness - 0.24).abs() * 1.5;
       final mutedScore =
           weight *

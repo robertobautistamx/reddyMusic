@@ -3,13 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-/// Muestra la carátula en caché de una pista o un placeholder limpio cuando
-/// la canción no tiene portada incrustada o la imagen ya no está en disco.
-///
-/// Optimizado para scroll a 60/120 fps:
-/// - Evita llamadas síncronas `File.existsSync()` en cada `build()`.
-/// - Usa `cacheWidth` / `cacheHeight` limitados y `gaplessPlayback: true`
-///   para evitar parpadeos al cambiar de canción o reciclar filas.
 class TrackCover extends StatelessWidget {
   const TrackCover({
     super.key,
@@ -26,8 +19,6 @@ class TrackCover extends StatelessWidget {
   final double? iconSize;
   final Object? heroTag;
 
-  /// Caché en memoria acotada de rutas fallidas para no reintentar lectura I/O
-  /// en cada rebuild cuando un archivo en caché ya no existe.
   static final LinkedHashSet<String> _knownMissingPaths = LinkedHashSet();
 
   static void invalidatePath(String path) => _knownMissingPaths.remove(path);

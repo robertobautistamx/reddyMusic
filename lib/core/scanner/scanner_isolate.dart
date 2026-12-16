@@ -9,7 +9,6 @@ import 'cover_cache.dart';
 import 'partial_hash.dart';
 import 'scanner_models.dart';
 
-/// Mensaje enviado desde el Isolate trabajador hacia el hilo principal.
 sealed class _WorkerMessage {
   const _WorkerMessage();
 }
@@ -38,7 +37,6 @@ final class _ErrorMessage extends _WorkerMessage {
   final String message;
 }
 
-/// Parámetros serializables que recibe el Isolate al iniciar.
 class _WorkerArgs {
   const _WorkerArgs({
     required this.sendPort,
@@ -65,10 +63,6 @@ class _WorkerArgs {
   final bool hideVoiceNotesAndRingtones;
 }
 
-/// Ejecuta el recorrido de carpetas, extracción de metadatos, cálculo de
-/// `partialHash` y guardado de carátulas en un **Isolate separado**.
-///
-/// Así la interfaz se mantiene fluida a 60/120 fps incluso con miles de canciones.
 Future<IsolateScanResult> runLibraryScanInIsolate({
   required List<String> folderPaths,
   List<String> excludedFolderPaths = const [],
@@ -136,7 +130,6 @@ Future<IsolateScanResult> runLibraryScanInIsolate({
   return completer.future;
 }
 
-/// Punto de entrada ejecutado dentro del Isolate en segundo plano.
 void _scanWorkerEntryPoint(_WorkerArgs args) {
   final sendPort = args.sendPort;
 
@@ -149,7 +142,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
       ),
     );
 
-    // Paso 1: Descubrir todos los archivos de audio compatibles sin duplicar rutas.
     final discoveredFiles = <File>[];
     final discoveredPaths = <String>{};
     final normalizedExcluded = args.excludedFolderPaths
@@ -169,7 +161,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
       );
     }
 
-    // Agregamos rutas adicionales descubiertas por Android MediaStore (Scoped Storage).
     for (final rawPath in args.extraFilePaths) {
       final ext = p.extension(rawPath).toLowerCase();
       if (!kSupportedAudioExtensions.contains(ext)) continue;
@@ -195,7 +186,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
     final parsedTracks = <ScannedTrackPayload>[];
     var skippedUnchanged = 0;
 
-    // Reporte inicial antes de procesar el primer archivo.
     sendPort.send(
       _ProgressMessage(
         phase: ScanPhase.scanning,
@@ -204,7 +194,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
       ),
     );
 
-    // Paso 2: Analizar cada archivo (saltando los que no cambiaron).
     for (var i = 0; i < totalFiles; i++) {
       final file = discoveredFiles[i];
       final normalizedPath = p.normalize(file.path);
@@ -219,8 +208,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
         }
         final existing = args.existingByPath[normalizedPath];
 
-        // Si ya está indexada, no falta en disco, mantiene el mismo tamaño,
-        // tiene partialHash y su carátula (si tenía) sigue existiendo: la saltamos.
         final coverStillValid =
             existing?.coverPath == null ||
             File(existing!.coverPath!).existsSync();
@@ -254,12 +241,8 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
           }
           parsedTracks.add(payload);
         }
-      } catch (_) {
-        // Si un archivo individual está bloqueado o dañado, continuamos con los demás.
-      }
+      } catch (_) {}
 
-      // Limitamos los mensajes de progreso (cada 12 archivos o al final) para
-      // mantener la UI súper fluida incluso con más de 2,000 canciones.
       final processed = i + 1;
       if (processed == totalFiles || processed == 1 || processed % 12 == 0) {
         sendPort.send(
@@ -288,7 +271,6 @@ void _scanWorkerEntryPoint(_WorkerArgs args) {
   }
 }
 
-/// Recorre subcarpetas ignorando errores de permisos, exclusiones y carpetas ocultas.
 void _collectAudioFilesRecursively({
   required Directory directory,
   required List<File> results,
@@ -375,7 +357,6 @@ bool _isPathExcluded(
   return false;
 }
 
-/// Lee metadatos, carátula, propiedades técnicas y `partialHash` de un archivo de audio.
 ScannedTrackPayload _parseSingleAudioFile({
   required File file,
   required String normalizedPath,
@@ -452,7 +433,6 @@ ScannedTrackPayload _parseSingleAudioFile({
   );
 }
 
-/// Convierte un nombre de archivo como "03 - Mi Cancion.mp3" en "03 - Mi Cancion".
 String _cleanTitleFromFileName(String fileName) {
   final withoutExt = p.basenameWithoutExtension(fileName).trim();
   return withoutExt.isEmpty ? fileName : withoutExt;

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/app_strings.dart';
 
-/// 15 temas predeterminados del sistema avanzado de colores.
 enum ThemePresetId {
   elegantDark(
     'Oscuro elegante',
@@ -107,7 +106,6 @@ enum ThemePresetId {
   }
 }
 
-/// 11 roles de color personalizables individualmente (null = hereda del tema activo).
 class CustomColorRoles {
   const CustomColorRoles({
     this.primary,
@@ -220,7 +218,6 @@ class CustomColorRoles {
   }
 }
 
-/// 13 estilos de visualización para secciones de la Biblioteca.
 enum LibraryViewStyle {
   classicList('Lista clásica', false),
   compactList('Lista compacta', false),
@@ -251,7 +248,6 @@ enum LibraryViewStyle {
   }
 }
 
-/// Configuración de visualización independiente por sección de biblioteca.
 class SectionViewConfig {
   const SectionViewConfig({
     this.style = LibraryViewStyle.classicList,
@@ -336,7 +332,6 @@ class SectionViewConfig {
   }
 }
 
-/// Secciones independientes que conservan su propio estilo de visualización.
 enum LibrarySectionKey {
   songs('Canciones'),
   artists('Artistas'),
@@ -349,7 +344,6 @@ enum LibrarySectionKey {
   final String label;
 }
 
-/// 12 estilos del reproductor de pantalla completa.
 enum PlayerDesignStyle {
   classic('Clásico'),
   minimal('Moderno minimalista'),
@@ -374,7 +368,6 @@ enum PlayerDesignStyle {
       );
 }
 
-/// Modos de navegación por gestos en el reproductor de pantalla completa.
 enum PlayerScrollNavigationMode {
   vertical('Desplazamiento vertical'),
   horizontal('Desplazamiento horizontal'),
@@ -391,7 +384,6 @@ enum PlayerScrollNavigationMode {
       );
 }
 
-/// 7 estilos seleccionables para el mini reproductor.
 enum MiniPlayerStyle {
   floating('Flotante'),
   integrated('Integrado'),
@@ -408,7 +400,6 @@ enum MiniPlayerStyle {
       .firstWhere((e) => e.name == raw, orElse: () => MiniPlayerStyle.floating);
 }
 
-/// 18 efectos de scroll y Motion Design seleccionables.
 enum ScrollEffectType {
   classic('Clásico', 'Desplazamiento natural y limpio.'),
   cascade('Cascada', 'Aparición progresiva con pequeños retrasos.'),
@@ -437,7 +428,6 @@ enum ScrollEffectType {
       .firstWhere((e) => e.name == raw, orElse: () => ScrollEffectType.scale);
 }
 
-/// Parámetros afinables de Motion Design.
 class MotionPreferences {
   const MotionPreferences({
     this.libraryEffect = ScrollEffectType.classic,
@@ -541,7 +531,6 @@ class MotionPreferences {
   }
 }
 
-/// 8 estilos de visualizadores musicales (estilizados reactivos sin micrófono).
 enum VisualizerStyle {
   frequencyBars('Barras de frecuencia'),
   waves('Ondas'),
@@ -644,7 +633,6 @@ class VisualizerPreferences {
   }
 }
 
-/// Secciones dinámicas configurables en la Pantalla de Inicio Inteligente.
 enum HomeSectionId {
   continueListening('Continuar escuchando'),
   quickShuffle('Mezcla aleatoria'),
@@ -670,7 +658,6 @@ enum HomeSectionId {
   }
 }
 
-/// Filtros configurables de escaneo de biblioteca local.
 class LibraryScanFilters {
   const LibraryScanFilters({
     this.minDurationSeconds = 0,
@@ -716,7 +703,6 @@ class LibraryScanFilters {
   }
 }
 
-/// Configuración completa y persistente de personalización de Reddy Music.
 class AppPersonalization {
   const AppPersonalization({
     this.themePreset = ThemePresetId.elegantDark,
@@ -782,7 +768,6 @@ class AppPersonalization {
   final bool swipeHintSeen;
   final double lyricsFontSize;
 
-  /// Verdadero cuando las animaciones intensas deben reducirse automáticamente.
   bool get reduceHeavyEffects =>
       performanceMode ||
       batterySaverMode ||
@@ -898,7 +883,6 @@ class AppPersonalization {
 
   String toJsonString() => const JsonEncoder.withIndent('  ').convert(toJson());
 
-  /// Exportación dedicada y validable para compartir/importar temas de color.
   String exportThemeJson(String name) {
     return const JsonEncoder.withIndent('  ').convert({
       'type': 'reddy_music_theme',

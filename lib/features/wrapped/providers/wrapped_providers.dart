@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
 import '../models/wrapped_models.dart';
 
-/// Controlador del filtro activo de Estadísticas / Wrapped.
 class WrappedFilterNotifier extends Notifier<WrappedFilter> {
   @override
   WrappedFilter build() {
@@ -30,13 +29,11 @@ final wrappedFilterProvider =
       WrappedFilterNotifier.new,
     );
 
-/// Años disponibles para el selector de año en Estadísticas.
 final wrappedAvailableYearsProvider = StreamProvider<List<int>>((ref) {
   final dao = ref.watch(playbackEventsDaoProvider);
   return dao.watchAvailableYears();
 });
 
-/// Reporte reactivo de Estadísticas según cualquiera de los 6 periodos.
 final wrappedReportProvider = StreamProvider<WrappedReport>((ref) {
   final dao = ref.watch(playbackEventsDaoProvider);
   final filter = ref.watch(wrappedFilterProvider);

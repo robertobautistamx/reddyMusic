@@ -21,7 +21,6 @@ import '../premium/premium_screen.dart';
 import '../wrapped/wrapped_screen.dart';
 import 'widgets/music_folders_card.dart';
 
-/// Pantalla de Ajustes completa de Reddy Music.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -115,7 +114,6 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              // --- Accesos rápidos principales ---
               _SectionHeader(
                 title: 'Personalización y experiencia',
                 icon: Icons.auto_awesome_outlined,
@@ -196,7 +194,6 @@ class SettingsScreen extends ConsumerWidget {
 
               const SizedBox(height: 22),
 
-              // --- Biblioteca y Carpetas ---
               _SectionHeader(
                 title: 'Biblioteca y Carpetas',
                 icon: Icons.folder_copy_outlined,
@@ -206,7 +203,6 @@ class SettingsScreen extends ConsumerWidget {
               const MusicFoldersCard(),
               const SizedBox(height: 12),
 
-              // --- Filtros de escaneo y Carpetas excluidas ---
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -340,7 +336,6 @@ class SettingsScreen extends ConsumerWidget {
 
               const SizedBox(height: 22),
 
-              // --- Idioma y Rendimiento ---
               _SectionHeader(
                 title: 'Idioma y rendimiento',
                 icon: Icons.tune_rounded,
@@ -406,7 +401,6 @@ class SettingsScreen extends ConsumerWidget {
 
               const SizedBox(height: 22),
 
-              // --- Backup Portable y Preferencias ---
               _SectionHeader(
                 title: 'Backup y Preferencias',
                 icon: Icons.archive_outlined,
@@ -457,7 +451,6 @@ class SettingsScreen extends ConsumerWidget {
 
               const SizedBox(height: 22),
 
-              // --- Dispositivo, Bienvenida y Licencias ---
               _SectionHeader(
                 title: 'Acerca de Reddy Music',
                 icon: Icons.info_outline_rounded,

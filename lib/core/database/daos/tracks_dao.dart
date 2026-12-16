@@ -8,23 +8,14 @@ import '../tables/tracks_table.dart';
 
 part 'tracks_dao.g.dart';
 
-/// DAO encargado de consultar y sincronizar la tabla [Tracks].
-///
-/// Usa operaciones en lote (`batch`) para que indexar miles de canciones
-/// ocurra en una sola transacción SQLite de alta velocidad.
 @DriftAccessor(tables: [Tracks, PlaybackEvents])
 class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
   TracksDao(super.db);
 
-  /// Obtiene todas las canciones registradas (activas y marcadas como faltantes).
-  ///
-  /// El escáner usa esta lista para hacer escaneos incrementales: si un archivo
-  /// no cambió de ruta ni de tamaño, evita releer sus metadatos y carátula.
   Future<List<Track>> getAllTracks() {
     return select(tracks).get();
   }
 
-  /// Observa cuántas canciones activas (con archivo disponible) hay en la biblioteca.
   Stream<int> watchActiveTrackCount() {
     final countExp = tracks.id.count();
     final query = selectOnly(tracks)
@@ -33,7 +24,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     return query.watchSingle().map((row) => row.read(countExp) ?? 0);
   }
 
-  /// Observa cuántas canciones están marcadas como "Archivo no encontrado".
   Stream<int> watchMissingTrackCount() {
     final countExp = tracks.id.count();
     final query = selectOnly(tracks)
@@ -42,7 +32,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     return query.watchSingle().map((row) => row.read(countExp) ?? 0);
   }
 
-  /// Observa la lista completa de pistas pendientes de revincular (`isMissing = true`).
   Stream<List<Track>> watchMissingTracks() {
     return (select(tracks)
           ..where((t) => t.isMissing.equals(true) | t.filePath.isNull())
@@ -53,7 +42,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Inserta o actualiza múltiples pistas en una sola transacción SQLite.
   Future<void> upsertScannedTracks(List<TracksCompanion> companions) async {
     if (companions.isEmpty) return;
 
@@ -62,8 +50,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     });
   }
 
-  /// Marca como faltantes (`isMissing = true`) las pistas cuyos archivos ya no
-  /// existen en disco, sin borrarlas para preservar playlists e historial Wrapped.
   Future<void> markTracksAsMissing(List<String> trackIds) async {
     if (trackIds.isEmpty) return;
 
@@ -73,7 +59,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Revincula y restaura pistas existentes cuando vuelven a encontrarse en disco.
   Future<void> relinkTracks(
     List<({String id, String filePath, String fileName, int fileSize})> updates,
   ) async {
@@ -97,10 +82,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     });
   }
 
-  // --- Consultas de la Biblioteca Musical (Fase 3) ---
-
-  /// Observa las canciones disponibles con búsqueda instantánea en SQLite
-  /// y ordenamiento personalizable (ascendente o descendente).
   Stream<List<Track>> watchLibraryTracks({
     String query = '',
     TrackSortOption sort = TrackSortOption.titleAsc,
@@ -132,8 +113,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     return stmt.watch();
   }
 
-  /// Observa todas las canciones activas (sin filtros) para motor de búsqueda
-  /// inteligente, Inicio y detección de duplicados.
   Stream<List<Track>> watchAllActiveTracks() {
     return (select(tracks)
           ..where((t) => t.isMissing.equals(false))
@@ -141,7 +120,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Observa canciones más reproducidas (playCount > 0).
   Stream<List<Track>> watchMostPlayedTracks({int limit = 50}) {
     return (select(tracks)
           ..where(
@@ -155,7 +133,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Observa canciones que nunca han sido reproducidas (`playCount == 0`).
   Stream<List<Track>> watchNeverPlayedTracks() {
     return (select(tracks)
           ..where((t) => t.isMissing.equals(false) & t.playCount.equals(0))
@@ -166,7 +143,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Observa las canciones reproducidas más recientemente (sin duplicar pistas).
   Stream<List<Track>> watchRecentlyPlayedTracks({int limit = 25}) {
     final sql = '''
       SELECT t.*
@@ -188,7 +164,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     ).watch().asyncMap((rows) => Future.wait(rows.map(tracks.mapFromRow)));
   }
 
-  /// Observa canciones reproducidas en los últimos [days] días.
   Stream<List<Track>> watchPlayedInLastDays(int days, {int limit = 50}) {
     final cutoff = DateTime.now().subtract(Duration(days: days));
     final sql = '''
@@ -212,7 +187,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     ).watch().asyncMap((rows) => Future.wait(rows.map(tracks.mapFromRow)));
   }
 
-  /// Observa canciones que fueron escuchadas antes pero no en los últimos 14 días.
   Stream<List<Track>> watchForgottenTracks({int limit = 25}) {
     final cutoff = DateTime.now().subtract(const Duration(days: 14));
     final sql = '''
@@ -235,7 +209,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     ).watch().asyncMap((rows) => Future.wait(rows.map(tracks.mapFromRow)));
   }
 
-  /// Agrupa canciones por género musical directamente en SQLite.
   Stream<List<GenreSummary>> watchGenres({String query = ''}) {
     final trimmed = query.trim();
     final sql = StringBuffer('''
@@ -270,7 +243,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Observa las canciones pertenecientes a un género específico.
   Stream<List<Track>> watchTracksByGenre(String genreLabel) {
     if (genreLabel == 'Sin género') {
       return (select(tracks)
@@ -291,7 +263,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Agrupa canciones activas por su carpeta padre en disco.
   Stream<List<FolderSummary>> watchTrackFolders({String query = ''}) {
     final trimmed = query.trim().toLowerCase();
     return watchAllActiveTracks().map((all) {
@@ -335,7 +306,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     });
   }
 
-  /// Observa las canciones ubicadas directamente en [folderPath].
   Stream<List<Track>> watchTracksByFolder(String folderPath) {
     final normalized = p.normalize(folderPath).toLowerCase();
     return watchAllActiveTracks().map(
@@ -347,8 +317,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Detecta posibles duplicados (mismo `partialHash` o mismo título+artista)
-  /// sin eliminarlos automáticamente.
   Future<List<List<Track>>> findPotentialDuplicates() async {
     final active = await (select(
       tracks,
@@ -365,12 +333,10 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     return groups.values.where((list) => list.length > 1).toList();
   }
 
-  /// Elimina una pista de la base de datos (usado tras confirmar borrado físico).
   Future<void> deleteTrackById(String trackId) async {
     await (delete(tracks)..where((t) => t.id.equals(trackId))).go();
   }
 
-  /// Observa canciones recién agregadas (las más nuevas primero) con filtro opcional.
   Stream<List<Track>> watchRecentTracks({String query = '', int limit = 100}) {
     final trimmed = query.trim();
     final stmt = select(tracks)
@@ -395,7 +361,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     return stmt.watch();
   }
 
-  /// Agrupa canciones por álbum directamente en SQLite para máximo rendimiento.
   Stream<List<AlbumSummary>> watchAlbums({String query = ''}) {
     final trimmed = query.trim();
     final hasQuery = trimmed.isNotEmpty;
@@ -450,7 +415,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Agrupa canciones por artista directamente en SQLite.
   Stream<List<ArtistSummary>> watchArtists({String query = ''}) {
     final trimmed = query.trim();
     final hasQuery = trimmed.isNotEmpty;
@@ -495,7 +459,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Observa las canciones de un álbum ordenadas por disco y número de pista.
   Stream<List<Track>> watchTracksByAlbum(String albumName) {
     return (select(tracks)
           ..where((t) => t.isMissing.equals(false) & t.album.equals(albumName))
@@ -507,7 +470,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Observa todas las canciones de un artista agrupadas por álbum y pista.
   Stream<List<Track>> watchTracksByArtist(String artistName) {
     return (select(tracks)
           ..where(
@@ -522,7 +484,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
         .watch();
   }
 
-  /// Marca o desmarca una canción como favorita en SQLite.
   Future<void> setFavorite(String trackId, {required bool isFavorite}) async {
     await (update(tracks)..where((t) => t.id.equals(trackId))).write(
       TracksCompanion(
@@ -532,7 +493,6 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     );
   }
 
-  /// Traduce una [TrackSortOption] + dirección en términos de ordenamiento SQL de Drift.
   List<OrderingTerm Function($TracksTable)> _orderingTermsFor(
     TrackSortOption sort, {
     bool ascending = true,

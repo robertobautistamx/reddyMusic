@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../models/library_models.dart';
 
-/// Lista virtualizada de artistas (`ListView.builder`).
 class ArtistsList extends StatelessWidget {
   const ArtistsList({
     super.key,

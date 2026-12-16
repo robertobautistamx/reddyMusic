@@ -11,10 +11,6 @@ import '../../core/database/database_provider.dart';
 import '../personalization/providers/personalization_provider.dart';
 import 'services/lyrics_service.dart';
 
-/// Pantalla completa de Letras con fondo dinámico, soporte real para
-/// metadatos embebidos, archivos `.lrc` / `.txt`, importación manual, edición,
-/// desplazamiento automático sincronizado, toque para adelantar, ajuste de
-/// sincronización y tamaño de texto.
 class LyricsScreen extends ConsumerStatefulWidget {
   const LyricsScreen({super.key, this.trackOverride});
 
@@ -279,7 +275,6 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                 )
               : Column(
                   children: [
-                    // --- Barra de controles de tamaño y sincronización ---
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                       child: Row(
@@ -357,7 +352,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                                     },
                                   );
                                 }
-                                return true; // Aísla el scroll para no interferir con gestos padre
+                                return true;
                               },
                               child: ListView.builder(
                                 controller: _scrollController,

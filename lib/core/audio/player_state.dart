@@ -1,7 +1,6 @@
 import '../database/app_database.dart';
 import 'audio_effects_state.dart';
 
-/// Modos de repetición soportados por el reproductor de Reddy Music.
 enum RepeatModeSetting {
   off('Sin repetir'),
   all('Repetir todo'),
@@ -26,12 +25,6 @@ enum RepeatModeSetting {
   }
 }
 
-/// Estado inmutable de baja frecuencia del reproductor observado por la interfaz.
-///
-/// NOTA DE RENDIMIENTO (Fase 1):
-/// La posición actual (`Duration`) se entrega por un stream independiente
-/// (`playerPositionProvider`) para evitar reconstruir pantallas enteras 5 veces
-/// por segundo mientras suena una canción.
 class PlayerUiState {
   const PlayerUiState({
     this.queue = const [],
