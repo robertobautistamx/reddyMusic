@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/user_profile.dart';
 import '../providers/user_profile_provider.dart';
 import 'user_avatar.dart';
@@ -41,7 +42,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _saveName() async {
     await ref.read(userProfileProvider.notifier).setName(_nameController.text);
     FocusManager.instance.primaryFocus?.unfocus();
-    _showMessage('Nombre guardado.');
+    _showMessage(ref.read(appStringsProvider).profile.nameSaved);
   }
 
   Future<void> _pickAvatar() async {
@@ -51,9 +52,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final changed = await ref
           .read(userProfileProvider.notifier)
           .pickAndUpdateAvatar();
-      if (changed) _showMessage('Foto de perfil actualizada.');
+      if (changed) {
+        _showMessage(ref.read(appStringsProvider).profile.avatarUpdated);
+      }
     } catch (e) {
-      _showMessage('No se pudo actualizar la foto: $e');
+      _showMessage('$e');
     } finally {
       if (mounted) setState(() => _busyMedia = false);
     }
@@ -64,7 +67,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _busyMedia = true);
     try {
       await ref.read(userProfileProvider.notifier).removeAvatar();
-      _showMessage('Foto de perfil eliminada.');
+      _showMessage(ref.read(appStringsProvider).profile.avatarRemoved);
     } finally {
       if (mounted) setState(() => _busyMedia = false);
     }
@@ -77,9 +80,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final changed = await ref
           .read(userProfileProvider.notifier)
           .pickAndUpdateBanner();
-      if (changed) _showMessage('Banner actualizado.');
+      if (changed) {
+        _showMessage(ref.read(appStringsProvider).profile.bannerUpdated);
+      }
     } catch (e) {
-      _showMessage('No se pudo actualizar el banner: $e');
+      _showMessage('$e');
     } finally {
       if (mounted) setState(() => _busyMedia = false);
     }
@@ -90,7 +95,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _busyMedia = true);
     try {
       await ref.read(userProfileProvider.notifier).removeBanner();
-      _showMessage('Banner eliminado.');
+      _showMessage(ref.read(appStringsProvider).profile.bannerRemoved);
     } finally {
       if (mounted) setState(() => _busyMedia = false);
     }
@@ -100,6 +105,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final t = ref.watch(appStringsProvider);
+    final pStrings = t.profile;
     final profileAsync = ref.watch(userProfileProvider);
     final profile = profileAsync.asData?.value ?? UserProfile.empty;
 
@@ -109,7 +116,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
+      appBar: AppBar(title: Text(pStrings.title)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Center(
@@ -145,7 +152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 color: Colors.black.withAlpha(130),
                                 shape: const CircleBorder(),
                                 child: IconButton(
-                                  tooltip: 'Cambiar banner',
+                                  tooltip: pStrings.bannerTooltip,
                                   onPressed: _busyMedia ? null : _pickBanner,
                                   icon: const Icon(
                                     Icons.photo_camera_rounded,
@@ -159,7 +166,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               left: 16,
                               top: 98,
                               child: Tooltip(
-                                message: 'Cambiar foto de perfil',
+                                message: pStrings.avatarTooltip,
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(48),
                                   onTap: _busyMedia ? null : _pickAvatar,
@@ -212,7 +219,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                     ? value.text.trim()
                                     : (profile.hasName
                                           ? profile.trimmedName
-                                          : 'Usuario');
+                                          : pStrings.defaultUser);
                                 return Text(
                                   liveName,
                                   maxLines: 1,
@@ -234,7 +241,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Perfil local en este dispositivo',
+                                    pStrings.localProfileSubtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall?.copyWith(
@@ -259,7 +266,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tu nombre',
+                          pStrings.yourName,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -271,11 +278,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _saveName(),
-                          decoration: const InputDecoration(
-                            labelText: 'Nombre',
-                            hintText: 'Ej. Roberto',
-                            prefixIcon: Icon(Icons.badge_outlined),
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: pStrings.nameLabel,
+                            hintText: pStrings.nameHint,
+                            prefixIcon: const Icon(Icons.badge_outlined),
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -284,7 +291,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: FilledButton.icon(
                             onPressed: _saveName,
                             icon: const Icon(Icons.check_rounded, size: 18),
-                            label: const Text('Guardar'),
+                            label: Text(t.common.save),
                           ),
                         ),
                       ],
@@ -311,13 +318,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             color: cs.primary,
                           ),
                         ),
-                        title: const Text(
-                          'Foto de perfil',
+                        title: Text(
+                          pStrings.avatarTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        subtitle: const Text(
-                          'Recorte automático 1:1 · 320×320 px',
+                        subtitle: Text(
+                          pStrings.avatarSubtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -326,14 +333,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           children: [
                             if (profile.hasAvatar)
                               IconButton(
-                                tooltip: 'Quitar foto de perfil',
+                                tooltip: pStrings.removeAvatarTooltip,
                                 onPressed: _busyMedia ? null : _removeAvatar,
                                 icon: const Icon(Icons.delete_outline_rounded),
                               ),
                             FilledButton.tonal(
                               onPressed: _busyMedia ? null : _pickAvatar,
                               child: Text(
-                                profile.hasAvatar ? 'Cambiar' : 'Elegir',
+                                profile.hasAvatar
+                                    ? t.common.change
+                                    : t.common.choose,
                               ),
                             ),
                           ],
@@ -359,13 +368,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             color: cs.primary,
                           ),
                         ),
-                        title: const Text(
-                          'Banner de perfil',
+                        title: Text(
+                          pStrings.bannerTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        subtitle: const Text(
-                          'Recorte automático 8:3 · 960×360 px',
+                        subtitle: Text(
+                          pStrings.bannerSubtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -374,14 +383,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           children: [
                             if (profile.hasBanner)
                               IconButton(
-                                tooltip: 'Quitar banner',
+                                tooltip: pStrings.removeBannerTooltip,
                                 onPressed: _busyMedia ? null : _removeBanner,
                                 icon: const Icon(Icons.delete_outline_rounded),
                               ),
                             FilledButton.tonal(
                               onPressed: _busyMedia ? null : _pickBanner,
                               child: Text(
-                                profile.hasBanner ? 'Cambiar' : 'Elegir',
+                                profile.hasBanner
+                                    ? t.common.change
+                                    : t.common.choose,
                               ),
                             ),
                           ],
@@ -409,7 +420,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Tus imágenes se optimizan localmente (menos de 300 KB en total) y al cambiarlas se borra el archivo anterior automáticamente.',
+                          pStrings.storageNote,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),

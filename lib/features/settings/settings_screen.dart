@@ -122,6 +122,10 @@ class SettingsScreen extends ConsumerWidget {
             children: [
               _ProfileSummaryCard(
                 profile: profile,
+                titleFallback: strings.profile.title,
+                subtitle: profile.hasName
+                    ? strings.profile.settingsCardSubtitleSet
+                    : strings.profile.settingsCardSubtitleEmpty,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const ProfileScreen(),
@@ -130,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 22),
               _SectionHeader(
-                title: 'Personalización y experiencia',
+                title: strings.settingsSection.personalizationSection,
                 icon: Icons.auto_awesome_outlined,
                 color: colorScheme.primary,
               ),
@@ -175,9 +179,9 @@ class SettingsScreen extends ConsumerWidget {
                         Icons.equalizer_rounded,
                         color: colorScheme.primary,
                       ),
-                      title: const Text('Audio avanzado y ecualizador'),
-                      subtitle: const Text(
-                        'Ecualizador, crossfade, velocidad, tono, A–B y temporizador',
+                      title: Text(strings.settingsSection.audioAdvancedTitle),
+                      subtitle: Text(
+                        strings.settingsSection.audioAdvancedSubtitle,
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
@@ -193,9 +197,7 @@ class SettingsScreen extends ConsumerWidget {
                         color: colorScheme.primary,
                       ),
                       title: Text(strings.stats),
-                      subtitle: const Text(
-                        'Tu pulso musical: tiempo escuchado, Top 10, rachas y tarjeta compartible',
-                      ),
+                      subtitle: Text(strings.settingsSection.pulseSubtitle),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -210,7 +212,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 22),
 
               _SectionHeader(
-                title: 'Biblioteca y Carpetas',
+                title: strings.settingsSection.librarySection,
                 icon: Icons.folder_copy_outlined,
                 color: colorScheme.primary,
               ),
@@ -224,10 +226,8 @@ class SettingsScreen extends ConsumerWidget {
                     Icons.cleaning_services_rounded,
                     color: colorScheme.primary,
                   ),
-                  title: const Text('Limpieza y mantenimiento'),
-                  subtitle: const Text(
-                    'Detecta duplicadas, pistas sin portada y libera caché',
-                  ),
+                  title: Text(strings.maintenance.title),
+                  subtitle: Text(strings.maintenance.settingsSubtitle),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -409,9 +409,11 @@ class SettingsScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Modo de rendimiento'),
-                        subtitle: const Text(
-                          'Desactiva desenfoques, sombras, efectos 3D y visualizadores',
+                        title: Text(
+                          strings.settingsSection.performanceModeTitle,
+                        ),
+                        subtitle: Text(
+                          strings.settingsSection.performanceModeSubtitle,
                         ),
                         value: prefs.performanceMode,
                         onChanged: (v) => notifier.modify(
@@ -420,9 +422,9 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Modo ahorro de batería'),
-                        subtitle: const Text(
-                          'Minimiza animaciones continuas para reducir consumo',
+                        title: Text(strings.settingsSection.batterySaverTitle),
+                        subtitle: Text(
+                          strings.settingsSection.batterySaverSubtitle,
                         ),
                         value: prefs.batterySaverMode,
                         onChanged: (v) => notifier.modify(
@@ -437,7 +439,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 22),
 
               _SectionHeader(
-                title: 'Backup y Preferencias',
+                title: strings.settingsSection.backupSection,
                 icon: Icons.archive_outlined,
                 color: colorScheme.primary,
               ),
@@ -603,9 +605,16 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _ProfileSummaryCard extends StatelessWidget {
-  const _ProfileSummaryCard({required this.profile, required this.onTap});
+  const _ProfileSummaryCard({
+    required this.profile,
+    required this.titleFallback,
+    required this.subtitle,
+    required this.onTap,
+  });
 
   final UserProfile profile;
+  final String titleFallback;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -661,7 +670,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          profile.hasName ? profile.trimmedName : 'Mi perfil',
+                          profile.hasName ? profile.trimmedName : titleFallback,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -670,9 +679,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          profile.hasName
-                              ? 'Foto de perfil, banner y nombre'
-                              : 'Agrega tu nombre, foto y banner',
+                          subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

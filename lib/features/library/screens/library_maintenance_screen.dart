@@ -5,6 +5,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/scanner/cover_editor_service.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../../shared/widgets/track_info_sheet.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../providers/library_providers.dart';
 import '../services/library_maintenance_service.dart';
 
@@ -99,14 +100,15 @@ class _LibraryMaintenanceScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final m = ref.watch(appStringsProvider).maintenance;
     final report = _report;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Limpieza y mantenimiento'),
+        title: Text(m.title),
         actions: [
           IconButton(
-            tooltip: 'Volver a analizar',
+            tooltip: m.refreshTooltip,
             onPressed: _loading ? null : _runAudit,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -126,7 +128,7 @@ class _LibraryMaintenanceScreenState
                         Expanded(
                           child: _SummaryMetricCard(
                             icon: Icons.copy_all_rounded,
-                            label: 'Duplicadas',
+                            label: m.duplicatesLabel,
                             value: '${report.duplicateExtraTracksCount}',
                           ),
                         ),
@@ -134,7 +136,7 @@ class _LibraryMaintenanceScreenState
                         Expanded(
                           child: _SummaryMetricCard(
                             icon: Icons.image_not_supported_outlined,
-                            label: 'Sin portada',
+                            label: m.noCoverLabel,
                             value: '${report.tracksWithoutCover.length}',
                           ),
                         ),
@@ -142,7 +144,7 @@ class _LibraryMaintenanceScreenState
                         Expanded(
                           child: _SummaryMetricCard(
                             icon: Icons.cleaning_services_rounded,
-                            label: 'Caché libre',
+                            label: m.freeCacheLabel,
                             value: LibraryMaintenanceService.formatBytes(
                               report.totalOrphanBytes,
                             ),
