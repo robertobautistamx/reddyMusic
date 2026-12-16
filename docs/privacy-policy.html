@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad — Reddy Music</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #101116;
+      --card: #1a1c23;
+      --text: #f5f5f7;
+      --muted: #a9adba;
+      --primary: #e0483e;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f6f4;
+        --card: #ffffff;
+        --text: #14151a;
+        --muted: #5a5d69;
+        --primary: #d63b32;
+        --border: rgba(20, 21, 26, 0.1);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    h1 { margin: 0; font-size: 26px; }
+    .updated { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 10px; font-size: 17px; color: var(--primary); }
+    p, li { font-size: 15px; color: var(--text); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    a { color: var(--primary); }
+    .hidden { display: none; }
+    footer {
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 id="pageTitle">Política de Privacidad — Reddy Music</h1>
+        <div class="updated" id="pageUpdated">Última actualización: 16 de diciembre de 2026</div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Idioma">
+        <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
+        <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <div id="contentEs">
+      <section>
+        <h2>1. Resumen</h2>
+        <p><strong>Reddy Music</strong> es un reproductor de música local diseñado para funcionar 100 % sin conexión a internet. No recopilamos, vendemos, alquilamos ni transmitimos datos personales a servidores externos ni a terceros.</p>
+      </section>
+
+      <section>
+        <h2>2. Datos almacenados únicamente en tu dispositivo</h2>
+        <p>Toda la información que genera la aplicación se guarda exclusivamente en el almacenamiento interno de tu dispositivo:</p>
+        <ul>
+          <li><strong>Biblioteca local:</strong> metadatos de tus archivos de audio (título, artista, álbum, duración y carátulas en caché).</li>
+          <li><strong>Reddy Pulse (estadísticas):</strong> historial local de reproducciones para mostrar tu tiempo escuchado, rankings y rachas. Puedes pausarlo o borrarlo en cualquier momento desde la app.</li>
+          <li><strong>Mi Perfil:</strong> nombre opcional, foto de perfil y banner elegidos por ti. Nunca salen de tu dispositivo.</li>
+          <li><strong>Preferencias y backups:</strong> temas, ecualizador, playlists y archivos <code>.zip</code> portables que tú decidas exportar o importar manualmente.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Permisos de Android que solicitamos</h2>
+        <ul>
+          <li><strong>Acceso a audio (<code>READ_MEDIA_AUDIO</code> / <code>READ_EXTERNAL_STORAGE</code>):</strong> únicamente para descubrir y reproducir los archivos de música guardados en tu dispositivo.</li>
+          <li><strong>Notificaciones (<code>POST_NOTIFICATIONS</code>):</strong> para mostrar el control de reproducción en la barra de notificaciones y pantalla de bloqueo.</li>
+          <li><strong>Servicio en primer plano (<code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code>):</strong> para que la música continúe sonando con la pantalla apagada o al usar otras apps.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Servicios de terceros y publicidad</h2>
+        <p>Reddy Music no incluye SDKs de publicidad, rastreadores de análisis externos ni inicio de sesión obligatorio.</p>
+      </section>
+
+      <section>
+        <h2>5. Eliminación de datos</h2>
+        <p>Dado que toda la información reside en tu dispositivo, puedes borrar el historial de Reddy Pulse desde la app, quitar tu foto/banner desde Mi Perfil o eliminar todos los datos desinstalando la aplicación.</p>
+      </section>
+
+      <section>
+        <h2>6. Privacidad infantil</h2>
+        <p>Reddy Music no recopila información personal de ningún usuario, incluidos menores de edad.</p>
+      </section>
+
+      <section>
+        <h2>7. Contacto</h2>
+        <p>Si tienes preguntas sobre esta Política de Privacidad, puedes escribirnos a través del repositorio oficial en GitHub: <a href="https://github.com/robertobautistamx/reddyMusic" target="_blank" rel="noopener">github.com/robertobautistamx/reddyMusic</a>.</p>
+      </section>
+    </div>
+
+    <div id="contentEn" class="hidden">
+      <section>
+        <h2>1. Summary</h2>
+        <p><strong>Reddy Music</strong> is a local music player designed to work 100% offline. We do not collect, sell, rent, or transmit personal data to external servers or third parties.</p>
+      </section>
+
+      <section>
+        <h2>2. Data stored exclusively on your device</h2>
+        <p>All information created by the app stays solely in your device's internal storage:</p>
+        <ul>
+          <li><strong>Local library:</strong> metadata from your audio files (title, artist, album, duration, and cached cover art).</li>
+          <li><strong>Reddy Pulse (statistics):</strong> local playback history used to compute listening time, rankings, and streaks. You can pause or clear it at any time inside the app.</li>
+          <li><strong>My Profile:</strong> optional name, profile photo, and banner chosen by you. These never leave your device.</li>
+          <li><strong>Preferences & backups:</strong> themes, equalizer settings, playlists, and portable <code>.zip</code> files that you manually export or import.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Android permissions we request</h2>
+        <ul>
+          <li><strong>Audio access (<code>READ_MEDIA_AUDIO</code> / <code>READ_EXTERNAL_STORAGE</code>):</strong> strictly to discover and play local audio files stored on your device.</li>
+          <li><strong>Notifications (<code>POST_NOTIFICATIONS</code>):</strong> to display playback controls in the notification shade and lock screen.</li>
+          <li><strong>Foreground playback service (<code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code>):</strong> to keep music playing smoothly when the screen is off or while using other apps.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Third-party services and advertising</h2>
+        <p>Reddy Music contains no advertising SDKs, external analytics trackers, or mandatory account sign-in.</p>
+      </section>
+
+      <section>
+        <h2>5. Data deletion</h2>
+        <p>Because all data lives on your device, you can clear Reddy Pulse history inside the app, remove your profile photo/banner from My Profile, or delete all app data by uninstalling Reddy Music.</p>
+      </section>
+
+      <section>
+        <h2>6. Children's privacy</h2>
+        <p>Reddy Music does not collect personal information from any user, including children.</p>
+      </section>
+
+      <section>
+        <h2>7. Contact</h2>
+        <p>If you have questions about this Privacy Policy, you can reach us through the official GitHub repository: <a href="https://github.com/robertobautistamx/reddyMusic" target="_blank" rel="noopener">github.com/robertobautistamx/reddyMusic</a>.</p>
+      </section>
+    </div>
+
+    <footer>
+      <span>© 2026 Reddy Music</span>
+      <a href="./terms.html">Términos y Condiciones / Terms</a>
+    </footer>
+  </main>
+
+  <script>
+    function setLang(lang) {
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.getElementById('contentEs').classList.toggle('hidden', isEn);
+      document.getElementById('contentEn').classList.toggle('hidden', !isEn);
+      document.getElementById('btnEs').classList.toggle('active', !isEn);
+      document.getElementById('btnEn').classList.toggle('active', isEn);
+      document.getElementById('pageTitle').textContent = isEn
+        ? 'Privacy Policy — Reddy Music'
+        : 'Política de Privacidad — Reddy Music';
+      document.getElementById('pageUpdated').textContent = isEn
+        ? 'Last updated: December 16, 2026'
+        : 'Última actualización: 16 de diciembre de 2026';
+    }
+  </script>
+</body>
+</html>

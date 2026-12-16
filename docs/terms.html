@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos y Condiciones — Reddy Music</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #101116;
+      --card: #1a1c23;
+      --text: #f5f5f7;
+      --muted: #a9adba;
+      --primary: #e0483e;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f6f4;
+        --card: #ffffff;
+        --text: #14151a;
+        --muted: #5a5d69;
+        --primary: #d63b32;
+        --border: rgba(20, 21, 26, 0.1);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    h1 { margin: 0; font-size: 26px; }
+    .updated { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 10px; font-size: 17px; color: var(--primary); }
+    p, li { font-size: 15px; color: var(--text); }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+    a { color: var(--primary); }
+    .hidden { display: none; }
+    footer {
+      margin-top: 28px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1 id="pageTitle">Términos y Condiciones — Reddy Music</h1>
+        <div class="updated" id="pageUpdated">Última actualización: 16 de diciembre de 2026</div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Idioma">
+        <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
+        <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+      </div>
+    </header>
+
+    <div id="contentEs">
+      <section>
+        <h2>1. Aceptación</h2>
+        <p>Al descargar o utilizar <strong>Reddy Music</strong> aceptas estos Términos y Condiciones. Si no estás de acuerdo con alguno de ellos, por favor deja de utilizar la aplicación.</p>
+      </section>
+
+      <section>
+        <h2>2. Naturaleza de la aplicación y archivos locales</h2>
+        <p>Reddy Music es un reproductor de audio local que reproduce exclusivamente archivos almacenados en tu dispositivo. La aplicación no proporciona, aloja, descarga ni distribuye música protegida por derechos de autor. Eres el único responsable de los archivos de audio e imágenes que almacenes o utilices en tu dispositivo.</p>
+      </section>
+
+      <section>
+        <h2>3. Funciones Premium</h2>
+        <p>Actualmente todas las funciones marcadas como <em>Premium · Gratis por ahora</em> están disponibles sin costo. En futuras versiones podrían ofrecerse funciones opcionales de pago a través de Google Play Billing, siempre informándolo con claridad antes de cualquier cobro.</p>
+      </section>
+
+      <section>
+        <h2>4. Propiedad intelectual</h2>
+        <p>El diseño, código fuente, nombre comercial e identidad visual de Reddy Music pertenecen a su desarrollador. No está permitido redistribuir versiones modificadas suplantando la identidad oficial de la aplicación.</p>
+      </section>
+
+      <section>
+        <h2>5. Limitación de responsabilidad</h2>
+        <p>La aplicación se ofrece "tal cual" ("as is"). Aunque aplicamos buenas prácticas de seguridad y respaldo portable, recomendamos mantener copias de seguridad de tus archivos de música importantes.</p>
+      </section>
+
+      <section>
+        <h2>6. Cambios a estos términos</h2>
+        <p>Podemos actualizar estos Términos cuando se incorporen nuevas funciones. La fecha de actualización más reciente aparecerá siempre en la parte superior de esta página.</p>
+      </section>
+    </div>
+
+    <div id="contentEn" class="hidden">
+      <section>
+        <h2>1. Acceptance</h2>
+        <p>By downloading or using <strong>Reddy Music</strong>, you agree to these Terms and Conditions. If you do not agree, please discontinue use of the application.</p>
+      </section>
+
+      <section>
+        <h2>2. Nature of the app and local files</h2>
+        <p>Reddy Music is an offline local audio player that plays only files already stored on your device. The app does not provide, host, download, or distribute copyrighted music. You are solely responsible for the audio files and images you store or use on your device.</p>
+      </section>
+
+      <section>
+        <h2>3. Premium features</h2>
+        <p>All features currently labeled <em>Premium · Free for now</em> are available at no cost. Future versions may introduce optional paid plans via Google Play Billing, always with clear notice prior to any charge.</p>
+      </section>
+
+      <section>
+        <h2>4. Intellectual property</h2>
+        <p>The design, source code, brand name, and visual identity of Reddy Music belong to its developer. Redistributing modified versions impersonating the official app is not permitted.</p>
+      </section>
+
+      <section>
+        <h2>5. Limitation of liability</h2>
+        <p>The application is provided "as is". While we follow security and backup best practices, we recommend keeping independent backups of your important music files.</p>
+      </section>
+
+      <section>
+        <h2>6. Changes to these terms</h2>
+        <p>We may update these Terms as new features are introduced. The most recent update date will always be shown at the top of this page.</p>
+      </section>
+    </div>
+
+    <footer>
+      <span>© 2026 Reddy Music</span>
+      <a href="./privacy-policy.html">Política de Privacidad / Privacy Policy</a>
+    </footer>
+  </main>
+
+  <script>
+    function setLang(lang) {
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.getElementById('contentEs').classList.toggle('hidden', isEn);
+      document.getElementById('contentEn').classList.toggle('hidden', !isEn);
+      document.getElementById('btnEs').classList.toggle('active', !isEn);
+      document.getElementById('btnEn').classList.toggle('active', isEn);
+      document.getElementById('pageTitle').textContent = isEn
+        ? 'Terms & Conditions — Reddy Music'
+        : 'Términos y Condiciones — Reddy Music';
+      document.getElementById('pageUpdated').textContent = isEn
+        ? 'Last updated: December 16, 2026'
+        : 'Última actualización: 16 de diciembre de 2026';
+    }
+  </script>
+</body>
+</html>
