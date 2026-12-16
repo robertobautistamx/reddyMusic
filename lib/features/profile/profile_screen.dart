@@ -108,10 +108,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _nameController.text = profile.trimmedName;
     }
 
-    final displayName = _nameController.text.trim().isNotEmpty
-        ? _nameController.text.trim()
-        : (profile.hasName ? profile.trimmedName : 'Usuario');
-
     return Scaffold(
       appBar: AppBar(title: const Text('Mi perfil')),
       body: SingleChildScrollView(
@@ -209,13 +205,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                            ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: _nameController,
+                              builder: (context, value, _) {
+                                final liveName = value.text.trim().isNotEmpty
+                                    ? value.text.trim()
+                                    : (profile.hasName
+                                          ? profile.trimmedName
+                                          : 'Usuario');
+                                return Text(
+                                  liveName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                );
+                              },
                             ),
                             const SizedBox(height: 4),
                             Row(
@@ -264,7 +270,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           maxLength: UserProfile.maxNameLength,
                           textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.done,
-                          onChanged: (_) => setState(() {}),
                           onSubmitted: (_) => _saveName(),
                           decoration: const InputDecoration(
                             labelText: 'Nombre',
@@ -456,6 +461,7 @@ class _ProfileBannerBox extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       cacheWidth: 960,
+      gaplessPlayback: true,
       errorBuilder: (_, _, _) => fallback(),
     );
   }

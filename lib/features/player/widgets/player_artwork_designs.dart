@@ -245,30 +245,34 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
         return Stack(
           alignment: Alignment.center,
           children: [
-            Transform.translate(
-              offset: const Offset(-26, 8),
-              child: Transform.rotate(
-                angle: -0.07,
-                child: Opacity(
-                  opacity: 0.35,
-                  child: TrackCover(
-                    coverPath: widget.track.coverPath,
-                    size: size * 0.78,
-                    borderRadius: 12,
+            RepaintBoundary(
+              child: Transform.translate(
+                offset: const Offset(-26, 8),
+                child: Transform.rotate(
+                  angle: -0.07,
+                  child: Opacity(
+                    opacity: 0.35,
+                    child: TrackCover(
+                      coverPath: widget.track.coverPath,
+                      size: size * 0.78,
+                      borderRadius: 12,
+                    ),
                   ),
                 ),
               ),
             ),
-            Transform.translate(
-              offset: const Offset(26, 8),
-              child: Transform.rotate(
-                angle: 0.07,
-                child: Opacity(
-                  opacity: 0.35,
-                  child: TrackCover(
-                    coverPath: widget.track.coverPath,
-                    size: size * 0.78,
-                    borderRadius: 12,
+            RepaintBoundary(
+              child: Transform.translate(
+                offset: const Offset(26, 8),
+                child: Transform.rotate(
+                  angle: 0.07,
+                  child: Opacity(
+                    opacity: 0.35,
+                    child: TrackCover(
+                      coverPath: widget.track.coverPath,
+                      size: size * 0.78,
+                      borderRadius: 12,
+                    ),
                   ),
                 ),
               ),

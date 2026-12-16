@@ -50,23 +50,23 @@ final audioPermissionProvider =
       AudioPermissionNotifier.new,
     );
 
-final musicFoldersStreamProvider = StreamProvider<List<MusicFolder>>((ref) {
-  final dao = ref.watch(musicFoldersDaoProvider);
-  return dao.watchAllFolders();
-});
+final musicFoldersStreamProvider =
+    StreamProvider.autoDispose<List<MusicFolder>>((ref) {
+      final dao = ref.watch(musicFoldersDaoProvider);
+      return dao.watchAllFolders();
+    });
 
-final excludedFoldersStreamProvider = StreamProvider<List<ExcludedFolder>>((
-  ref,
-) {
-  return ref.watch(musicFoldersDaoProvider).watchExcludedFolders();
-});
+final excludedFoldersStreamProvider =
+    StreamProvider.autoDispose<List<ExcludedFolder>>((ref) {
+      return ref.watch(musicFoldersDaoProvider).watchExcludedFolders();
+    });
 
 final activeTrackCountProvider = StreamProvider<int>((ref) {
   final dao = ref.watch(tracksDaoProvider);
   return dao.watchActiveTrackCount();
 });
 
-final missingTrackCountProvider = StreamProvider<int>((ref) {
+final missingTrackCountProvider = StreamProvider.autoDispose<int>((ref) {
   final dao = ref.watch(tracksDaoProvider);
   return dao.watchMissingTrackCount();
 });

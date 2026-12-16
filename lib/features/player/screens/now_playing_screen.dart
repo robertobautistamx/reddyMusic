@@ -417,19 +417,19 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               track.coverPath!.isNotEmpty)
             Positioned.fill(
               child: RepaintBoundary(
-                child: Opacity(
-                  opacity: 0.24,
-                  child: ImageFiltered(
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: prefs.playerBlurSigma.clamp(4, 18),
-                      sigmaY: prefs.playerBlurSigma.clamp(4, 18),
-                    ),
-                    child: Image.file(
-                      File(track.coverPath!),
-                      fit: BoxFit.cover,
-                      cacheWidth: 128,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(
+                    sigmaX: prefs.playerBlurSigma.clamp(4, 18),
+                    sigmaY: prefs.playerBlurSigma.clamp(4, 18),
+                  ),
+                  child: Image.file(
+                    File(track.coverPath!),
+                    fit: BoxFit.cover,
+                    cacheWidth: 128,
+                    gaplessPlayback: true,
+                    color: const Color.fromARGB(61, 255, 255, 255),
+                    colorBlendMode: BlendMode.modulate,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),

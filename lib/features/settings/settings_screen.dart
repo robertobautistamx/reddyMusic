@@ -624,6 +624,7 @@ class _ProfileSummaryCard extends StatelessWidget {
                       File(bannerPath),
                       fit: BoxFit.cover,
                       cacheWidth: 760,
+                      gaplessPlayback: true,
                       errorBuilder: (_, _, _) => bannerFallback(),
                     )
                   : bannerFallback(),

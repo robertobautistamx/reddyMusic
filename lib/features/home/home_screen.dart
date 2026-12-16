@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/audio/player_provider.dart';
 import '../../core/database/app_database.dart';
+import '../../core/scanner/scanner_provider.dart';
 import '../../shared/widgets/track_cover.dart';
 import '../../shared/widgets/track_info_sheet.dart';
 import '../library/models/library_models.dart';
@@ -20,6 +21,46 @@ import '../profile/profile_screen.dart';
 import '../profile/providers/user_profile_provider.dart';
 import '../profile/widgets/user_avatar.dart';
 import 'home_customize_sheet.dart';
+
+final _homeDiscoverTracksProvider = Provider.autoDispose<List<Track>>((ref) {
+  final allTracks =
+      ref.watch(allActiveTracksProvider).asData?.value ?? const <Track>[];
+  if (allTracks.isEmpty) return const <Track>[];
+  final count = math.min(12, allTracks.length);
+  final now = DateTime.now();
+  final rng = math.Random(now.year * 1000 + now.month * 31 + now.day);
+  final chosenIndices = <int>{};
+  final result = <Track>[];
+  while (result.length < count) {
+    final idx = rng.nextInt(allTracks.length);
+    if (chosenIndices.add(idx)) {
+      result.add(allTracks[idx]);
+    }
+  }
+  return result;
+});
+
+final _homeRecommendedTracksProvider = Provider.autoDispose<List<Track>>((ref) {
+  final mostPlayed =
+      ref.watch(libraryMostPlayedProvider).asData?.value ?? const <Track>[];
+  final favorites =
+      ref.watch(allFavoritesTracksProvider).asData?.value ?? const <Track>[];
+  final seedArtists = <String>{
+    for (final t in mostPlayed.take(5)) t.artist,
+    for (final t in favorites.take(5)) t.artist,
+  };
+  if (seedArtists.isEmpty) return const <Track>[];
+  final allTracks =
+      ref.watch(allActiveTracksProvider).asData?.value ?? const <Track>[];
+  final recs = <Track>[];
+  for (final t in allTracks) {
+    if (seedArtists.contains(t.artist)) {
+      recs.add(t);
+      if (recs.length >= 14) break;
+    }
+  }
+  return recs;
+});
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({
@@ -47,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
     final prefs = ref.watch(activePersonalizationProvider);
     final profile = ref.watch(activeUserProfileProvider);
     final totalTracks = ref.watch(
-      allActiveTracksProvider.select((v) => v.asData?.value.length ?? 0),
+      activeTrackCountProvider.select((v) => v.asData?.value ?? 0),
     );
 
     final visibleSections = [
@@ -468,12 +509,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         );
 
       case HomeSectionId.discoverLibrary:
-        final allTracks =
-            ref.watch(allActiveTracksProvider).asData?.value ?? const [];
-        final now = DateTime.now();
-        final rng = math.Random(now.year * 1000 + now.month * 31 + now.day);
-        final pool = List<Track>.of(allTracks)..shuffle(rng);
-        final pick = pool.take(12).toList();
+        final pick = ref.watch(_homeDiscoverTracksProvider);
         if (pick.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
           title: sectionId.label,
@@ -492,21 +528,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         );
 
       case HomeSectionId.localRecommendations:
-        final mostPlayed =
-            ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
-        final favorites =
-            ref.watch(allFavoritesTracksProvider).asData?.value ?? const [];
-        final seedArtists = <String>{
-          for (final t in mostPlayed.take(5)) t.artist,
-          for (final t in favorites.take(5)) t.artist,
-        };
-        if (seedArtists.isEmpty) return const SizedBox.shrink();
-        final allTracks =
-            ref.watch(allActiveTracksProvider).asData?.value ?? const [];
-        final recs = allTracks
-            .where((t) => seedArtists.contains(t.artist))
-            .take(14)
-            .toList();
+        final recs = ref.watch(_homeRecommendedTracksProvider);
         if (recs.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
           title: sectionId.label,

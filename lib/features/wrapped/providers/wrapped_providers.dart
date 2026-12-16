@@ -29,12 +29,14 @@ final wrappedFilterProvider =
       WrappedFilterNotifier.new,
     );
 
-final wrappedAvailableYearsProvider = StreamProvider<List<int>>((ref) {
+final wrappedAvailableYearsProvider = StreamProvider.autoDispose<List<int>>((
+  ref,
+) {
   final dao = ref.watch(playbackEventsDaoProvider);
   return dao.watchAvailableYears();
 });
 
-final wrappedReportProvider = StreamProvider<WrappedReport>((ref) {
+final wrappedReportProvider = StreamProvider.autoDispose<WrappedReport>((ref) {
   final dao = ref.watch(playbackEventsDaoProvider);
   final filter = ref.watch(wrappedFilterProvider);
   final now = DateTime.now();

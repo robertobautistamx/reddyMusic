@@ -19,11 +19,10 @@ import '../playlists/providers/playlists_providers.dart';
 import '../playlists/screens/playlist_detail_screen.dart';
 import 'services/smart_search_engine.dart';
 
-final _recentSearchHistoryProvider = StreamProvider<List<SearchHistoryData>>((
-  ref,
-) {
-  return ref.watch(searchHistoryDaoProvider).watchRecent(limit: 12);
-});
+final _recentSearchHistoryProvider =
+    StreamProvider.autoDispose<List<SearchHistoryData>>((ref) {
+      return ref.watch(searchHistoryDaoProvider).watchRecent(limit: 12);
+    });
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({

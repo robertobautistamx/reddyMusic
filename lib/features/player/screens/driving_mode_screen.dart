@@ -9,9 +9,12 @@ class DrivingModeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(playerStateProvider);
+    final (track, isPlaying, hasPrevious, hasNext) = ref.watch(
+      playerStateProvider.select(
+        (s) => (s.currentTrack, s.isPlaying, s.hasPrevious, s.hasNext),
+      ),
+    );
     final handler = ref.read(audioHandlerProvider);
-    final track = state.currentTrack;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -82,12 +85,12 @@ class DrivingModeScreen extends ConsumerWidget {
                           size: 86,
                           iconSize: 48,
                           background: const Color(0xFF1F2128),
-                          onTap: state.hasPrevious
+                          onTap: hasPrevious
                               ? () => handler.skipToPrevious()
                               : null,
                         ),
                         _DrivingButton(
-                          icon: state.isPlaying
+                          icon: isPlaying
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                           size: 112,
@@ -100,9 +103,7 @@ class DrivingModeScreen extends ConsumerWidget {
                           size: 86,
                           iconSize: 48,
                           background: const Color(0xFF1F2128),
-                          onTap: state.hasNext
-                              ? () => handler.skipToNext()
-                              : null,
+                          onTap: hasNext ? () => handler.skipToNext() : null,
                         ),
                       ],
                     ),

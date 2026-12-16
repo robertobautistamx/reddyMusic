@@ -157,6 +157,8 @@ final appStringsProvider = Provider<AppStrings>((ref) {
   return AppStrings(lang);
 });
 
-final savedCustomThemesProvider = StreamProvider<List<CustomTheme>>((ref) {
-  return ref.watch(customThemesDaoProvider).watchAll();
-});
+final savedCustomThemesProvider = StreamProvider.autoDispose<List<CustomTheme>>(
+  (ref) {
+    return ref.watch(customThemesDaoProvider).watchAll();
+  },
+);

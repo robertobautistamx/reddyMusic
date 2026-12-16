@@ -728,7 +728,7 @@ class BackupService {
   static Future<String> _defaultCoverCacheDirResolver() async {
     final supportDir = await getApplicationSupportDirectory();
     final cacheDir = Directory(p.join(supportDir.path, 'cover_cache'));
-    if (!cacheDir.existsSync()) {
+    if (!await cacheDir.exists()) {
       await cacheDir.create(recursive: true);
     }
     return cacheDir.path;

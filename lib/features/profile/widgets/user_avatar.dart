@@ -50,6 +50,7 @@ class UserAvatar extends StatelessWidget {
             height: innerSize,
             fit: BoxFit.cover,
             cacheWidth: cachePx,
+            gaplessPlayback: true,
             errorBuilder: (_, _, _) => fallback(),
           )
         : fallback();
