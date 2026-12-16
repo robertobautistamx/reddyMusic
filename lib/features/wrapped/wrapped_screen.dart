@@ -97,14 +97,14 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
       final outFile = File(
         p.join(
           dir.path,
-          'reddy_music_stats_${DateTime.now().millisecondsSinceEpoch}.png',
+          'reddy_pulse_${DateTime.now().millisecondsSinceEpoch}.png',
         ),
       );
       await outFile.writeAsBytes(byteData.buffer.asUint8List());
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(outFile.path)],
-          text: 'Mi resumen musical local en Reddy Music',
+          text: 'Mi Reddy Pulse en Reddy Music',
         ),
       );
     } catch (e) {
@@ -129,11 +129,11 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Estadísticas'),
+        title: const Text('Reddy Pulse'),
         actions: [
           if (reportAsync.asData?.value.isEmpty == false)
             IconButton(
-              tooltip: 'Compartir resumen como imagen',
+              tooltip: 'Compartir tu Reddy Pulse como imagen',
               icon: _exportingImage
                   ? const SizedBox(
                       width: 18,
@@ -144,7 +144,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
               onPressed: _exportingImage ? null : _shareSummaryImage,
             ),
           PopupMenuButton<String>(
-            tooltip: 'Opciones de estadísticas',
+            tooltip: 'Opciones de Reddy Pulse',
             onSelected: (v) {
               if (v == 'toggle') _toggleTracking(!_trackingEnabled);
               if (v == 'clear') _confirmClearHistory();
@@ -162,8 +162,8 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                   ),
                   title: Text(
                     _trackingEnabled
-                        ? 'Pausar registro de estadísticas'
-                        : 'Activar registro de estadísticas',
+                        ? 'Pausar registro de Reddy Pulse'
+                        : 'Activar registro de Reddy Pulse',
                   ),
                 ),
               ),
@@ -471,7 +471,7 @@ class _ShareableSummaryCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'REDDY MUSIC · ${report.filter.periodType.label.toUpperCase()}',
+                'REDDY PULSE · ${report.filter.periodType.label.toUpperCase()}',
                 style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 11,

@@ -43,7 +43,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
             const SizedBox(height: 4),
             Text(
               'Exporta un .zip ligero (sin copiar MP3/FLAC) con tus playlists, '
-              'favoritos, ajustes e historial del Wrapped. Al importar puedes '
+              'favoritos, ajustes e historial de Reddy Pulse. Al importar puedes '
               'Reemplazar o Fusionar sin duplicar estadísticas.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -253,7 +253,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
             const SizedBox(height: 8),
             _SummaryRow(
               icon: Icons.insights_rounded,
-              label: 'Escuchas del Wrapped agregadas',
+              label: 'Escuchas de Reddy Pulse agregadas',
               value: '${summary.eventsImportedCount}',
             ),
             if (summary.eventsSkippedDuplicateCount > 0) ...[

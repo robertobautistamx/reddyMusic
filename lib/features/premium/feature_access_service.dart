@@ -1,73 +1,113 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+enum PremiumCategory {
+  soundAndStats(
+    'Sonido y tu música',
+    'Mejora el audio y conoce tus hábitos musicales.',
+  ),
+  appearance(
+    'Apariencia y reproductor',
+    'Adapta temas, colores, portadas y diseños a tu estilo.',
+  ),
+  motionAndVisuals(
+    'Visuales y fluidez',
+    'Efectos ligeros optimizados para cuidar tu batería.',
+  );
+
+  const PremiumCategory(this.title, this.subtitle);
+
+  final String title;
+  final String subtitle;
+}
+
 enum PremiumFeature {
   advancedAnimations(
     'Animaciones avanzadas',
-    'Transiciones fluidas y curvas suaves optimizadas a 60/120 fps.',
+    'Transiciones suaves y fluidas pensadas para 60/120 fps.',
+    PremiumCategory.motionAndVisuals,
   ),
   scrollEffects(
-    'Efectos de desplazamiento',
-    '6 efectos ligeros de movimiento configurables por pantalla.',
+    'Efectos al deslizar',
+    '6 efectos ligeros al moverte por tus listas y secciones.',
+    PremiumCategory.motionAndVisuals,
   ),
   exclusiveThemes(
     'Temas exclusivos',
-    'Paletas curadas como AMOLED negro puro, Océano, Esmeralda y Lavanda.',
+    'Paletas como AMOLED negro puro, Océano, Esmeralda y Lavanda.',
+    PremiumCategory.appearance,
   ),
   advancedColors(
-    'Colores personalizados avanzados',
-    'Rueda cromática HSV, HEX/RGB, 11 roles independientes y exportación JSON.',
+    'Colores a tu medida',
+    'Rueda cromática, HEX/RGB y colores independientes por sección.',
+    PremiumCategory.appearance,
   ),
   musicVisualizers(
     'Visualizadores musicales',
-    '5 visualizadores ligeros a 30 fps con pausa automática y ahorro de batería.',
+    '5 estilos ligeros a 30 fps con pausa automática para ahorrar batería.',
+    PremiumCategory.motionAndVisuals,
   ),
   specialPlayerDesigns(
-    'Diseños especiales del reproductor',
-    '8 estilos curados incluyendo Vinilo giratorio, CD, AMOLED y Letras.',
+    'Diseños del reproductor',
+    '8 estilos curados: Vinilo giratorio, CD, AMOLED, Letras y más.',
+    PremiumCategory.appearance,
   ),
   animatedBackgrounds(
-    'Fondos dinámicos de portada',
-    'Colores extraídos automáticamente de cada carátula con contraste WCAG.',
+    'Fondos según la portada',
+    'Extrae colores de cada carátula manteniendo texto siempre legible.',
+    PremiumCategory.appearance,
   ),
   coverStyles(
-    'Estilos de biblioteca y portadas',
-    '7 modos de visualización por sección y editor de carátulas 1:1 (600×600).',
+    'Biblioteca y portadas 1:1',
+    '7 vistas de biblioteca y editor de carátulas estándar 600×600 px.',
+    PremiumCategory.appearance,
   ),
   effects3D(
     'Efectos ligeros de profundidad',
     'Transiciones suaves optimizadas para fluidez sin drenar batería.',
+    PremiumCategory.motionAndVisuals,
   ),
   advancedMiniPlayer(
-    'Mini reproductor personalizable',
-    '6 diseños (flotante, cápsula, compacto, dinámico) y gestos táctiles.',
+    'Mini reproductor',
+    '6 diseños (flotante, cápsula, compacto) con gestos táctiles.',
+    PremiumCategory.appearance,
   ),
   detailedStatistics(
-    'Estadísticas detalladas',
-    'Filtros por día/semana/mes/año, Top 10, gráficos y resumen compartible.',
+    'Reddy Pulse',
+    'Tu pulso musical por día, semana, mes o año: Top 10, rachas y tarjeta.',
+    PremiumCategory.soundAndStats,
   ),
   advancedAudio(
-    'Audio avanzado compatible',
-    'Ecualizador multibanda nativo, crossfade, velocidad, tono y bucle A–B.',
+    'Ecualizador y audio avanzado',
+    'Ecualizador multibanda, crossfade, velocidad, tono y bucle A–B.',
+    PremiumCategory.soundAndStats,
   );
 
-  const PremiumFeature(this.title, this.description);
+  const PremiumFeature(this.title, this.description, this.category);
 
   final String title;
   final String description;
+  final PremiumCategory category;
 
   static const List<PremiumFeature> visibleFeatures = [
+    PremiumFeature.advancedAudio,
+    PremiumFeature.detailedStatistics,
     PremiumFeature.exclusiveThemes,
     PremiumFeature.advancedColors,
     PremiumFeature.specialPlayerDesigns,
-    PremiumFeature.advancedAudio,
-    PremiumFeature.detailedStatistics,
-    PremiumFeature.musicVisualizers,
     PremiumFeature.animatedBackgrounds,
     PremiumFeature.coverStyles,
     PremiumFeature.advancedMiniPlayer,
+    PremiumFeature.musicVisualizers,
     PremiumFeature.advancedAnimations,
     PremiumFeature.scrollEffects,
   ];
+
+  static List<PremiumFeature> forCategory(PremiumCategory category) {
+    return [
+      for (final feature in visibleFeatures)
+        if (feature.category == category) feature,
+    ];
+  }
 }
 
 class FeatureAccessService {

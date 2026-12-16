@@ -179,7 +179,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       title: Text(strings.stats),
                       subtitle: const Text(
-                        'Tiempo escuchado, Top 10, rachas y resumen compartible',
+                        'Tu pulso musical: tiempo escuchado, Top 10, rachas y tarjeta compartible',
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(

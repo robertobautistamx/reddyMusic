@@ -60,7 +60,7 @@ class WrappedHeroCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'REDDY WRAPPED · ${periodLabel.toUpperCase()}',
+                  'REDDY PULSE · ${periodLabel.toUpperCase()}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,

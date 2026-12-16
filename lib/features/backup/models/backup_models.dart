@@ -3,7 +3,7 @@ import 'dart:typed_data';
 enum BackupImportMode {
   merge(
     'Fusionar',
-    'Combina playlists, favoritos e historial del Wrapped con este dispositivo sin duplicar canciones ni reproducciones.',
+    'Combina playlists, favoritos e historial de Reddy Pulse con este dispositivo sin duplicar canciones ni reproducciones.',
   ),
 
   replace(

@@ -20,7 +20,7 @@ class AppStrings {
   String get navLibrary => isEn ? 'Library' : 'Biblioteca';
   String get navFavorites => isEn ? 'Favorites' : 'Favoritos';
   String get navPlaylists => isEn ? 'Playlists' : 'Playlists';
-  String get navStats => isEn ? 'Statistics' : 'Estadísticas';
+  String get navStats => 'Reddy Pulse';
   String get navPersonalization => isEn ? 'Personalization' : 'Personalización';
   String get navPremium => isEn ? 'Premium' : 'Premium';
   String get navSettings => isEn ? 'Settings' : 'Ajustes';
