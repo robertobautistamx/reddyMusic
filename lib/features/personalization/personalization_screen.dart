@@ -253,7 +253,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
               Tab(text: 'Biblioteca'),
               Tab(text: 'Animaciones'),
               Tab(text: 'Tipografía'),
-              Tab(text: 'Iconos'),
+              Tab(text: 'Batería'),
               Tab(text: 'Mini reproductor'),
               Tab(text: 'Navegación'),
               Tab(text: 'Inicio'),
@@ -271,7 +271,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 _buildLibraryTab(),
                 _buildAnimationsTab(),
                 _buildTypographyTab(),
-                _buildIconsTab(),
+                _buildBatteryTab(),
                 _buildMiniPlayerTab(),
                 _buildNavigationTab(),
                 _buildHomeTab(),
@@ -624,6 +624,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildBackgroundsTab() {
+    final blurSigma = _draft.playerBlurSigma.clamp(4.0, 18.0);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
@@ -631,7 +632,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           contentPadding: EdgeInsets.zero,
           title: const Text('Colores dinámicos de la portada'),
           subtitle: const Text(
-            'Extrae automáticamente tonos armónicos y contraste WCAG de la canción actual',
+            'Extrae tonos armónicos y contraste WCAG de la canción actual',
           ),
           value: _draft.useDynamicCoverColors,
           onChanged: (v) =>
@@ -641,7 +642,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           contentPadding: EdgeInsets.zero,
           title: const Text('Fondo desenfocado en el reproductor'),
           subtitle: const Text(
-            'Aplica desenfoque suave a la portada en pantalla completa',
+            'Opcional: añade portada difuminada (desactívalo para ahorrar batería)',
           ),
           value: _draft.playerBlurBackground,
           onChanged: (v) =>
@@ -649,11 +650,11 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         if (_draft.playerBlurBackground) ...[
           const SizedBox(height: 6),
-          Text('Nivel de desenfoque: ${_draft.playerBlurSigma.round()} px'),
+          Text('Nivel de desenfoque: ${blurSigma.round()} px'),
           Slider(
-            value: _draft.playerBlurSigma,
+            value: blurSigma,
             min: 4,
-            max: 36,
+            max: 18,
             onChanged: (v) => _editDraft((c) => c.copyWith(playerBlurSigma: v)),
           ),
         ],
@@ -666,7 +667,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          '12 diseños del reproductor',
+          'Diseños del reproductor',
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -675,7 +676,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final style in PlayerDesignStyle.values)
+            for (final style in PlayerDesignStyle.curatedStyles)
               ChoiceChip(
                 label: Text(style.label),
                 selected: _draft.playerDesign == style,
@@ -760,7 +761,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         const SizedBox(height: 16),
         Text(
-          '13 estilos de visualización',
+          'Estilos de visualización',
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -769,7 +770,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           spacing: 8,
           runSpacing: 6,
           children: [
-            for (final style in LibraryViewStyle.values)
+            for (final style in LibraryViewStyle.curatedStyles)
               ChoiceChip(
                 label: Text(style.label),
                 selected: config.style == style,
@@ -778,33 +779,29 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           ],
         ),
         const SizedBox(height: 16),
-        Text('Columnas en cuadrícula: ${config.columns}'),
-        Slider(
-          value: config.columns.toDouble(),
-          min: 2,
-          max: 4,
-          divisions: 2,
-          onChanged: (v) => updateConfig(config.copyWith(columns: v.round())),
-        ),
-        Text('Tamaño de portada en lista: ${config.coverSize.round()} px'),
-        Slider(
-          value: config.coverSize,
-          min: 38,
-          max: 78,
-          onChanged: (v) => updateConfig(config.copyWith(coverSize: v)),
-        ),
-        Text('Separación entre elementos: ${config.spacing.round()} px'),
-        Slider(
-          value: config.spacing,
-          min: 6,
-          max: 22,
-          onChanged: (v) => updateConfig(config.copyWith(spacing: v)),
-        ),
+        if (config.style.isGridLike) ...[
+          Text('Columnas en cuadrícula: ${config.columns}'),
+          Slider(
+            value: config.columns.toDouble().clamp(2, 4),
+            min: 2,
+            max: 4,
+            divisions: 2,
+            onChanged: (v) => updateConfig(config.copyWith(columns: v.round())),
+          ),
+        ] else ...[
+          Text('Tamaño de portada en lista: ${config.coverSize.round()} px'),
+          Slider(
+            value: config.coverSize.clamp(38, 72),
+            min: 38,
+            max: 72,
+            onChanged: (v) => updateConfig(config.copyWith(coverSize: v)),
+          ),
+        ],
         Text('Redondeado de portadas: ${config.coverRadius.round()} px'),
         Slider(
-          value: config.coverRadius,
+          value: config.coverRadius.clamp(0, 20),
           min: 0,
-          max: 24,
+          max: 20,
           onChanged: (v) => updateConfig(config.copyWith(coverRadius: v)),
         ),
         SwitchListTile(
@@ -848,7 +845,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         Card(
           child: ListTile(
             leading: const Icon(Icons.animation_rounded),
-            title: const Text('Galería interactiva de 18 efectos de scroll'),
+            title: const Text('Efectos de movimiento fluidos'),
             subtitle: Text(
               'Cambio de canción: ${_draft.motion.trackChangeEffect.label} · '
               'Biblioteca: ${_draft.motion.libraryEffect.label}',
@@ -871,21 +868,14 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Modo de rendimiento'),
+          title: const Text('Reducir animaciones y efectos pesados'),
           subtitle: const Text(
-            'Reduce desenfoques, sombras, efectos 3D y visualizadores para máxima fluidez',
+            'Desactiva desenfoques, sombras y transiciones continuas para máxima fluidez',
           ),
-          value: _draft.performanceMode,
-          onChanged: (v) => _editDraft((c) => c.copyWith(performanceMode: v)),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Modo ahorro de batería'),
-          subtitle: const Text(
-            'Minimiza animaciones continuas y fondos complejos',
+          value: _draft.reduceHeavyEffects,
+          onChanged: (v) => _editDraft(
+            (c) => c.copyWith(performanceMode: v, batterySaverMode: v),
           ),
-          value: _draft.batterySaverMode,
-          onChanged: (v) => _editDraft((c) => c.copyWith(batterySaverMode: v)),
         ),
       ],
     );
@@ -936,18 +926,68 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
     );
   }
 
-  Widget _buildIconsTab() {
+  Widget _buildBatteryTab() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Iconografía suavizada (Rounded)'),
+          title: const Text('Modo ahorro de batería y rendimiento'),
           subtitle: const Text(
-            'Alterna entre íconos de trazo redondeado y trazo clásico afilado',
+            'Detiene visualizadores, desenfoques de fondo, discos giratorios y sombras',
           ),
-          value: _draft.roundedIcons,
-          onChanged: (v) => _editDraft((c) => c.copyWith(roundedIcons: v)),
+          value: _draft.reduceHeavyEffects,
+          onChanged: (v) => _editDraft(
+            (c) => c.copyWith(performanceMode: v, batterySaverMode: v),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Perfil rápido: máxima autonomía',
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Activa tema AMOLED negro puro, desactiva desenfoques, visualizador y animaciones pesadas.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.tonalIcon(
+                  onPressed: () => _editDraft(
+                    (c) => c.copyWith(
+                      themePreset: ThemePresetId.amoled,
+                      useDynamicCoverColors: false,
+                      playerBlurBackground: false,
+                      performanceMode: true,
+                      batterySaverMode: true,
+                      visualizer: c.visualizer.copyWith(
+                        enabled: false,
+                        behindCover: false,
+                      ),
+                      motion: c.motion.copyWith(
+                        libraryEffect: ScrollEffectType.none,
+                        homeEffect: ScrollEffectType.none,
+                        trackChangeEffect: ScrollEffectType.minimal,
+                        playerOpenEffect: ScrollEffectType.fade,
+                        navigationEffect: ScrollEffectType.none,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.battery_saver_rounded),
+                  label: const Text('Aplicar perfil de máxima batería'),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -958,7 +998,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          '7 estilos de mini reproductor',
+          'Estilos de mini reproductor',
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -967,7 +1007,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final style in MiniPlayerStyle.values)
+            for (final style in MiniPlayerStyle.curatedStyles)
               ChoiceChip(
                 label: Text(style.label),
                 selected: _draft.miniPlayerStyle == style,

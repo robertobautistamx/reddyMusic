@@ -97,10 +97,11 @@ class _MusicVisualizerWidgetState extends State<MusicVisualizerWidget>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
+            final quantizedStep = (_controller.value * 72).floor();
             return CustomPaint(
               painter: _VisualizerPainter(
                 style: widget.prefs.style,
-                phase: _controller.value * 2 * math.pi,
+                phase: (quantizedStep / 72.0) * 2 * math.pi,
                 active: widget.isPlaying && !widget.reduceMotion,
                 primaryColor: primary.withValues(alpha: widget.prefs.opacity),
                 secondaryColor: secondary.withValues(
@@ -153,9 +154,9 @@ class _VisualizerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     switch (style) {
       case VisualizerStyle.frequencyBars:
-        _paintBars(canvas, size, barCount: 28, minimal: false);
+        _paintBars(canvas, size, barCount: 24, minimal: false);
       case VisualizerStyle.minimalSpectrum:
-        _paintBars(canvas, size, barCount: 20, minimal: true);
+        _paintBars(canvas, size, barCount: 18, minimal: true);
       case VisualizerStyle.waves:
         _paintWaves(canvas, size, neon: false);
       case VisualizerStyle.neonWaves:
@@ -205,15 +206,14 @@ class _VisualizerPainter extends CustomPainter {
   }
 
   void _paintWaves(Canvas canvas, Size size, {required bool neon}) {
-    final layers = neon ? 3 : 2;
+    const layers = 2;
     final strokePaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = neon ? 2.4 : 2.0;
     final glowPaint = neon
         ? (Paint()
             ..style = PaintingStyle.stroke
-            ..color = primaryColor.withValues(alpha: 0.24)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6))
+            ..color = primaryColor.withValues(alpha: 0.20))
         : null;
 
     for (var layer = 0; layer < layers; layer++) {

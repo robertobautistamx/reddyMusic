@@ -57,14 +57,14 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     ),
                     child: MusicVisualizerWidget(
                       prefs: viz,
-                      isPlaying: true,
+                      isPlaying: viz.enabled,
                       accentColor: cs.primary,
-                      reduceMotion: false,
+                      reduceMotion: prefs.reduceHeavyEffects,
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Animación reactiva estilizada: no solicita acceso al micrófono y se detiene automáticamente al pausar la música o minimizar la aplicación.',
+                    'Optimizado a 30 fps para ahorrar batería: no usa micrófono y se pausa automáticamente al detener la música o minimizar la app.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -76,7 +76,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
           const SizedBox(height: 14),
 
           Text(
-            'Estilos disponibles',
+            'Estilos ligeros disponibles',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -86,7 +86,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final style in VisualizerStyle.values)
+              for (final style in VisualizerStyle.curatedLightStyles)
                 ChoiceChip(
                   label: Text(style.label),
                   selected: viz.style == style,
@@ -195,7 +195,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     label: 'Tamaño',
                     value: viz.height,
                     min: 40,
-                    max: 128,
+                    max: 112,
                     onChanged: (v) => notifier.modify(
                       (c) => c.copyWith(
                         visualizer: c.visualizer.copyWith(height: v),
@@ -210,27 +210,6 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     onChanged: (v) => notifier.modify(
                       (c) => c.copyWith(
                         visualizer: c.visualizer.copyWith(opacity: v),
-                      ),
-                    ),
-                  ),
-                  _VizSlider(
-                    label: 'Sensibilidad',
-                    value: viz.sensitivity,
-                    min: 0.2,
-                    max: 1.0,
-                    onChanged: (v) => notifier.modify(
-                      (c) => c.copyWith(
-                        visualizer: c.visualizer.copyWith(sensitivity: v),
-                      ),
-                    ),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Mostrar detrás de la portada'),
-                    value: viz.behindCover,
-                    onChanged: (v) => notifier.modify(
-                      (c) => c.copyWith(
-                        visualizer: c.visualizer.copyWith(behindCover: v),
                       ),
                     ),
                   ),

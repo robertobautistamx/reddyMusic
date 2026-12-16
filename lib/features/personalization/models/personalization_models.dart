@@ -237,6 +237,16 @@ enum LibraryViewStyle {
   final String label;
   final bool isGridLike;
 
+  static const List<LibraryViewStyle> curatedStyles = [
+    LibraryViewStyle.classicList,
+    LibraryViewStyle.compactList,
+    LibraryViewStyle.extendedList,
+    LibraryViewStyle.grid2,
+    LibraryViewStyle.grid3,
+    LibraryViewStyle.adaptiveGrid,
+    LibraryViewStyle.largeCovers,
+  ];
+
   static LibraryViewStyle fromName(
     String? raw, [
     LibraryViewStyle fallback = LibraryViewStyle.classicList,
@@ -361,6 +371,17 @@ enum PlayerDesignStyle {
   const PlayerDesignStyle(this.label);
   final String label;
 
+  static const List<PlayerDesignStyle> curatedStyles = [
+    PlayerDesignStyle.minimal,
+    PlayerDesignStyle.classic,
+    PlayerDesignStyle.fullscreenCover,
+    PlayerDesignStyle.amoled,
+    PlayerDesignStyle.vinyl,
+    PlayerDesignStyle.compactDisc,
+    PlayerDesignStyle.floatingCover,
+    PlayerDesignStyle.lyricsFocused,
+  ];
+
   static PlayerDesignStyle fromName(String? raw) =>
       PlayerDesignStyle.values.firstWhere(
         (e) => e.name == raw,
@@ -396,6 +417,15 @@ enum MiniPlayerStyle {
   const MiniPlayerStyle(this.label);
   final String label;
 
+  static const List<MiniPlayerStyle> curatedStyles = [
+    MiniPlayerStyle.floating,
+    MiniPlayerStyle.integrated,
+    MiniPlayerStyle.compact,
+    MiniPlayerStyle.minimal,
+    MiniPlayerStyle.dynamicColor,
+    MiniPlayerStyle.capsule,
+  ];
+
   static MiniPlayerStyle fromName(String? raw) => MiniPlayerStyle.values
       .firstWhere((e) => e.name == raw, orElse: () => MiniPlayerStyle.floating);
 }
@@ -424,6 +454,15 @@ enum ScrollEffectType {
   final String label;
   final String description;
 
+  static const List<ScrollEffectType> curatedLightEffects = [
+    ScrollEffectType.classic,
+    ScrollEffectType.minimal,
+    ScrollEffectType.fade,
+    ScrollEffectType.scale,
+    ScrollEffectType.sideSlide,
+    ScrollEffectType.none,
+  ];
+
   static ScrollEffectType fromName(String? raw) => ScrollEffectType.values
       .firstWhere((e) => e.name == raw, orElse: () => ScrollEffectType.scale);
 }
@@ -431,16 +470,16 @@ enum ScrollEffectType {
 class MotionPreferences {
   const MotionPreferences({
     this.libraryEffect = ScrollEffectType.classic,
-    this.homeEffect = ScrollEffectType.fade,
+    this.homeEffect = ScrollEffectType.none,
     this.trackChangeEffect = ScrollEffectType.scale,
-    this.playerOpenEffect = ScrollEffectType.zoom,
+    this.playerOpenEffect = ScrollEffectType.fade,
     this.navigationEffect = ScrollEffectType.minimal,
-    this.intensity = 0.7,
+    this.intensity = 0.65,
     this.speed = 1.0,
-    this.durationMs = 300,
+    this.durationMs = 240,
     this.reverseDirection = false,
-    this.depth = 0.6,
-    this.blurAmount = 14.0,
+    this.depth = 0.5,
+    this.blurAmount = 0.0,
   });
 
   final ScrollEffectType libraryEffect;
@@ -515,17 +554,17 @@ class MotionPreferences {
       navigationEffect: ScrollEffectType.fromName(
         map['navigationEffect'] as String?,
       ),
-      intensity: ((map['intensity'] as num?)?.toDouble() ?? 0.7).clamp(
+      intensity: ((map['intensity'] as num?)?.toDouble() ?? 0.65).clamp(
         0.0,
         1.0,
       ),
       speed: ((map['speed'] as num?)?.toDouble() ?? 1.0).clamp(0.5, 2.0),
-      durationMs: ((map['durationMs'] as num?)?.toInt() ?? 300).clamp(100, 700),
+      durationMs: ((map['durationMs'] as num?)?.toInt() ?? 240).clamp(100, 700),
       reverseDirection: (map['reverseDirection'] as bool?) ?? false,
-      depth: ((map['depth'] as num?)?.toDouble() ?? 0.6).clamp(0.0, 1.0),
-      blurAmount: ((map['blurAmount'] as num?)?.toDouble() ?? 14.0).clamp(
+      depth: ((map['depth'] as num?)?.toDouble() ?? 0.5).clamp(0.0, 1.0),
+      blurAmount: ((map['blurAmount'] as num?)?.toDouble() ?? 0.0).clamp(
         0.0,
-        30.0,
+        18.0,
       ),
     );
   }
@@ -543,6 +582,14 @@ enum VisualizerStyle {
 
   const VisualizerStyle(this.label);
   final String label;
+
+  static const List<VisualizerStyle> curatedLightStyles = [
+    VisualizerStyle.frequencyBars,
+    VisualizerStyle.minimalSpectrum,
+    VisualizerStyle.waves,
+    VisualizerStyle.circularSpectrum,
+    VisualizerStyle.dynamicLines,
+  ];
 
   static VisualizerStyle fromName(String? raw) =>
       VisualizerStyle.values.firstWhere(
@@ -650,7 +697,7 @@ enum HomeSectionId {
   const HomeSectionId(this.label);
   final String label;
 
-  static HomeSectionId? fromName(String raw) {
+  static HomeSectionId? fromName(String? raw) {
     for (final item in HomeSectionId.values) {
       if (item.name == raw) return item;
     }
@@ -716,8 +763,8 @@ class AppPersonalization {
     ],
     this.favoriteColors = const [0xFFE0483E, 0xFF2B8CEE, 0xFF1DB981],
     this.useDynamicCoverColors = true,
-    this.playerBlurBackground = true,
-    this.playerBlurSigma = 24.0,
+    this.playerBlurBackground = false,
+    this.playerBlurSigma = 14.0,
     this.playerDesign = PlayerDesignStyle.minimal,
     this.playerScrollMode = PlayerScrollNavigationMode.vertical,
     this.tapCoverTogglesControls = true,

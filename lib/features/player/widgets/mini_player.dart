@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,7 +29,11 @@ class MiniPlayer extends ConsumerWidget {
     final cs = theme.colorScheme;
     final tokens = ReddyColorTokens.of(context);
     final prefs = ref.watch(activePersonalizationProvider);
-    final palette = ref.watch(currentTrackPaletteProvider).asData?.value;
+    final palette =
+        (prefs.useDynamicCoverColors ||
+            prefs.miniPlayerStyle == MiniPlayerStyle.dynamicColor)
+        ? ref.watch(currentTrackPaletteProvider).asData?.value
+        : null;
 
     final track = ref.watch(playerStateProvider.select((s) => s.currentTrack));
     final isPlaying = ref.watch(playerStateProvider.select((s) => s.isPlaying));
@@ -54,7 +56,7 @@ class MiniPlayer extends ConsumerWidget {
     final bgColor = switch (style) {
       MiniPlayerStyle.dynamicColor =>
         palette?.darkMuted ?? tokens.miniPlayerSurface,
-      MiniPlayerStyle.transparent => cs.surfaceContainerHigh.withAlpha(185),
+      MiniPlayerStyle.transparent => cs.surfaceContainerHigh.withAlpha(232),
       MiniPlayerStyle.minimal => cs.surface,
       _ =>
         isDynamic && palette != null
@@ -159,7 +161,7 @@ class MiniPlayer extends ConsumerWidget {
       ],
     );
 
-    Widget surface = Container(
+    final surface = Container(
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(radius),
@@ -169,9 +171,9 @@ class MiniPlayer extends ConsumerWidget {
         boxShadow: isFloating && !prefs.reduceHeavyEffects
             ? [
                 BoxShadow(
-                  color: Colors.black.withAlpha(45),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: Colors.black.withAlpha(38),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
               ]
             : null,
@@ -179,16 +181,6 @@ class MiniPlayer extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: innerContent,
     );
-
-    if (style == MiniPlayerStyle.transparent && !prefs.reduceHeavyEffects) {
-      surface = ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: surface,
-        ),
-      );
-    }
 
     return Padding(
       padding: isFloating

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -63,6 +62,7 @@ abstract final class MotionEffects {
             );
 
           case ScrollEffectType.fade:
+          case ScrollEffectType.blur:
             return _maybeOpacity(t, safeChild);
 
           case ScrollEffectType.scale:
@@ -130,17 +130,6 @@ abstract final class MotionEffects {
             return _maybeOpacity(
               t,
               Transform.scale(scale: s.clamp(0.7, 1.0), child: safeChild),
-            );
-
-          case ScrollEffectType.blur:
-            final sigma = inv * prefs.blurAmount * intensity * 0.45;
-            if (sigma < 0.4) return _maybeOpacity(t, safeChild);
-            return _maybeOpacity(
-              t,
-              ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                child: safeChild,
-              ),
             );
 
           case ScrollEffectType.sideSlide:
@@ -260,8 +249,9 @@ abstract final class MotionEffects {
         );
 
       case ScrollEffectType.fade:
+      case ScrollEffectType.blur:
         return _maybeOpacity(
-          (1.0 - absDelta * 0.85 * intensity).clamp(0.1, 1.0),
+          (1.0 - absDelta * 0.75 * intensity).clamp(0.2, 1.0),
           child,
         );
 
@@ -316,18 +306,6 @@ abstract final class MotionEffects {
         return _maybeOpacity(
           (1.0 - absDelta * 0.55).clamp(0.25, 1.0),
           Transform.scale(scale: s, child: child),
-        );
-
-      case ScrollEffectType.blur:
-        final sigma = absDelta * prefs.blurAmount * intensity * 0.45;
-        final faded = _maybeOpacity(
-          (1.0 - absDelta * 0.4).clamp(0.3, 1.0),
-          child,
-        );
-        if (sigma < 0.5) return faded;
-        return ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-          child: faded,
         );
 
       case ScrollEffectType.sideSlide:

@@ -74,23 +74,13 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: strings.premium,
-            icon: const Icon(Icons.auto_awesome_outlined, size: 21),
-            onPressed: onOpenPremium,
-          ),
-          IconButton(
-            tooltip: strings.personalization,
-            icon: const Icon(Icons.palette_outlined, size: 21),
-            onPressed: onOpenPersonalization,
-          ),
-          IconButton(
             tooltip: 'Personalizar inicio',
-            icon: const Icon(Icons.tune_rounded, size: 21),
+            icon: const Icon(Icons.tune_rounded, size: 22),
             onPressed: () => showHomeCustomizeSheet(context),
           ),
           IconButton(
             tooltip: strings.settings,
-            icon: const Icon(Icons.settings_outlined, size: 21),
+            icon: const Icon(Icons.settings_outlined, size: 22),
             onPressed: onOpenSettings,
           ),
         ],

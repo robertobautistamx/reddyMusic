@@ -187,7 +187,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final style in PlayerDesignStyle.values)
+              for (final style in PlayerDesignStyle.curatedStyles)
                 ChoiceChip(
                   label: Text(style.label),
                   selected: prefs.playerDesign == style,
@@ -334,7 +334,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final state = ref.watch(playerStateProvider);
     final handler = ref.read(audioHandlerProvider);
     final prefs = ref.watch(activePersonalizationProvider);
-    final palette = ref.watch(currentTrackPaletteProvider).asData?.value;
+    final palette = prefs.useDynamicCoverColors
+        ? ref.watch(currentTrackPaletteProvider).asData?.value
+        : null;
 
     _syncPageControllerToState(state);
 
@@ -398,7 +400,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           AnimatedContainer(
             duration: reduceMotion
                 ? Duration.zero
-                : const Duration(milliseconds: 420),
+                : const Duration(milliseconds: 360),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -415,16 +417,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             Positioned.fill(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.26,
+                  opacity: 0.24,
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(
-                      sigmaX: prefs.playerBlurSigma.clamp(4, 34),
-                      sigmaY: prefs.playerBlurSigma.clamp(4, 34),
+                      sigmaX: prefs.playerBlurSigma.clamp(4, 18),
+                      sigmaY: prefs.playerBlurSigma.clamp(4, 18),
                     ),
                     child: Image.file(
                       File(track.coverPath!),
                       fit: BoxFit.cover,
-                      cacheWidth: 160,
+                      cacheWidth: 128,
                       errorBuilder: (_, _, _) => const SizedBox.shrink(),
                     ),
                   ),

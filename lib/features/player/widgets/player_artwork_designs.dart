@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -99,8 +98,7 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
   Widget build(BuildContext context) {
     final size = widget.maxSize.clamp(160.0, 340.0);
     final showBehindViz =
-        (widget.visualizerPrefs.enabled &&
-            widget.visualizerPrefs.behindCover) ||
+        !widget.reduceMotion &&
         widget.designStyle == PlayerDesignStyle.visualizer;
 
     return Stack(
@@ -111,11 +109,7 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
             width: size + 28,
             height: size + 28,
             child: MusicVisualizerWidget(
-              prefs: widget.visualizerPrefs.copyWith(
-                style: widget.designStyle == PlayerDesignStyle.visualizer
-                    ? widget.visualizerPrefs.style
-                    : VisualizerStyle.coverPulse,
-              ),
+              prefs: widget.visualizerPrefs,
               isPlaying: widget.isPlaying,
               accentColor: widget.accentColor,
               reduceMotion: widget.reduceMotion,
@@ -155,27 +149,33 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
         );
 
       case PlayerDesignStyle.vinyl:
-        return _SpinningVinyl(
-          track: widget.track,
-          size: size,
-          spinController: _spinController,
-          accentColor: widget.accentColor,
+        return RepaintBoundary(
+          child: _SpinningVinyl(
+            track: widget.track,
+            size: size,
+            spinController: _spinController,
+            accentColor: widget.accentColor,
+          ),
         );
 
       case PlayerDesignStyle.compactDisc:
-        return _SpinningCompactDisc(
-          track: widget.track,
-          size: size,
-          spinController: _spinController,
-          accentColor: widget.accentColor,
+        return RepaintBoundary(
+          child: _SpinningCompactDisc(
+            track: widget.track,
+            size: size,
+            spinController: _spinController,
+            accentColor: widget.accentColor,
+          ),
         );
 
       case PlayerDesignStyle.retroCassette:
-        return _RetroCassetteDeck(
-          track: widget.track,
-          width: size,
-          spinController: _spinController,
-          accentColor: widget.accentColor,
+        return RepaintBoundary(
+          child: _RetroCassetteDeck(
+            track: widget.track,
+            width: size,
+            spinController: _spinController,
+            accentColor: widget.accentColor,
+          ),
         );
 
       case PlayerDesignStyle.amoled:
@@ -199,7 +199,7 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
         );
 
       case PlayerDesignStyle.translucentGlass:
-        final glassCard = Container(
+        return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white.withAlpha(24),
@@ -212,14 +212,6 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
             borderRadius: 14,
             iconSize: 60,
             heroTag: widget.heroTag,
-          ),
-        );
-        if (widget.reduceMotion) return glassCard;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: glassCard,
           ),
         );
 

@@ -29,18 +29,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
     viewportFraction: 0.62,
     initialPage: 1,
   );
-  double _previewPage = 1.0;
   _MotionSurface _surface = _MotionSurface.trackChange;
-
-  @override
-  void initState() {
-    super.initState();
-    _previewController.addListener(() {
-      if (mounted && _previewController.hasClients) {
-        setState(() => _previewPage = _previewController.page ?? 1.0);
-      }
-    });
-  }
 
   @override
   void dispose() {
@@ -83,7 +72,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Motion Design y efectos de scroll')),
+      appBar: AppBar(title: const Text('Efectos de movimiento')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -115,7 +104,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Vista previa interactiva · ${selectedEffect.label}',
+                          'Vista previa · ${selectedEffect.label}',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -131,43 +120,57 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                       controller: _previewController,
                       itemCount: sampleColors.length,
                       itemBuilder: (context, index) {
-                        final delta = _previewPage - index;
+                        final card = Container(
+                          decoration: BoxDecoration(
+                            color: sampleColors[index],
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.album_rounded,
+                                  size: 42,
+                                  color: Colors.white,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Pista ${index + 1}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
                         return Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 10,
                           ),
-                          child: MotionEffects.transformPageItem(
-                            context: context,
-                            effect: selectedEffect,
-                            prefs: motion,
-                            delta: delta,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: sampleColors[index],
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.album_rounded,
-                                      size: 42,
-                                      color: Colors.white,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      'Pista ${index + 1}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          child: AnimatedBuilder(
+                            animation: _previewController,
+                            child: card,
+                            builder: (context, child) {
+                              final page =
+                                  _previewController.positions.length == 1 &&
+                                      _previewController
+                                          .position
+                                          .hasContentDimensions
+                                  ? (_previewController.page ?? 1.0)
+                                  : 1.0;
+                              return MotionEffects.transformPageItem(
+                                context: context,
+                                effect: selectedEffect,
+                                prefs: motion,
+                                delta: page - index,
+                                reduceMotion: prefs.reduceHeavyEffects,
+                                child: child ?? const SizedBox.shrink(),
+                              );
+                            },
                           ),
                         );
                       },
@@ -187,7 +190,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
           const SizedBox(height: 14),
 
           Text(
-            '18 efectos disponibles',
+            'Efectos fluidos y ligeros',
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -197,7 +200,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final effect in ScrollEffectType.values)
+              for (final effect in ScrollEffectType.curatedLightEffects)
                 ChoiceChip(
                   label: Text(effect.label),
                   selected: selectedEffect == effect,
@@ -216,7 +219,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Parámetros de movimiento',
+                    'Ajustes de movimiento',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -242,48 +245,14 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                       (c) => c.copyWith(motion: c.motion.copyWith(speed: v)),
                     ),
                   ),
-                  _ParamSlider(
-                    label: 'Duración',
-                    value: motion.durationMs.toDouble(),
-                    min: 120,
-                    max: 650,
-                    display: '${motion.durationMs} ms',
-                    onChanged: (v) => notifier.modify(
-                      (c) => c.copyWith(
-                        motion: c.motion.copyWith(durationMs: v.round()),
-                      ),
-                    ),
-                  ),
-                  _ParamSlider(
-                    label: 'Profundidad',
-                    value: motion.depth,
-                    min: 0.0,
-                    max: 1.0,
-                    display: '${(motion.depth * 100).round()}%',
-                    onChanged: (v) => notifier.modify(
-                      (c) => c.copyWith(motion: c.motion.copyWith(depth: v)),
-                    ),
-                  ),
-                  _ParamSlider(
-                    label: 'Desenfoque',
-                    value: motion.blurAmount,
-                    min: 0.0,
-                    max: 28.0,
-                    display: '${motion.blurAmount.round()} px',
-                    onChanged: (v) => notifier.modify(
-                      (c) =>
-                          c.copyWith(motion: c.motion.copyWith(blurAmount: v)),
-                    ),
-                  ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Invertir dirección del efecto'),
-                    value: motion.reverseDirection,
-                    onChanged: (v) => notifier.modify(
-                      (c) => c.copyWith(
-                        motion: c.motion.copyWith(reverseDirection: v),
-                      ),
+                    title: const Text(
+                      'Reducir animaciones (ahorro de batería)',
                     ),
+                    value: prefs.batterySaverMode,
+                    onChanged: (v) =>
+                        notifier.modify((c) => c.copyWith(batterySaverMode: v)),
                   ),
                 ],
               ),
