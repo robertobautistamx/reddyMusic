@@ -161,9 +161,25 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
 
     try {
       final path = file.path;
-      final raw = (path != null && path.isNotEmpty)
-          ? await File(path).readAsString()
-          : utf8.decode(await file.readAsBytes());
+      late final String raw;
+      if (path != null && path.isNotEmpty) {
+        final localFile = File(path);
+        if (await localFile.length() >
+            PersonalizationNotifier.maxThemeJsonBytes) {
+          throw const FormatException(
+            'El archivo de tema supera el límite permitido (256 KB).',
+          );
+        }
+        raw = await localFile.readAsString();
+      } else {
+        final bytes = await file.readAsBytes();
+        if (bytes.length > PersonalizationNotifier.maxThemeJsonBytes) {
+          throw const FormatException(
+            'El archivo de tema supera el límite permitido (256 KB).',
+          );
+        }
+        raw = utf8.decode(bytes);
+      }
       final name = await ref
           .read(personalizationProvider.notifier)
           .importThemeJson(raw);
@@ -302,9 +318,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 16),
         Text(
           '15 temas predeterminados',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         GridView.builder(
@@ -375,9 +390,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           const SizedBox(height: 20),
           Text(
             'Tus temas guardados',
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           for (final t in savedThemes)
@@ -659,9 +673,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       children: [
         Text(
           '12 diseños del reproductor',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -680,9 +693,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 18),
         Text(
           'Cambio de canción por desplazamiento',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -735,9 +747,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       children: [
         Text(
           'Sección a configurar',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -756,9 +767,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 16),
         Text(
           '13 estilos de visualización',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -893,9 +903,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       children: [
         Text(
           'Escala tipográfica: ${(_draft.fontScale * 100).round()}%',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         Slider(
           value: _draft.fontScale,
@@ -922,9 +931,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 const SizedBox(height: 4),
                 Text(
                   'Artista · Álbum · 3:42',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontSize: 13 * _draft.fontScale,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(fontSize: 13 * _draft.fontScale),
                 ),
               ],
             ),
@@ -957,9 +965,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       children: [
         Text(
           '7 estilos de mini reproductor',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -985,9 +992,8 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       children: [
         Text(
           'Pestaña inicial al abrir Reddy Music',
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         SegmentedButton<int>(

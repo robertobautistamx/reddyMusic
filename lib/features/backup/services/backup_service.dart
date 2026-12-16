@@ -35,6 +35,12 @@ class BackupService {
 
   static const int currentFormatVersion = 1;
   static const String appVersion = '1.0.0';
+  static const int maxZipBytes = 50 * 1024 * 1024;
+  static const int maxArchiveEntries = 500;
+  static const int maxEntryBytes = 25 * 1024 * 1024;
+  static const int maxTracksPerBackup = 100000;
+  static const int maxPlaylistsPerBackup = 5000;
+  static const int maxEventsPerBackup = 500000;
 
   // --- EXPORTAR ---
 
@@ -192,27 +198,46 @@ class BackupService {
 
   // --- IMPORTAR ---
 
-  /// Importa un backup `.zip` en modo **Fusionar** o **Reemplazar**,
-  /// revinculando automáticamente archivos locales y preservando pistas pendientes.
   Future<BackupImportSummary> importBackupZip(
     Uint8List zipBytes, {
     required BackupImportMode mode,
   }) async {
+    if (zipBytes.isEmpty || zipBytes.length > maxZipBytes) {
+      throw const FormatException(
+        'Backup inválido: el archivo está vacío o excede el tamaño máximo permitido (50 MB).',
+      );
+    }
+
     final archive = ZipDecoder().decodeBytes(zipBytes);
+    _validateArchiveSafety(archive);
 
     final manifestMap = _readJsonEntry(archive, 'manifest.json');
+    final formatVersion = (manifestMap['formatVersion'] as num?)?.toInt();
+    if (formatVersion != null &&
+        (formatVersion < 1 || formatVersion > currentFormatVersion)) {
+      throw FormatException(
+        'Backup inválido: versión de formato no compatible ($formatVersion).',
+      );
+    }
+
     final libraryStateMap = _readJsonEntry(archive, 'library_state.json');
     final historyMap = _readJsonEntry(archive, 'history.json');
     final settingsMap = _tryReadJsonEntry(archive, 'settings.json');
 
     final sourceDeviceType = manifestMap['deviceType'] as String?;
     final rawTracks = (libraryStateMap['tracks'] as List<dynamic>? ?? const [])
-        .cast<Map<String, dynamic>>();
+        .whereType<Map<String, dynamic>>()
+        .take(maxTracksPerBackup)
+        .toList(growable: false);
     final rawPlaylists =
         (libraryStateMap['playlists'] as List<dynamic>? ?? const [])
-            .cast<Map<String, dynamic>>();
+            .whereType<Map<String, dynamic>>()
+            .take(maxPlaylistsPerBackup)
+            .toList(growable: false);
     final rawEvents = (historyMap['events'] as List<dynamic>? ?? const [])
-        .cast<Map<String, dynamic>>();
+        .whereType<Map<String, dynamic>>()
+        .take(maxEventsPerBackup)
+        .toList(growable: false);
 
     var relinkedCount = 0;
     var pendingRelinkCount = 0;
@@ -284,7 +309,8 @@ class BackupService {
         if (backupId == null || backupId.isEmpty) continue;
 
         final fileName = (raw['fileName'] as String?) ?? 'archivo_desconocido';
-        final fileSize = (raw['fileSize'] as num?)?.toInt() ?? 0;
+        final rawFileSize = (raw['fileSize'] as num?)?.toInt() ?? 0;
+        final fileSize = rawFileSize < 0 ? 0 : rawFileSize;
         final partialHash = raw['partialHash'] as String?;
         final title = (raw['title'] as String?) ?? fileName;
         final artist = (raw['artist'] as String?) ?? 'Artista desconocido';
@@ -294,14 +320,14 @@ class BackupService {
         final trackNumber = (raw['trackNumber'] as num?)?.toInt();
         final discNumber = (raw['discNumber'] as num?)?.toInt();
         final year = (raw['year'] as num?)?.toInt();
-        final durationMs = (raw['durationMs'] as num?)?.toInt() ?? 0;
+        final rawDurationMs = (raw['durationMs'] as num?)?.toInt() ?? 0;
+        final durationMs = rawDurationMs < 0 ? 0 : rawDurationMs;
         final backupFavorite = (raw['isFavorite'] as bool?) ?? false;
-        final backupPlayCount = (raw['playCount'] as num?)?.toInt() ?? 0;
+        final rawPlayCount = (raw['playCount'] as num?)?.toInt() ?? 0;
+        final backupPlayCount = rawPlayCount < 0 ? 0 : rawPlayCount;
         final addedAt =
             DateTime.tryParse((raw['addedAt'] as String?) ?? '') ?? now;
 
-        // Emparejamiento por prioridad:
-        // 1. partialHash  2. fileName+fileSize  3. title+artist+album  4. id
         Track? matched;
         if (partialHash != null && partialHash.isNotEmpty) {
           matched = byHash[partialHash];
@@ -349,8 +375,6 @@ class BackupService {
             pendingRelinkCount++;
           }
         } else {
-          // No existe localmente: creamos registro pendiente (`isMissing = true`)
-          // para que playlists y Wrapped lo conserven intacto.
           final newTrackId =
               byId.containsKey(backupId) && mode == BackupImportMode.merge
               ? backupId
@@ -387,7 +411,6 @@ class BackupService {
         }
       }
 
-      // --- Playlists ---
       for (final rawPl in rawPlaylists) {
         final playlistId = rawPl['id'] as String?;
         final name = (rawPl['name'] as String?)?.trim();
@@ -404,7 +427,8 @@ class BackupService {
         final updatedAt =
             DateTime.tryParse((rawPl['updatedAt'] as String?) ?? '') ?? now;
         final rawTrackIds = (rawPl['trackIds'] as List<dynamic>? ?? const [])
-            .cast<String>();
+            .whereType<String>()
+            .toList(growable: false);
 
         final existingPlaylist = await (_db.select(
           _db.playlists,
@@ -450,7 +474,6 @@ class BackupService {
           final mappedTrackId = trackIdMap[backupTrackId];
           if (mappedTrackId == null) continue;
 
-          // En modo Fusionar evitamos duplicar canciones ya presentes en la playlist.
           if (mode == BackupImportMode.merge &&
               existingTrackIdsInPl.contains(mappedTrackId)) {
             continue;
@@ -471,7 +494,6 @@ class BackupService {
         playlistsImportedCount++;
       }
 
-      // --- Historial del Wrapped (cero duplicados por eventId UUID) ---
       final existingEventIds = (await _db.select(_db.playbackEvents).get())
           .map((e) => e.eventId)
           .toSet();
@@ -493,10 +515,14 @@ class BackupService {
 
         final playedAt =
             DateTime.tryParse((rawEv['playedAt'] as String?) ?? '') ?? now;
-        final localHour =
+        final rawLocalHour =
             (rawEv['localHour'] as num?)?.toInt() ?? playedAt.toLocal().hour;
-        final durationPlayedMs =
+        final localHour = rawLocalHour.clamp(0, 23);
+        final rawDurationPlayedMs =
             (rawEv['durationPlayedMs'] as num?)?.toInt() ?? 0;
+        final durationPlayedMs = rawDurationPlayedMs < 0
+            ? 0
+            : rawDurationPlayedMs;
         final completed = (rawEv['completed'] as bool?) ?? true;
         final deviceId = (rawEv['deviceId'] as String?) ?? 'imported';
         final deviceType = (rawEv['deviceType'] as String?) ?? 'other';
@@ -554,11 +580,11 @@ class BackupService {
   }) async {
     final normalizedPath = p.normalize(localFilePath);
     final file = File(normalizedPath);
-    if (!file.existsSync()) {
+    if (!await file.exists()) {
       throw Exception('El archivo seleccionado no existe en disco.');
     }
 
-    final fileSize = file.lengthSync();
+    final fileSize = await file.length();
     final fileName = p.basename(normalizedPath);
     final partialHash = computePartialHashSync(file);
     final coverCacheDir = await _coverCacheDirResolver();
@@ -574,9 +600,7 @@ class BackupService {
           cacheDirPath: coverCacheDir,
         );
       }
-    } catch (_) {
-      // Si el archivo no tiene etiquetas legibles, conservamos los metadatos del backup.
-    }
+    } catch (_) {}
 
     await _db.transaction(() async {
       final missingTrack = await (_db.select(
@@ -584,7 +608,6 @@ class BackupService {
       )..where((t) => t.id.equals(missingTrackId))).getSingleOrNull();
       if (missingTrack == null) return;
 
-      // ¿Ya existe otra pista en SQLite apuntando exactamente a ese archivo?
       final existingAtPath = await (_db.select(
         _db.tracks,
       )..where((t) => t.filePath.equals(normalizedPath))).getSingleOrNull();
@@ -592,7 +615,6 @@ class BackupService {
       final now = DateTime.now();
 
       if (existingAtPath != null && existingAtPath.id != missingTrackId) {
-        // Fusionamos las referencias de la pista faltante hacia la pista local existente.
         await (_db.update(_db.playlistTracks)
               ..where((pt) => pt.trackId.equals(missingTrackId)))
             .write(PlaylistTracksCompanion(trackId: Value(existingAtPath.id)));
@@ -643,7 +665,46 @@ class BackupService {
     });
   }
 
-  // --- Utilidades privadas ---
+  void _validateArchiveSafety(Archive archive) {
+    if (archive.files.length > maxArchiveEntries) {
+      throw const FormatException(
+        'Backup inválido: contiene demasiados archivos internos.',
+      );
+    }
+    var totalSize = 0;
+    for (final file in archive.files) {
+      if (!_isSafeArchiveEntryName(file.name)) {
+        throw FormatException(
+          'Backup inválido: ruta interna insegura "${file.name}".',
+        );
+      }
+      if (file.isFile) {
+        if (file.size < 0 || file.size > maxEntryBytes) {
+          throw FormatException(
+            'Backup inválido: el archivo interno "${file.name}" excede el tamaño permitido.',
+          );
+        }
+        totalSize += file.size;
+        if (totalSize > maxZipBytes * 2) {
+          throw const FormatException(
+            'Backup inválido: tamaño descomprimido total excedido.',
+          );
+        }
+      }
+    }
+  }
+
+  static bool _isSafeArchiveEntryName(String name) {
+    if (name.isEmpty || name.contains('\u0000')) return false;
+    if (name.startsWith('/') || name.startsWith('\\') || name.contains(':')) {
+      return false;
+    }
+    final segments = name.split(RegExp(r'[/\\]'));
+    for (final seg in segments) {
+      if (seg == '..') return false;
+    }
+    return true;
+  }
 
   void _addJsonFile(Archive archive, String path, Map<String, dynamic> data) {
     final jsonString = const JsonEncoder.withIndent('  ').convert(data);
@@ -664,7 +725,13 @@ class BackupService {
   Map<String, dynamic>? _tryReadJsonEntry(Archive archive, String name) {
     for (final file in archive.files) {
       if (file.isFile && file.name == name) {
-        final content = utf8.decode(file.content as List<int>);
+        final rawBytes = file.content as List<int>;
+        if (rawBytes.length > maxEntryBytes) {
+          throw FormatException(
+            'Backup inválido: "$name" excede el tamaño máximo permitido.',
+          );
+        }
+        final content = utf8.decode(rawBytes);
         final decoded = jsonDecode(content);
         if (decoded is Map<String, dynamic>) {
           return decoded;

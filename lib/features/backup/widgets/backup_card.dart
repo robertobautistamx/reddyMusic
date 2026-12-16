@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../models/backup_models.dart';
 import '../providers/backup_providers.dart';
 import '../screens/relink_tracks_screen.dart';
+import '../services/backup_service.dart';
 
 /// Tarjeta modular dentro de Ajustes para Exportar e Importar backups `.zip`
 /// portables entre PC y Celular, y abrir la vista de revinculación manual.
@@ -143,6 +146,14 @@ class _BackupCardState extends ConsumerState<BackupCard> {
 
     setState(() => _isBusy = true);
     try {
+      final path = picked.path;
+      if (path != null &&
+          path.isNotEmpty &&
+          await File(path).length() > BackupService.maxZipBytes) {
+        throw const FormatException(
+          'El archivo supera el tamaño máximo permitido (50 MB).',
+        );
+      }
       final bytes = await picked.readAsBytes();
 
       final summary = await ref

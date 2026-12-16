@@ -51,6 +51,8 @@ class LoadedLyrics {
 /// Servicio local de letras: lee SQLite, archivos `.lrc`, `.txt` y tags embebidos.
 /// Nunca inventa ni muestra letras falsas cuando no existen.
 abstract final class LyricsService {
+  static const int maxLyricsBytes = 512 * 1024;
+
   static final RegExp _lrcTagRegex = RegExp(
     r'\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]',
   );
@@ -59,20 +61,19 @@ abstract final class LyricsService {
     required Track track,
     required LyricsDao lyricsDao,
   }) async {
-    // 1. Letra guardada / editada / importada por el usuario en SQLite.
     final stored = await lyricsDao.getForTrack(track.id);
     if (stored != null && stored.content.trim().isNotEmpty) {
       return parse(stored.content, source: 'saved', offsetMs: stored.offsetMs);
     }
 
-    // 2. Archivo local junto al audio (.lrc primero, luego .txt).
     final audioPath = track.filePath;
     if (audioPath != null && audioPath.isNotEmpty) {
       final base = p.withoutExtension(audioPath);
       for (final ext in const ['.lrc', '.LRC', '.txt', '.TXT']) {
         final candidate = File('$base$ext');
         try {
-          if (await candidate.exists()) {
+          if (await candidate.exists() &&
+              await candidate.length() <= maxLyricsBytes) {
             final text = await candidate.readAsString();
             if (text.trim().isNotEmpty) {
               return parse(text, source: ext.toLowerCase().substring(1));

@@ -315,16 +315,28 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
     return buffer.toString();
   }
 
-  /// Importa un archivo `.m3u` o `.m3u8` vinculando las canciones existentes en SQLite.
+  static const int _maxM3u8Bytes = 5 * 1024 * 1024;
+  static const int _maxM3u8Lines = 25000;
+
   Future<({String playlistId, int matched, int unmatched})> importM3u8File(
     String filePath,
   ) async {
     final file = File(filePath);
+    if (!await file.exists()) {
+      throw const FormatException('El archivo de playlist no existe.');
+    }
+    final size = await file.length();
+    if (size > _maxM3u8Bytes) {
+      throw const FormatException(
+        'El archivo de playlist supera el límite permitido (5 MB).',
+      );
+    }
     final raw = await file.readAsString();
     final lines = raw
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty && !l.startsWith('#'))
+        .take(_maxM3u8Lines)
         .toList();
 
     final allTracks = await select(tracks).get();
@@ -351,7 +363,8 @@ class PlaylistsDao extends DatabaseAccessor<AppDatabase>
       }
     }
 
-    final name = p.basenameWithoutExtension(filePath).trim();
+    final rawName = p.basenameWithoutExtension(filePath).trim();
+    final name = rawName.length > 120 ? rawName.substring(0, 120) : rawName;
     final id = await createPlaylist(
       name: name.isEmpty ? 'Playlist importada' : name,
       description: 'Importada desde ${p.basename(filePath)}',

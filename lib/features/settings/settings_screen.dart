@@ -58,9 +58,25 @@ class SettingsScreen extends ConsumerWidget {
 
     try {
       final path = file.path;
-      final raw = (path != null && path.isNotEmpty)
-          ? await File(path).readAsString()
-          : utf8.decode(await file.readAsBytes());
+      late final String raw;
+      if (path != null && path.isNotEmpty) {
+        final localFile = File(path);
+        if (await localFile.length() >
+            PersonalizationNotifier.maxThemeJsonBytes) {
+          throw const FormatException(
+            'El archivo de preferencias supera el límite permitido (256 KB).',
+          );
+        }
+        raw = await localFile.readAsString();
+      } else {
+        final bytes = await file.readAsBytes();
+        if (bytes.length > PersonalizationNotifier.maxThemeJsonBytes) {
+          throw const FormatException(
+            'El archivo de preferencias supera el límite permitido (256 KB).',
+          );
+        }
+        raw = utf8.decode(bytes);
+      }
       final parsed = AppPersonalization.fromJsonString(raw);
       await ref.read(personalizationProvider.notifier).replaceAll(parsed);
       if (context.mounted) {

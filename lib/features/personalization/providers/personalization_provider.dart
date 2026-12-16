@@ -101,8 +101,14 @@ class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
     await updateSectionView(section, view.copyWith(style: nextStyle));
   }
 
-  /// Valida e importa un archivo JSON de tema personalizado.
+  static const int maxThemeJsonBytes = 256 * 1024;
+
   Future<String> importThemeJson(String jsonText) async {
+    if (jsonText.isEmpty || jsonText.length > maxThemeJsonBytes) {
+      throw const FormatException(
+        'El archivo de tema está vacío o supera el tamaño máximo permitido (256 KB).',
+      );
+    }
     final decoded = jsonDecode(jsonText);
     if (decoded is! Map<String, dynamic> ||
         decoded['type'] != 'reddy_music_theme') {
@@ -112,14 +118,18 @@ class PersonalizationNotifier extends AsyncNotifier<AppPersonalization> {
     }
 
     final preset = ThemePresetId.fromName(decoded['themePreset'] as String?);
+    final rawRoles = decoded['colorRoles'];
     final roles = CustomColorRoles.fromJson(
-      decoded['colorRoles'] as Map<String, dynamic>?,
+      rawRoles is Map<String, dynamic> ? rawRoles : null,
     );
     final useDynamic = (decoded['useDynamicCoverColors'] as bool?) ?? true;
     final blurBg = (decoded['playerBlurBackground'] as bool?) ?? true;
     final blurSigma = ((decoded['playerBlurSigma'] as num?)?.toDouble() ?? 24.0)
         .clamp(0.0, 40.0);
-    final name = (decoded['name'] as String?)?.trim();
+    final rawName = (decoded['name'] as String?)?.trim();
+    final name = (rawName != null && rawName.length > 80)
+        ? rawName.substring(0, 80)
+        : rawName;
 
     await modify(
       (c) => c.copyWith(

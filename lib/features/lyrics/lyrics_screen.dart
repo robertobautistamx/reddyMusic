@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -68,9 +69,24 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
 
     try {
       final path = file.path;
-      final text = (path != null && path.isNotEmpty)
-          ? await File(path).readAsString()
-          : String.fromCharCodes(await file.readAsBytes());
+      late final String text;
+      if (path != null && path.isNotEmpty) {
+        final localFile = File(path);
+        if (await localFile.length() > LyricsService.maxLyricsBytes) {
+          throw const FormatException(
+            'El archivo de letras supera el límite permitido (512 KB).',
+          );
+        }
+        text = await localFile.readAsString();
+      } else {
+        final bytes = await file.readAsBytes();
+        if (bytes.length > LyricsService.maxLyricsBytes) {
+          throw const FormatException(
+            'El archivo de letras supera el límite permitido (512 KB).',
+          );
+        }
+        text = utf8.decode(bytes, allowMalformed: true);
+      }
       final parsed = LyricsService.parse(text, source: 'imported');
       await ref
           .read(lyricsDaoProvider)
@@ -105,8 +121,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
             controller: controller,
             maxLines: 14,
             decoration: const InputDecoration(
-              hintText:
-                  'Pega texto plano o líneas LRC con tiempo, por ejemplo:\n[00:12.50] Primera línea...',
+              hintText: 'Pega texto plano o líneas LRC con tiempo, por ejemplo:\n[00:12.50] Primera línea...',
               border: OutlineInputBorder(),
             ),
           ),
