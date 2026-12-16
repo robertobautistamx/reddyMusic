@@ -258,14 +258,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Se mostrará en Inicio junto al saludo automático según la hora del día (Buenos días, Buenas tardes o Buenas noches).',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         TextField(
                           controller: _nameController,
                           maxLength: UserProfile.maxNameLength,
