@@ -273,8 +273,8 @@ class _TrackInfoSheetState extends ConsumerState<_TrackInfoSheet> {
                 OutlinedButton.icon(
                   onPressed: () async {
                     final info =
-                        '🎵 ${track.title}\n👤 ${track.artist}\n💿 ${track.album}'
-                        '${track.durationMs > 0 ? '\n⏱ ${formatDurationMs(track.durationMs)}' : ''}';
+                        'Canción: ${track.title}\nArtista: ${track.artist}\nÁlbum: ${track.album}'
+                        '${track.durationMs > 0 ? '\nDuración: ${formatDurationMs(track.durationMs)}' : ''}';
                     await SharePlus.instance.share(ShareParams(text: info));
                   },
                   icon: const Icon(Icons.share_outlined, size: 18),

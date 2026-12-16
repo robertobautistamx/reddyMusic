@@ -38,7 +38,7 @@ class AppStrings {
   String greetingForHour(int hour, {String? name}) {
     late final String base;
     if (hour >= 5 && hour < 12) {
-      base = isEn ? 'Good morning' : 'Buen día';
+      base = isEn ? 'Good morning' : 'Buenos días';
     } else if (hour >= 12 && hour < 20) {
       base = isEn ? 'Good afternoon' : 'Buenas tardes';
     } else {

@@ -649,8 +649,8 @@ class _ProfileSummaryCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           profile.hasName
-                              ? 'Foto, banner y saludo dinámico en Inicio'
-                              : 'Agrega tu nombre, foto y banner personalizado',
+                              ? 'Foto de perfil, banner y nombre'
+                              : 'Agrega tu nombre, foto y banner',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(

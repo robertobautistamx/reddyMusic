@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../personalization/providers/personalization_provider.dart';
 import '../models/user_profile.dart';
 import '../providers/user_profile_provider.dart';
 import 'user_avatar.dart';
@@ -103,17 +102,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final cs = theme.colorScheme;
     final profileAsync = ref.watch(userProfileProvider);
     final profile = profileAsync.asData?.value ?? UserProfile.empty;
-    final strings = ref.watch(appStringsProvider);
 
     if (!_syncedInitial && profileAsync.hasValue) {
       _syncedInitial = true;
       _nameController.text = profile.trimmedName;
     }
 
-    final liveGreeting = strings.greetingForHour(
-      DateTime.now().hour,
-      name: _nameController.text.isEmpty ? profile.name : _nameController.text,
-    );
+    final displayName = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : (profile.hasName ? profile.trimmedName : 'Usuario');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mi perfil')),
@@ -155,7 +152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   tooltip: 'Cambiar banner',
                                   onPressed: _busyMedia ? null : _pickBanner,
                                   icon: const Icon(
-                                    Icons.photo_camera_outlined,
+                                    Icons.photo_camera_rounded,
                                     color: Colors.white,
                                     size: 20,
                                   ),
@@ -213,48 +210,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              profile.hasName
-                                  ? profile.trimmedName
-                                  : 'Tu nombre en Reddy Music',
+                              displayName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: cs.primaryContainer.withAlpha(130),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.wb_sunny_outlined,
-                                    size: 16,
-                                    color: cs.primary,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      'En Inicio: $liveGreeting',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                            color: cs.onSurface,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 15,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Perfil local en este dispositivo',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -271,14 +253,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Saludo personalizado',
+                          'Tu nombre',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Se mostrará en la pantalla de Inicio según la hora del día (Buen día, Buenas tardes o Buenas noches).',
+                          'Se mostrará en Inicio junto al saludo automático según la hora del día (Buenos días, Buenas tardes o Buenas noches).',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),
@@ -292,9 +274,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) => _saveName(),
                           decoration: const InputDecoration(
-                            labelText: 'Tu nombre o apodo',
+                            labelText: 'Nombre',
                             hintText: 'Ej. Roberto',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
+                            prefixIcon: Icon(Icons.badge_outlined),
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -304,7 +286,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: FilledButton.icon(
                             onPressed: _saveName,
                             icon: const Icon(Icons.check_rounded, size: 18),
-                            label: const Text('Guardar nombre'),
+                            label: const Text('Guardar'),
                           ),
                         ),
                       ],
@@ -327,7 +309,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             borderRadius: BorderRadius.circular(11),
                           ),
                           child: Icon(
-                            Icons.account_circle_outlined,
+                            Icons.account_circle_rounded,
                             color: cs.primary,
                           ),
                         ),
@@ -375,7 +357,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             borderRadius: BorderRadius.circular(11),
                           ),
                           child: Icon(
-                            Icons.panorama_outlined,
+                            Icons.wallpaper_rounded,
                             color: cs.primary,
                           ),
                         ),
@@ -422,14 +404,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        Icons.sd_storage_outlined,
+                        Icons.storage_rounded,
                         size: 18,
                         color: cs.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Tus imágenes se optimizan localmente (menos de 300 KB en total) y al cambiarlas se borra el archivo anterior para no desperdiciar espacio.',
+                          'Tus imágenes se optimizan localmente (menos de 300 KB en total) y al cambiarlas se borra el archivo anterior automáticamente.',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
                           ),

@@ -15,8 +15,9 @@ Use this workflow when designing, restyling, or reviewing any screen or widget i
 
 1. **Theme tokens first**: Always read colors from `Theme.of(context).colorScheme` and `ReddyColorTokens.of(context)` (`lib/core/theme/app_theme.dart`). Never hardcode raw light/dark hex colors that break across the 15 theme presets (including pure `#000000` AMOLED).
 2. **WCAG contrast on dynamic artwork**: Whenever text or icons sit over album-derived colors (`CoverPalette`), enforce >= 4.5:1 contrast using `CoverPalette.bestOnColor(...)` and `CoverPalette.ensureReadableAccent(...)` (`lib/core/theme/cover_palette_service.dart`).
-3. **Clear visual hierarchy**:
+3. **Clear visual hierarchy & iconography**:
    - Limit each card/tile to 1–2 focal elements (artwork + title/subtitle + primary action).
+   - Use crisp Material rounded/outlined vector icons (`Icons.*_rounded` / `Icons.*_outlined`) exclusively; never use emojis or raw Unicode pictographs in UI copy or controls.
    - Use `FontFeature.tabularFigures()` for durations, track counts, and timers so digits never jitter.
    - Always cap text with `maxLines` and `overflow: TextOverflow.ellipsis` inside `Row` / `Expanded` / `Flexible`.
 
