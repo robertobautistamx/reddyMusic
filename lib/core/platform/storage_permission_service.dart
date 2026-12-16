@@ -65,6 +65,14 @@ class StoragePermissionService {
     return openAppSettings();
   }
 
+  static bool _notificationPromptChecked = false;
+
+  Future<void> ensureNotificationPermissionRequested() async {
+    if (!requiresRuntimePermission || _notificationPromptChecked) return;
+    _notificationPromptChecked = true;
+    await _requestNotificationPermissionIfNeeded();
+  }
+
   Future<void> _requestNotificationPermissionIfNeeded() async {
     try {
       final notifStatus = await Permission.notification.status;

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../database/app_database.dart';
+import '../platform/storage_permission_service.dart';
 import 'audio_effects_state.dart';
 import 'playback_queue.dart';
 import 'player_state.dart';
@@ -85,6 +86,12 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   DateTime? _sleepTargetTime;
   DateTime _lastSessionPersistAt = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _lastWidgetSyncAt = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastPositionEmitAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+  String? _lastPublishedMediaId;
+  int _lastPublishedMediaDurationMs = -1;
+  bool? _lastPublishedMediaFavorite;
+  String? _lastPublishedMediaCoverPath;
 
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
@@ -263,8 +270,12 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     cancelSleepTimer();
     await _player?.stop();
     mediaItem.add(null);
+    _lastPublishedMediaId = null;
+    _lastPublishedMediaDurationMs = -1;
+    _lastPublishedMediaFavorite = null;
+    _lastPublishedMediaCoverPath = null;
     await _smtc.updateTrack(null);
-    _updatePosition(Duration.zero);
+    _updatePosition(Duration.zero, force: true);
     _updateAudioServicePlaybackState(playing: false);
     _emitUiState(
       isPlaying: false,
@@ -323,7 +334,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
   void syncTrack(Track updated) {
     _queue.syncTrackMetadata(updated);
     if (_queue.currentTrack?.id == updated.id) {
-      _publishMediaItem(updated);
+      unawaited(_publishMediaItem(updated));
       _updateAudioServicePlaybackState(playing: _uiState.isPlaying);
     }
     _emitUiState();
@@ -544,6 +555,12 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     _pausedByInterruption = false;
 
     if (_enableAudioEngine && _player != null) {
+      if (!kIsWeb && Platform.isAndroid) {
+        unawaited(
+          const StoragePermissionService()
+              .ensureNotificationPermissionRequested(),
+        );
+      }
       if (_player!.audioSource == null) {
         await _loadAndPlayCurrentTrack(
           autoPlay: true,
@@ -591,7 +608,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_enableAudioEngine) {
       await _player?.seek(position);
     }
-    _updatePosition(position);
+    _updatePosition(position, force: true);
     _updateAudioServicePlaybackState(playing: _uiState.isPlaying);
     unawaited(_persistSession(force: false));
   }
@@ -633,7 +650,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       hasTrack: _uiState.hasTrack,
       isPlaying: false,
     );
-    _updatePosition(Duration.zero);
+    _updatePosition(Duration.zero, force: true);
     _updateAudioServicePlaybackState(playing: false);
     _emitUiState(isPlaying: false, isBuffering: false);
     unawaited(_syncHomeWidget(force: true));
@@ -684,7 +701,9 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       );
       if (idsJson == null || idsJson.isEmpty) return;
 
-      final decodedIds = (jsonDecode(idsJson) as List<dynamic>).cast<String>();
+      final decodedIds = (jsonDecode(idsJson) as List<dynamic>)
+          .whereType<String>()
+          .toList(growable: false);
       if (decodedIds.isEmpty) return;
 
       final allTracks = await db.tracksDao.getAllTracks();
@@ -736,14 +755,15 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
           track.durationMs > 0 ? track.durationMs : savedPosMs,
         ),
       );
-      _updatePosition(restoredPos);
-      _publishMediaItem(track);
+      _updatePosition(restoredPos, force: true);
+      await _publishMediaItem(track);
       await _smtc.updateTrack(track);
       _emitUiState(
         isPlaying: false,
         isBuffering: false,
         duration: Duration(milliseconds: track.durationMs),
       );
+      _updateAudioServicePlaybackState(playing: false);
       unawaited(_syncHomeWidget(force: true));
     } catch (_) {}
   }
@@ -771,8 +791,9 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       if (_enableAudioEngine &&
           (filePath == null ||
               filePath.isEmpty ||
-              !File(filePath).existsSync())) {
-        _updatePosition(Duration.zero);
+              !await File(filePath).exists())) {
+        if (myGen != _loadGeneration || _disposed) return;
+        _updatePosition(Duration.zero, force: true);
         _emitUiState(
           isPlaying: false,
           isBuffering: false,
@@ -782,9 +803,17 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
 
-      _publishMediaItem(track);
+      if (autoPlay && _enableAudioEngine && !kIsWeb && Platform.isAndroid) {
+        unawaited(
+          const StoragePermissionService()
+              .ensureNotificationPermissionRequested(),
+        );
+      }
+
+      await _publishMediaItem(track);
+      if (myGen != _loadGeneration || _disposed) return;
       await _smtc.updateTrack(track);
-      _updatePosition(initialPosition);
+      _updatePosition(initialPosition, force: true);
 
       _emitUiState(
         isBuffering: _enableAudioEngine,
@@ -794,9 +823,6 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       unawaited(_syncHomeWidget(force: true));
 
       if (_enableAudioEngine && _player != null) {
-        await _player!.stop();
-        if (myGen != _loadGeneration || _disposed) return;
-
         final loadedDuration = await _player!.setAudioSource(
           AudioSource.file(filePath!),
           initialPosition: initialPosition,
@@ -811,12 +837,16 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         final startVolume = fadeIn ? 0.05 : _uiState.volume;
         await _player!.setVolume(startVolume);
 
-        _emitUiState(
-          duration: loadedDuration ?? Duration(milliseconds: track.durationMs),
-          isBuffering: false,
-        );
+        final resolvedDuration =
+            loadedDuration ?? Duration(milliseconds: track.durationMs);
+        _emitUiState(duration: resolvedDuration, isBuffering: false);
+        await _publishMediaItem(track, overrideDuration: resolvedDuration);
 
         if (autoPlay) {
+          _updateAudioServicePlaybackState(
+            playing: true,
+            processingState: ProcessingState.ready,
+          );
           unawaited(_player!.play());
           if (fadeIn) {
             await _rampVolume(
@@ -827,10 +857,16 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
               generationGuard: myGen,
             );
           }
+        } else {
+          _updateAudioServicePlaybackState(
+            playing: false,
+            processingState: ProcessingState.ready,
+          );
         }
       } else {
         _tracker?.onPlayingStateChanged(autoPlay);
         _emitUiState(isPlaying: autoPlay, isBuffering: false);
+        _updateAudioServicePlaybackState(playing: autoPlay);
       }
     } catch (error) {
       if (myGen != _loadGeneration || _disposed) return;
@@ -839,6 +875,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         isBuffering: false,
         errorMessage: 'No se pudo reproducir “${track.title}”: $error',
       );
+      _updateAudioServicePlaybackState(playing: false);
     }
   }
 
@@ -905,7 +942,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
           _emitUiState(duration: duration);
           final current = _queue.currentTrack;
           if (current != null) {
-            _publishMediaItem(current, overrideDuration: duration);
+            unawaited(_publishMediaItem(current, overrideDuration: duration));
           }
         }
       }),
@@ -941,7 +978,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       cancelSleepTimer();
       await _player?.pause();
       await _player?.seek(Duration.zero);
-      _updatePosition(Duration.zero);
+      _updatePosition(Duration.zero, force: true);
       _emitUiState(isPlaying: false);
       return;
     }
@@ -960,7 +997,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       cancelSleepTimer();
       await _player?.pause();
       await _player?.seek(Duration.zero);
-      _updatePosition(Duration.zero);
+      _updatePosition(Duration.zero, force: true);
       _emitUiState(isPlaying: false);
       return;
     }
@@ -971,7 +1008,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     } else {
       await _player?.pause();
       await _player?.seek(Duration.zero);
-      _updatePosition(Duration.zero);
+      _updatePosition(Duration.zero, force: true);
       _emitUiState(isPlaying: false);
     }
   }
@@ -995,14 +1032,37 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  void _publishMediaItem(Track track, {Duration? overrideDuration}) {
+  Future<void> _publishMediaItem(
+    Track track, {
+    Duration? overrideDuration,
+  }) async {
+    final resolvedDuration =
+        overrideDuration ??
+        (track.durationMs > 0
+            ? Duration(milliseconds: track.durationMs)
+            : null);
+    final durationMs = resolvedDuration?.inMilliseconds ?? 0;
     final coverPath = track.coverPath;
-    final artUri =
-        coverPath != null &&
-            coverPath.isNotEmpty &&
-            File(coverPath).existsSync()
-        ? Uri.file(coverPath)
-        : null;
+
+    if (_lastPublishedMediaId == track.id &&
+        _lastPublishedMediaFavorite == track.isFavorite &&
+        _lastPublishedMediaCoverPath == coverPath &&
+        (durationMs - _lastPublishedMediaDurationMs).abs() < 500) {
+      return;
+    }
+
+    Uri? artUri;
+    if (coverPath != null &&
+        coverPath.isNotEmpty &&
+        await File(coverPath).exists()) {
+      artUri = Uri.file(coverPath);
+    }
+    if (_disposed || _queue.currentTrack?.id != track.id) return;
+
+    _lastPublishedMediaId = track.id;
+    _lastPublishedMediaDurationMs = durationMs;
+    _lastPublishedMediaFavorite = track.isFavorite;
+    _lastPublishedMediaCoverPath = coverPath;
 
     mediaItem.add(
       MediaItem(
@@ -1010,11 +1070,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         title: track.title,
         artist: track.artist,
         album: track.album,
-        duration:
-            overrideDuration ??
-            (track.durationMs > 0
-                ? Duration(milliseconds: track.durationMs)
-                : null),
+        duration: resolvedDuration,
         artUri: artUri,
         extras: {'isFavorite': track.isFavorite},
       ),
@@ -1051,9 +1107,13 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
             label: isFavorite ? 'Quitar favorito' : 'Favorito',
             name: 'toggleFavorite',
           ),
-          MediaControl.stop,
         ],
         systemActions: const {
+          MediaAction.play,
+          MediaAction.pause,
+          MediaAction.playPause,
+          MediaAction.skipToNext,
+          MediaAction.skipToPrevious,
           MediaAction.seek,
           MediaAction.seekForward,
           MediaAction.seekBackward,
@@ -1063,17 +1123,29 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         processingState: mappedProcessingState,
         playing: playing,
         updatePosition: _currentPosition,
-        speed: _uiState.effects.speed,
+        speed: playing ? _uiState.effects.speed : 0.0,
         queueIndex: _queue.currentIndex >= 0 ? _queue.currentIndex : null,
       ),
     );
   }
 
-  void _updatePosition(Duration pos) {
+  void _updatePosition(Duration pos, {bool force = false}) {
+    final changed = pos.inMilliseconds != _currentPosition.inMilliseconds;
     _currentPosition = pos;
-    if (!_positionController.isClosed) {
-      _positionController.add(pos);
+    if (_positionController.isClosed || !_positionController.hasListener) {
+      return;
     }
+    if (!force) {
+      if (!changed) return;
+      final now = DateTime.now();
+      if (now.difference(_lastPositionEmitAt).inMilliseconds < 250) {
+        return;
+      }
+      _lastPositionEmitAt = now;
+    } else {
+      _lastPositionEmitAt = DateTime.now();
+    }
+    _positionController.add(pos);
   }
 
   void _emitUiState({
@@ -1196,26 +1268,28 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
 
     try {
       final ids = _queue.queue.map((t) => t.id).toList();
-      await db.settingsDao.setValue(
-        AudioSessionSettingKeys.lastQueueIds,
-        jsonEncode(ids),
-      );
-      await db.settingsDao.setValue(
-        AudioSessionSettingKeys.lastQueueIndex,
-        '${_queue.currentIndex}',
-      );
-      await db.settingsDao.setValue(
-        AudioSessionSettingKeys.lastPositionMs,
-        '${_currentPosition.inMilliseconds}',
-      );
-      await db.settingsDao.setValue(
-        AudioSessionSettingKeys.lastShuffle,
-        _queue.shuffleEnabled ? 'true' : 'false',
-      );
-      await db.settingsDao.setValue(
-        AudioSessionSettingKeys.lastRepeat,
-        _queue.repeatMode.name,
-      );
+      await db.transaction(() async {
+        await db.settingsDao.setValue(
+          AudioSessionSettingKeys.lastQueueIds,
+          jsonEncode(ids),
+        );
+        await db.settingsDao.setValue(
+          AudioSessionSettingKeys.lastQueueIndex,
+          '${_queue.currentIndex}',
+        );
+        await db.settingsDao.setValue(
+          AudioSessionSettingKeys.lastPositionMs,
+          '${_currentPosition.inMilliseconds}',
+        );
+        await db.settingsDao.setValue(
+          AudioSessionSettingKeys.lastShuffle,
+          _queue.shuffleEnabled ? 'true' : 'false',
+        );
+        await db.settingsDao.setValue(
+          AudioSessionSettingKeys.lastRepeat,
+          _queue.repeatMode.name,
+        );
+      });
     } catch (_) {}
   }
 

@@ -42,9 +42,15 @@ Future<void> main() async {
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.reddy.music.playback',
         androidNotificationChannelName: 'Reproducción de Reddy Music',
+        androidNotificationChannelDescription:
+            'Controles de reproducción y pantalla de bloqueo',
+        androidNotificationIcon: 'drawable/ic_stat_music',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
         androidNotificationClickStartsActivity: true,
+        androidResumeOnClick: true,
+        artDownscaleWidth: 256,
+        artDownscaleHeight: 256,
       ),
     );
   } else {
