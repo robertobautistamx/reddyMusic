@@ -99,10 +99,6 @@
         <h1 id="pageTitle">Política de Privacidad — Reddy Music</h1>
         <div class="updated" id="pageUpdated">Última actualización: 16 de diciembre de 2026</div>
       </div>
-      <div class="lang-switch" role="group" aria-label="Idioma">
-        <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
-        <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
-      </div>
     </header>
 
     <div id="contentEs">
@@ -201,25 +197,29 @@
 
     <footer>
       <span>© 2026 Reddy Music</span>
-      <a href="./terms.html">Términos y Condiciones / Terms</a>
+      <a id="footerLink" href="./terms.html">Términos y Condiciones</a>
     </footer>
   </main>
 
   <script>
-    function setLang(lang) {
-      const isEn = lang === 'en';
-      document.documentElement.lang = lang;
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = (params.get('lang') || '').toLowerCase();
+      const browserLang = (navigator.language || 'es').toLowerCase();
+      const isEn = paramLang === 'en' || (!paramLang && browserLang.startsWith('en'));
+      document.documentElement.lang = isEn ? 'en' : 'es';
       document.getElementById('contentEs').classList.toggle('hidden', isEn);
       document.getElementById('contentEn').classList.toggle('hidden', !isEn);
-      document.getElementById('btnEs').classList.toggle('active', !isEn);
-      document.getElementById('btnEn').classList.toggle('active', isEn);
       document.getElementById('pageTitle').textContent = isEn
         ? 'Privacy Policy — Reddy Music'
         : 'Política de Privacidad — Reddy Music';
       document.getElementById('pageUpdated').textContent = isEn
         ? 'Last updated: December 16, 2026'
         : 'Última actualización: 16 de diciembre de 2026';
-    }
+      const link = document.getElementById('footerLink');
+      link.textContent = isEn ? 'Terms & Conditions' : 'Términos y Condiciones';
+      link.href = isEn ? './terms.html?lang=en' : './terms.html?lang=es';
+    })();
   </script>
 </body>
 </html>

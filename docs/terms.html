@@ -99,10 +99,6 @@
         <h1 id="pageTitle">Términos y Condiciones — Reddy Music</h1>
         <div class="updated" id="pageUpdated">Última actualización: 16 de diciembre de 2026</div>
       </div>
-      <div class="lang-switch" role="group" aria-label="Idioma">
-        <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
-        <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
-      </div>
     </header>
 
     <div id="contentEs">
@@ -171,25 +167,29 @@
 
     <footer>
       <span>© 2026 Reddy Music</span>
-      <a href="./privacy-policy.html">Política de Privacidad / Privacy Policy</a>
+      <a id="footerLink" href="./privacy-policy.html">Política de Privacidad</a>
     </footer>
   </main>
 
   <script>
-    function setLang(lang) {
-      const isEn = lang === 'en';
-      document.documentElement.lang = lang;
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = (params.get('lang') || '').toLowerCase();
+      const browserLang = (navigator.language || 'es').toLowerCase();
+      const isEn = paramLang === 'en' || (!paramLang && browserLang.startsWith('en'));
+      document.documentElement.lang = isEn ? 'en' : 'es';
       document.getElementById('contentEs').classList.toggle('hidden', isEn);
       document.getElementById('contentEn').classList.toggle('hidden', !isEn);
-      document.getElementById('btnEs').classList.toggle('active', !isEn);
-      document.getElementById('btnEn').classList.toggle('active', isEn);
       document.getElementById('pageTitle').textContent = isEn
         ? 'Terms & Conditions — Reddy Music'
         : 'Términos y Condiciones — Reddy Music';
       document.getElementById('pageUpdated').textContent = isEn
         ? 'Last updated: December 16, 2026'
         : 'Última actualización: 16 de diciembre de 2026';
-    }
+      const link = document.getElementById('footerLink');
+      link.textContent = isEn ? 'Privacy Policy' : 'Política de Privacidad';
+      link.href = isEn ? './privacy-policy.html?lang=en' : './privacy-policy.html?lang=es';
+    })();
   </script>
 </body>
 </html>
