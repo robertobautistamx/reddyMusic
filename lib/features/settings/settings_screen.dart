@@ -18,6 +18,10 @@ import '../personalization/models/personalization_models.dart';
 import '../personalization/personalization_screen.dart';
 import '../personalization/providers/personalization_provider.dart';
 import '../premium/premium_screen.dart';
+import '../profile/models/user_profile.dart';
+import '../profile/profile_screen.dart';
+import '../profile/providers/user_profile_provider.dart';
+import '../profile/widgets/user_avatar.dart';
 import '../wrapped/wrapped_screen.dart';
 import 'widgets/music_folders_card.dart';
 
@@ -100,6 +104,7 @@ class SettingsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final prefs = ref.watch(activePersonalizationProvider);
+    final profile = ref.watch(activeUserProfileProvider);
     final notifier = ref.read(personalizationProvider.notifier);
     final strings = ref.watch(appStringsProvider);
     final deviceIdAsync = ref.watch(deviceIdProvider);
@@ -114,6 +119,15 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
+              _ProfileSummaryCard(
+                profile: profile,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
               _SectionHeader(
                 title: 'Personalización y experiencia',
                 icon: Icons.auto_awesome_outlined,
@@ -562,6 +576,96 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ProfileSummaryCard extends StatelessWidget {
+  const _ProfileSummaryCard({required this.profile, required this.onTap});
+
+  final UserProfile profile;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final bannerPath = profile.bannerPath;
+
+    Widget bannerFallback() {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              cs.primary.withAlpha(140),
+              cs.primaryContainer.withAlpha(160),
+              cs.surfaceContainerHighest,
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 64,
+              child: (bannerPath != null && bannerPath.isNotEmpty)
+                  ? Image.file(
+                      File(bannerPath),
+                      fit: BoxFit.cover,
+                      cacheWidth: 760,
+                      errorBuilder: (_, _, _) => bannerFallback(),
+                    )
+                  : bannerFallback(),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 12, 14),
+              child: Row(
+                children: [
+                  UserAvatar(profile: profile, size: 48),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          profile.hasName ? profile.trimmedName : 'Mi perfil',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          profile.hasName
+                              ? 'Foto, banner y saludo dinámico en Inicio'
+                              : 'Agrega tu nombre, foto y banner personalizado',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

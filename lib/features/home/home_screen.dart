@@ -16,6 +16,9 @@ import '../personalization/providers/personalization_provider.dart';
 import '../playlists/providers/playlists_providers.dart';
 import '../playlists/screens/playlist_detail_screen.dart';
 import '../playlists/widgets/playlist_cover_mosaic.dart';
+import '../profile/profile_screen.dart';
+import '../profile/providers/user_profile_provider.dart';
+import '../profile/widgets/user_avatar.dart';
 import 'home_customize_sheet.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -42,6 +45,7 @@ class HomeScreen extends ConsumerWidget {
     final cs = theme.colorScheme;
     final strings = ref.watch(appStringsProvider);
     final prefs = ref.watch(activePersonalizationProvider);
+    final profile = ref.watch(activeUserProfileProvider);
     final totalTracks = ref.watch(
       allActiveTracksProvider.select((v) => v.asData?.value.length ?? 0),
     );
@@ -53,23 +57,52 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Text(
-              strings.greetingForHour(DateTime.now().hour),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
-            ),
-            if (totalTracks > 0)
-              Text(
-                '$totalTracks canciones en tu dispositivo',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant,
+            Tooltip(
+              message: 'Mi perfil',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProfileScreen(),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: UserAvatar(profile: profile, size: 36),
                 ),
               ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    strings.greetingForHour(
+                      DateTime.now().hour,
+                      name: profile.name,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  if (totalTracks > 0)
+                    Text(
+                      '$totalTracks canciones en tu dispositivo',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
         actions: [

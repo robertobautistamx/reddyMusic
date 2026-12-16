@@ -35,14 +35,17 @@ class AppStrings {
   String get playAll => isEn ? 'Play all' : 'Reproducir';
   String get shuffle => isEn ? 'Shuffle' : 'Aleatorio';
 
-  String greetingForHour(int hour) {
+  String greetingForHour(int hour, {String? name}) {
+    late final String base;
     if (hour >= 5 && hour < 12) {
-      return isEn ? 'Good morning' : 'Buenos días';
+      base = isEn ? 'Good morning' : 'Buen día';
+    } else if (hour >= 12 && hour < 20) {
+      base = isEn ? 'Good afternoon' : 'Buenas tardes';
+    } else {
+      base = isEn ? 'Good evening' : 'Buenas noches';
     }
-    if (hour >= 12 && hour < 20) {
-      return isEn ? 'Good afternoon' : 'Buenas tardes';
-    }
-    return isEn ? 'Good evening' : 'Buenas noches';
+    final clean = name?.trim() ?? '';
+    return clean.isEmpty ? base : '$base, $clean';
   }
 
   String get searchPlaceholder => isEn
