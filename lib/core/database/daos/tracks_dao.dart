@@ -337,6 +337,15 @@ class TracksDao extends DatabaseAccessor<AppDatabase> with _$TracksDaoMixin {
     await (delete(tracks)..where((t) => t.id.equals(trackId))).go();
   }
 
+  Future<void> updateCoverPath(String trackId, String? coverPath) async {
+    await (update(tracks)..where((t) => t.id.equals(trackId))).write(
+      TracksCompanion(
+        coverPath: Value(coverPath),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   Stream<List<Track>> watchRecentTracks({String query = '', int limit = 100}) {
     final trimmed = query.trim();
     final stmt = select(tracks)

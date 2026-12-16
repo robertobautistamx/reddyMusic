@@ -11,6 +11,7 @@ import '../../../core/audio/audio_effects_state.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../../core/audio/player_state.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/scanner/cover_editor_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/track_info_sheet.dart';
 import '../../audio_advanced/audio_advanced_screen.dart';
@@ -508,13 +509,48 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                     color: fgColor,
                                   ),
                                   enabled: !_touchLocked,
-                                  onSelected: (value) {
+                                  onSelected: (value) async {
                                     switch (value) {
                                       case 'playlist':
                                         showAddToPlaylistSheet(
                                           context,
                                           track: track,
                                         );
+                                      case 'cover':
+                                        try {
+                                          final updated =
+                                              await CoverEditorService.pickAndApplyTrackCover(
+                                                ref: ref,
+                                                track: track,
+                                              );
+                                          if (updated != null && mounted) {
+                                            ScaffoldMessenger.of(context)
+                                              ..hideCurrentSnackBar()
+                                              ..showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Portada actualizada (600×600).',
+                                                  ),
+                                                  behavior:
+                                                      SnackBarBehavior.floating,
+                                                ),
+                                              );
+                                          }
+                                        } catch (error) {
+                                          if (mounted) {
+                                            ScaffoldMessenger.of(context)
+                                              ..hideCurrentSnackBar()
+                                              ..showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'No se pudo cambiar la portada: $error',
+                                                  ),
+                                                  behavior:
+                                                      SnackBarBehavior.floating,
+                                                ),
+                                              );
+                                          }
+                                        }
                                       case 'info':
                                         showTrackInfoSheet(context, track);
                                       case 'driving':
@@ -538,6 +574,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                           Icons.playlist_add_rounded,
                                         ),
                                         title: Text('Agregar a playlist'),
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'cover',
+                                      child: ListTile(
+                                        dense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                        leading: Icon(
+                                          Icons.photo_library_outlined,
+                                        ),
+                                        title: Text('Cambiar portada (1:1)'),
                                       ),
                                     ),
                                     PopupMenuItem(

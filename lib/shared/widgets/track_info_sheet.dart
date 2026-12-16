@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/database/database_provider.dart';
+import '../../core/scanner/cover_editor_service.dart';
 import '../../features/library/models/library_models.dart';
 import 'track_cover.dart';
 
@@ -20,15 +21,90 @@ Future<void> showTrackInfoSheet(BuildContext context, Track track) {
   );
 }
 
-class _TrackInfoSheet extends ConsumerWidget {
+class _TrackInfoSheet extends ConsumerStatefulWidget {
   const _TrackInfoSheet({required this.track});
 
   final Track track;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TrackInfoSheet> createState() => _TrackInfoSheetState();
+}
+
+class _TrackInfoSheetState extends ConsumerState<_TrackInfoSheet> {
+  late Track _track;
+  bool _updatingCover = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _track = widget.track;
+  }
+
+  Future<void> _editCover() async {
+    if (_updatingCover) return;
+    setState(() => _updatingCover = true);
+    try {
+      final updated = await CoverEditorService.pickAndApplyTrackCover(
+        ref: ref,
+        track: _track,
+      );
+      if (updated != null && mounted) {
+        setState(() => _track = updated);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Portada actualizada (formato carátula 600×600).'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text('No se pudo actualizar la portada: $error'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingCover = false);
+    }
+  }
+
+  Future<void> _removeCover() async {
+    if (_updatingCover) return;
+    setState(() => _updatingCover = true);
+    try {
+      final updated = await CoverEditorService.clearTrackCover(
+        ref: ref,
+        track: _track,
+      );
+      if (mounted) {
+        setState(() => _track = updated);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Portada eliminada.'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingCover = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final track = _track;
+    final hasCover = track.coverPath != null && track.coverPath!.isNotEmpty;
 
     final ext = p.extension(track.fileName).replaceFirst('.', '').toUpperCase();
     final formatLabel = ext.isEmpty ? 'Desconocido' : ext;
@@ -50,10 +126,47 @@ class _TrackInfoSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                TrackCover(
-                  coverPath: track.coverPath,
-                  size: 62,
-                  borderRadius: 10,
+                GestureDetector(
+                  onTap: _updatingCover ? null : _editCover,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      TrackCover(
+                        coverPath: track.coverPath,
+                        size: 68,
+                        borderRadius: 10,
+                      ),
+                      Positioned(
+                        right: -4,
+                        bottom: -4,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: colorScheme.surface,
+                              width: 2,
+                            ),
+                          ),
+                          child: _updatingCover
+                              ? Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colorScheme.onPrimary,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.edit_rounded,
+                                  size: 13,
+                                  color: colorScheme.onPrimary,
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -82,7 +195,29 @@ class _TrackInfoSheet extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: _updatingCover ? null : _editCover,
+                  icon: const Icon(Icons.photo_library_outlined, size: 18),
+                  label: Text(
+                    hasCover
+                        ? 'Cambiar portada (1:1)'
+                        : 'Agregar portada (1:1)',
+                  ),
+                ),
+                if (hasCover)
+                  OutlinedButton.icon(
+                    onPressed: _updatingCover ? null : _removeCover,
+                    icon: const Icon(Icons.hide_image_outlined, size: 18),
+                    label: const Text('Quitar portada'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
             const Divider(height: 1),
             const SizedBox(height: 12),
 
@@ -166,6 +301,7 @@ class _TrackInfoSheet extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    final track = _track;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

@@ -3,13 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
 import '../../../core/database/app_database.dart';
+import '../../../core/scanner/cover_editor_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../../shared/widgets/track_info_sheet.dart';
 import '../../playlists/widgets/add_to_playlist_sheet.dart';
 import '../models/library_models.dart';
 
-enum _TrackMenuAction { playNow, playNext, addToEnd, addToPlaylist, info }
+enum _TrackMenuAction {
+  playNow,
+  playNext,
+  addToEnd,
+  addToPlaylist,
+  editCover,
+  info,
+}
 
 class TrackListTile extends ConsumerWidget {
   const TrackListTile({
@@ -208,6 +216,15 @@ class TrackListTile extends ConsumerWidget {
                 ),
               ),
               PopupMenuItem(
+                value: _TrackMenuAction.editCover,
+                child: ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.photo_library_outlined),
+                  title: Text('Cambiar portada'),
+                ),
+              ),
+              PopupMenuItem(
                 value: _TrackMenuAction.info,
                 child: ListTile(
                   dense: true,
@@ -232,11 +249,11 @@ class TrackListTile extends ConsumerWidget {
     handler.playQueue(list, initialIndex: idx);
   }
 
-  void _handleMenuAction(
+  Future<void> _handleMenuAction(
     BuildContext context,
     WidgetRef ref,
     _TrackMenuAction action,
-  ) {
+  ) async {
     final handler = ref.read(audioHandlerProvider);
     switch (action) {
       case _TrackMenuAction.playNow:
@@ -249,6 +266,23 @@ class TrackListTile extends ConsumerWidget {
         _showToast(context, '“${track.title}” agregada al final de la cola.');
       case _TrackMenuAction.addToPlaylist:
         showAddToPlaylistSheet(context, track: track);
+      case _TrackMenuAction.editCover:
+        try {
+          final updated = await CoverEditorService.pickAndApplyTrackCover(
+            ref: ref,
+            track: track,
+          );
+          if (updated != null && context.mounted) {
+            _showToast(
+              context,
+              'Portada de “${track.title}” actualizada (600×600).',
+            );
+          }
+        } catch (error) {
+          if (context.mounted) {
+            _showToast(context, 'No se pudo cambiar la portada: $error');
+          }
+        }
       case _TrackMenuAction.info:
         showTrackInfoSheet(context, track);
     }

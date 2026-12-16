@@ -60,6 +60,11 @@ class CoverPaletteService {
   static final LinkedHashMap<String, CoverPalette> _cache = LinkedHashMap();
   static const int _maxCacheEntries = 128;
 
+  static void invalidatePath(String? coverPath) {
+    if (coverPath == null || coverPath.isEmpty) return;
+    _cache.remove(coverPath);
+  }
+
   static CoverPalette? getCached(String? coverPath) {
     if (coverPath == null || coverPath.isEmpty) return null;
     final hit = _cache.remove(coverPath);
