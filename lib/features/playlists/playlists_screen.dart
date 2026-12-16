@@ -315,6 +315,9 @@ class _SmartPlaylistChipCard extends StatelessWidget {
     SmartPlaylistType.forgotten => Icons.history_toggle_off_rounded,
     SmartPlaylistType.neverPlayed => Icons.explore_outlined,
     SmartPlaylistType.dailyMix => Icons.auto_awesome_rounded,
+    SmartPlaylistType.shortTrip => Icons.timer_outlined,
+    SmartPlaylistType.addedThisMonth => Icons.calendar_month_rounded,
+    SmartPlaylistType.forgottenFavorites => Icons.favorite_border_rounded,
   };
 
   @override

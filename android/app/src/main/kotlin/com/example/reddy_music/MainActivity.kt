@@ -28,11 +28,13 @@ class MainActivity : AudioServiceActivity() {
                 "updateWidget" -> {
                     val title = call.argument<String>("title") ?: "Reddy Music"
                     val artist = call.argument<String>("artist") ?: "Toca para abrir"
+                    val coverPath = call.argument<String>("coverPath")
                     val isPlaying = call.argument<Boolean>("isPlaying") ?: false
                     ReddyMusicWidgetProvider.updateWidgetData(
                         applicationContext,
                         title,
                         artist,
+                        coverPath,
                         isPlaying
                     )
                     result.success(null)

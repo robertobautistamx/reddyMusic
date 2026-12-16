@@ -36,6 +36,52 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
           return copy.take(30).toList(growable: false);
         },
       ),
+      SmartPlaylistType.shortTrip =>
+        ref.watch(allActiveTracksProvider).whenData((tracks) {
+          if (tracks.isEmpty) return const <Track>[];
+          final now = DateTime.now();
+          final seed = now.year * 10000 + now.month * 100 + now.day + 30;
+          final rng = math.Random(seed);
+          final copy = List<Track>.of(tracks)..shuffle(rng);
+          const targetMs = 30 * 60 * 1000;
+          final picked = <Track>[];
+          var accMs = 0;
+          for (final t in copy) {
+            final dur = t.durationMs > 0 ? t.durationMs : 180000;
+            if (picked.isNotEmpty && accMs + dur > targetMs + 120000) {
+              continue;
+            }
+            picked.add(t);
+            accMs += dur;
+            if (accMs >= targetMs) break;
+          }
+          return picked;
+        }),
+      SmartPlaylistType.addedThisMonth =>
+        ref.watch(allActiveTracksProvider).whenData((tracks) {
+          final cutoff = DateTime.now().subtract(const Duration(days: 30));
+          final filtered = [
+            for (final t in tracks)
+              if (t.addedAt.isAfter(cutoff)) t,
+          ]..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+          return filtered;
+        }),
+      SmartPlaylistType.forgottenFavorites =>
+        ref.watch(allFavoritesTracksProvider).whenData((favorites) {
+          final cutoff = DateTime.now().subtract(const Duration(days: 21));
+          final filtered =
+              [
+                for (final t in favorites)
+                  if (t.lastPlayedAt == null ||
+                      t.lastPlayedAt!.isBefore(cutoff))
+                    t,
+              ]..sort((a, b) {
+                final aTime = a.lastPlayedAt?.millisecondsSinceEpoch ?? 0;
+                final bTime = b.lastPlayedAt?.millisecondsSinceEpoch ?? 0;
+                return aTime.compareTo(bTime);
+              });
+          return filtered;
+        }),
     };
 
     return Scaffold(

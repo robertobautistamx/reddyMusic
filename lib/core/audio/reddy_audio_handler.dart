@@ -1306,6 +1306,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       await _homeWidgetChannel.invokeMethod<void>('updateWidget', {
         'title': track?.title ?? 'Reddy Music',
         'artist': track?.artist ?? 'Toca para abrir',
+        'coverPath': track?.coverPath ?? '',
         'isPlaying': _uiState.isPlaying,
         'hasTrack': track != null,
       });

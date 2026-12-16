@@ -42,6 +42,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   bool _touchLocked = false;
   bool _showHeartBurst = false;
   Timer? _heartTimer;
+  double? _lastDoubleTapLocalX;
+  int? _seekFeedbackSeconds;
+  Timer? _seekFeedbackTimer;
 
   @override
   void initState() {
@@ -57,6 +60,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   @override
   void dispose() {
     _heartTimer?.cancel();
+    _seekFeedbackTimer?.cancel();
     _pageController?.dispose();
     super.dispose();
   }
@@ -136,6 +140,27 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     setState(() => _showHeartBurst = true);
     _heartTimer = Timer(const Duration(milliseconds: 650), () {
       if (mounted) setState(() => _showHeartBurst = false);
+    });
+  }
+
+  void _triggerSeekBySeconds(int deltaSeconds) {
+    final handler = ref.read(audioHandlerProvider);
+    final pos = ref.read(playerPositionProvider).asData?.value;
+    final state = ref.read(playerStateProvider);
+    final current = pos?.position ?? Duration.zero;
+    final total =
+        pos?.duration ??
+        Duration(milliseconds: state.currentTrack?.durationMs ?? 0);
+    final rawTarget = current + Duration(seconds: deltaSeconds);
+    final clampedMs = total.inMilliseconds > 0
+        ? rawTarget.inMilliseconds.clamp(0, total.inMilliseconds)
+        : rawTarget.inMilliseconds.clamp(0, 1 << 30);
+    unawaited(handler.seek(Duration(milliseconds: clampedMs)));
+
+    _seekFeedbackTimer?.cancel();
+    setState(() => _seekFeedbackSeconds = deltaSeconds);
+    _seekFeedbackTimer = Timer(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _seekFeedbackSeconds = null);
     });
   }
 
@@ -680,11 +705,32 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                                 );
                                               }
                                             },
+                                      onDoubleTapDown: _touchLocked
+                                          ? null
+                                          : (details) {
+                                              _lastDoubleTapLocalX =
+                                                  details.localPosition.dx;
+                                            },
                                       onDoubleTap: _touchLocked
                                           ? null
-                                          : () => _triggerDoubleTapFavorite(
-                                              itemTrack,
-                                            ),
+                                          : () {
+                                              final tapX = _lastDoubleTapLocalX;
+                                              final zoneWidth = artworkSize;
+                                              if (tapX != null &&
+                                                  zoneWidth > 0) {
+                                                if (tapX < zoneWidth * 0.32) {
+                                                  _triggerSeekBySeconds(-10);
+                                                  return;
+                                                }
+                                                if (tapX > zoneWidth * 0.68) {
+                                                  _triggerSeekBySeconds(10);
+                                                  return;
+                                                }
+                                              }
+                                              _triggerDoubleTapFavorite(
+                                                itemTrack,
+                                              );
+                                            },
                                       onLongPress: _touchLocked
                                           ? null
                                           : () => showTrackInfoSheet(
@@ -736,6 +782,49 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                   ),
                                 ),
                               ),
+
+                              if (_seekFeedbackSeconds != null)
+                                Positioned(
+                                  left: _seekFeedbackSeconds! < 0 ? 24 : null,
+                                  right: _seekFeedbackSeconds! > 0 ? 24 : null,
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withAlpha(165),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            _seekFeedbackSeconds! < 0
+                                                ? Icons.replay_10_rounded
+                                                : Icons.forward_10_rounded,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            _seekFeedbackSeconds! < 0
+                                                ? '-10 s'
+                                                : '+10 s',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
 
                               if (!prefs.swipeHintSeen && allowSwipePaging)
                                 Positioned(

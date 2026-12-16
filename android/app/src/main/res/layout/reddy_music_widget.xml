@@ -3,16 +3,25 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#EE16161C"
+    android:background="@drawable/widget_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/widget_cover"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:contentDescription="Portada de la canción"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_stat_music" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
+        android:paddingStart="12dp"
         android:paddingEnd="8dp">
 
         <TextView
@@ -23,44 +32,50 @@
             android:maxLines="1"
             android:text="Reddy Music"
             android:textColor="#FFFFFFFF"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_artist"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Toca para abrir"
-            android:textColor="#FFB5B5C0"
+            android:textColor="#FFB5B8C4"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <Button
+    <ImageButton
         android:id="@+id/widget_prev"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:background="@android:color/transparent"
-        android:text="⏮"
-        android:textColor="#FFFFFFFF"
-        android:textSize="16sp" />
+        android:contentDescription="Canción anterior"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_prev" />
 
-    <Button
+    <ImageButton
         android:id="@+id/widget_play_pause"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:background="@android:color/transparent"
-        android:text="▶"
-        android:textColor="#FFE03E36"
-        android:textSize="18sp" />
+        android:layout_width="42dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"
+        android:background="@drawable/widget_play_circle"
+        android:contentDescription="Reproducir o pausar"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_play" />
 
-    <Button
+    <ImageButton
         android:id="@+id/widget_next"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:background="@android:color/transparent"
-        android:text="⏭"
-        android:textColor="#FFFFFFFF"
-        android:textSize="16sp" />
+        android:contentDescription="Siguiente canción"
+        android:padding="7dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_widget_next" />
 </LinearLayout>

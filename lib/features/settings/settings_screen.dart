@@ -13,6 +13,7 @@ import '../../core/scanner/scanner_provider.dart';
 import '../audio_advanced/audio_advanced_screen.dart';
 import '../backup/services/backup_service.dart';
 import '../backup/widgets/backup_card.dart';
+import '../library/screens/library_maintenance_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/personalization_screen.dart';
@@ -215,6 +216,26 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               const MusicFoldersCard(),
+              const SizedBox(height: 12),
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: Icon(
+                    Icons.cleaning_services_rounded,
+                    color: colorScheme.primary,
+                  ),
+                  title: const Text('Limpieza y mantenimiento'),
+                  subtitle: const Text(
+                    'Detecta duplicadas, pistas sin portada y libera caché',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LibraryMaintenanceScreen(),
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(height: 12),
 
               Card(

@@ -62,6 +62,18 @@ enum SmartPlaylistType {
   dailyMix(
     'Mezcla diaria',
     'Selección equilibrada que cambia cada día según tu biblioteca',
+  ),
+  shortTrip(
+    'Viaje corto (30 min)',
+    'Selección automática de ~30 minutos lista para cualquier trayecto',
+  ),
+  addedThisMonth(
+    'Agregadas este mes',
+    'Canciones incorporadas a tu dispositivo en los últimos 30 días',
+  ),
+  forgottenFavorites(
+    'Favoritas sin escuchar',
+    'Tus canciones con corazón que llevan tiempo sin reproducirse',
   );
 
   const SmartPlaylistType(this.title, this.subtitle);
