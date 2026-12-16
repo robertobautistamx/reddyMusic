@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum PremiumFeature {
   advancedAnimations(
     'Animaciones avanzadas',
-    'Transiciones fluidas y curvas suaves en toda la navegación.',
+    'Transiciones fluidas y curvas suaves optimizadas a 60/120 fps.',
   ),
   scrollEffects(
     'Efectos de desplazamiento',
-    'Galería de 18 efectos de Motion Design configurables por pantalla.',
+    '6 efectos ligeros de movimiento configurables por pantalla.',
   ),
   exclusiveThemes(
     'Temas exclusivos',
@@ -19,27 +19,27 @@ enum PremiumFeature {
   ),
   musicVisualizers(
     'Visualizadores musicales',
-    '8 visualizadores configurables en color, velocidad, intensidad y posición.',
+    '5 visualizadores ligeros a 30 fps con pausa automática y ahorro de batería.',
   ),
   specialPlayerDesigns(
     'Diseños especiales del reproductor',
-    '12 estilos incluyendo Vinilo giratorio, CD, Casete retro y Cristal.',
+    '8 estilos curados incluyendo Vinilo giratorio, CD, AMOLED y Letras.',
   ),
   animatedBackgrounds(
-    'Fondos dinámicos y desenfocados',
-    'Colores extraídos automáticamente de cada portada con transición suave.',
+    'Fondos dinámicos de portada',
+    'Colores extraídos automáticamente de cada carátula con contraste WCAG.',
   ),
   coverStyles(
-    'Estilos de portadas y cuadrículas',
-    '13 modos de biblioteca, Cover Flow 3D y configuración por sección.',
+    'Estilos de biblioteca y portadas',
+    '7 modos de visualización por sección y editor de carátulas 1:1 (600×600).',
   ),
   effects3D(
-    'Efectos 3D',
-    'Perspectiva tridimensional en Cover Flow, Carrusel 3D y Cubo 3D.',
+    'Efectos ligeros de profundidad',
+    'Transiciones suaves optimizadas para fluidez sin drenar batería.',
   ),
   advancedMiniPlayer(
     'Mini reproductor personalizable',
-    '7 diseños (flotante, cápsula, transparente, dinámico) y gestos táctiles.',
+    '6 diseños (flotante, cápsula, compacto, dinámico) y gestos táctiles.',
   ),
   detailedStatistics(
     'Estadísticas detalladas',
@@ -54,6 +54,20 @@ enum PremiumFeature {
 
   final String title;
   final String description;
+
+  static const List<PremiumFeature> visibleFeatures = [
+    PremiumFeature.exclusiveThemes,
+    PremiumFeature.advancedColors,
+    PremiumFeature.specialPlayerDesigns,
+    PremiumFeature.advancedAudio,
+    PremiumFeature.detailedStatistics,
+    PremiumFeature.musicVisualizers,
+    PremiumFeature.animatedBackgrounds,
+    PremiumFeature.coverStyles,
+    PremiumFeature.advancedMiniPlayer,
+    PremiumFeature.advancedAnimations,
+    PremiumFeature.scrollEffects,
+  ];
 }
 
 class FeatureAccessService {

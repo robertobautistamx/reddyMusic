@@ -25,8 +25,10 @@ class PremiumScreen extends ConsumerWidget {
       PremiumFeature.animatedBackgrounds => const PersonalizationScreen(
         initialTab: 2,
       ),
-      PremiumFeature.specialPlayerDesigns ||
-      PremiumFeature.coverStyles => const PersonalizationScreen(initialTab: 3),
+      PremiumFeature.specialPlayerDesigns => const PersonalizationScreen(
+        initialTab: 3,
+      ),
+      PremiumFeature.coverStyles => const PersonalizationScreen(initialTab: 4),
       PremiumFeature.advancedMiniPlayer => const PersonalizationScreen(
         initialTab: 8,
       ),
@@ -107,7 +109,7 @@ class PremiumScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Todas las funciones de personalización, Motion Design, visualizadores, audio avanzado y estadísticas están activas y sin límites por ahora.',
+                  'Todas las funciones de personalización, animaciones fluidas, visualizadores ligeros, audio avanzado y estadísticas están activas y sin límites por ahora.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
@@ -117,7 +119,7 @@ class PremiumScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 18),
 
-          for (final feature in PremiumFeature.values)
+          for (final feature in PremiumFeature.visibleFeatures)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Card(
