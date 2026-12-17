@@ -34,7 +34,8 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
   ConsumerState<NowPlayingScreen> createState() => _NowPlayingScreenState();
 }
 
-class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
+class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
+    with SingleTickerProviderStateMixin {
   PageController? _pageController;
   int _lastSyncedQueueIndex = -1;
   bool _isProgrammaticJump = false;
@@ -45,6 +46,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   double? _lastDoubleTapLocalX;
   int? _seekFeedbackSeconds;
   Timer? _seekFeedbackTimer;
+  final ValueNotifier<double> _dragOffsetY = ValueNotifier<double>(0.0);
+  late final AnimationController _dragResetController;
+  Animation<double>? _dragResetAnim;
+  bool _isDismissing = false;
 
   @override
   void initState() {
@@ -55,14 +60,58 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         .clamp(0, 999999);
     _lastSyncedQueueIndex = initialIndex;
     _pageController = PageController(initialPage: initialIndex);
+    _dragResetController =
+        AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 220),
+        )..addListener(() {
+          final anim = _dragResetAnim;
+          if (anim != null) {
+            _dragOffsetY.value = anim.value;
+          }
+        });
   }
 
   @override
   void dispose() {
     _heartTimer?.cancel();
     _seekFeedbackTimer?.cancel();
+    _dragResetController.dispose();
+    _dragOffsetY.dispose();
     _pageController?.dispose();
     super.dispose();
+  }
+
+  void _handleDismissDragUpdate(DragUpdateDetails details) {
+    if (_touchLocked || _isDismissing) return;
+    if (_dragResetController.isAnimating) {
+      _dragResetController.stop();
+    }
+    final next = (_dragOffsetY.value + details.delta.dy).clamp(0.0, 1200.0);
+    _dragOffsetY.value = next;
+  }
+
+  void _handleDismissDragEnd(DragEndDetails details, double viewportHeight) {
+    if (_touchLocked || _isDismissing) return;
+    final velocity = details.primaryVelocity ?? 0.0;
+    final threshold = viewportHeight * 0.22;
+    if (_dragOffsetY.value > threshold || velocity > 420.0) {
+      _isDismissing = true;
+      Navigator.of(context).pop();
+      return;
+    }
+    _animateDragBackToZero();
+  }
+
+  void _animateDragBackToZero() {
+    if (_dragOffsetY.value <= 0.5) {
+      _dragOffsetY.value = 0.0;
+      return;
+    }
+    _dragResetAnim = Tween<double>(begin: _dragOffsetY.value, end: 0.0).animate(
+      CurvedAnimation(parent: _dragResetController, curve: Curves.easeOutCubic),
+    );
+    _dragResetController.forward(from: 0.0);
   }
 
   Future<void> _precacheAdjacentCovers(
@@ -146,7 +195,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
   void _triggerSeekBySeconds(int deltaSeconds) {
     final handler = ref.read(audioHandlerProvider);
     final current =
-        ref.read(playerPositionProvider).asData?.value ?? handler.currentPosition;
+        ref.read(playerPositionProvider).asData?.value ??
+        handler.currentPosition;
     final state = ref.read(playerStateProvider);
     final total = state.effectiveDuration;
     final rawTarget = current + Duration(seconds: deltaSeconds);
@@ -416,7 +466,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         ? Axis.horizontal
         : Axis.vertical;
 
-    return Scaffold(
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final playerScaffold = Scaffold(
       backgroundColor: bgBottom,
       body: Stack(
         fit: StackFit.expand,
@@ -471,182 +522,179 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onVerticalDragEnd: _touchLocked
-                              ? null
-                              : (details) {
-                                  if ((details.primaryVelocity ?? 0) > 260) {
-                                    Navigator.of(context).pop();
-                                  }
-                                },
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                            child: Row(
-                              children: [
-                                IconButton(
-                                  tooltip: 'Minimizar',
-                                  icon: Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    color: fgColor,
-                                    size: 30,
-                                  ),
-                                  onPressed: _touchLocked
-                                      ? null
-                                      : () => Navigator.of(context).pop(),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, bottom: 2),
+                          child: Container(
+                            width: 36,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: fgSubtle.withAlpha(110),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                tooltip: 'Minimizar',
+                                icon: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: fgColor,
+                                  size: 30,
                                 ),
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'REPRODUCIENDO',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                              color: fgSubtle,
-                                              letterSpacing: 1.3,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                      Text(
-                                        '${state.currentIndex + 1} / ${state.queue.length}',
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(color: fgSubtle),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Estilos y gestos',
-                                  icon: Icon(
-                                    Icons.style_outlined,
-                                    color: fgColor,
-                                  ),
-                                  onPressed: _touchLocked
-                                      ? null
-                                      : () => _showQuickDesignPicker(prefs),
-                                ),
-                                PopupMenuButton<String>(
-                                  tooltip: 'Opciones',
-                                  icon: Icon(
-                                    Icons.more_vert_rounded,
-                                    color: fgColor,
-                                  ),
-                                  enabled: !_touchLocked,
-                                  onSelected: (value) async {
-                                    switch (value) {
-                                      case 'playlist':
-                                        showAddToPlaylistSheet(
-                                          context,
-                                          track: track,
-                                        );
-                                      case 'cover':
-                                        try {
-                                          final updated =
-                                              await CoverEditorService.pickAndApplyTrackCover(
-                                                ref: ref,
-                                                track: track,
-                                              );
-                                          if (updated != null && mounted) {
-                                            ScaffoldMessenger.of(context)
-                                              ..hideCurrentSnackBar()
-                                              ..showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                    'Portada actualizada (600×600).',
-                                                  ),
-                                                  behavior:
-                                                      SnackBarBehavior.floating,
-                                                ),
-                                              );
-                                          }
-                                        } catch (error) {
-                                          if (mounted) {
-                                            ScaffoldMessenger.of(context)
-                                              ..hideCurrentSnackBar()
-                                              ..showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'No se pudo cambiar la portada: $error',
-                                                  ),
-                                                  behavior:
-                                                      SnackBarBehavior.floating,
-                                                ),
-                                              );
-                                          }
-                                        }
-                                      case 'info':
-                                        showTrackInfoSheet(context, track);
-                                      case 'driving':
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const DrivingModeScreen(),
+                                onPressed: _touchLocked
+                                    ? null
+                                    : () => Navigator.of(context).pop(),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'REPRODUCIENDO',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: fgSubtle,
+                                            letterSpacing: 1.3,
+                                            fontWeight: FontWeight.w700,
                                           ),
-                                        );
-                                      case 'lock':
-                                        setState(() => _touchLocked = true);
-                                    }
-                                  },
-                                  itemBuilder: (_) => const [
-                                    PopupMenuItem(
-                                      value: 'playlist',
-                                      child: ListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(
-                                          Icons.playlist_add_rounded,
-                                        ),
-                                        title: Text('Agregar a playlist'),
-                                      ),
                                     ),
-                                    PopupMenuItem(
-                                      value: 'cover',
-                                      child: ListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(
-                                          Icons.photo_library_outlined,
-                                        ),
-                                        title: Text('Cambiar portada (1:1)'),
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'driving',
-                                      child: ListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(
-                                          Icons.directions_car_outlined,
-                                        ),
-                                        title: Text('Modo conducción'),
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'lock',
-                                      child: ListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(Icons.lock_outline),
-                                        title: Text(
-                                          'Bloquear controles táctiles',
-                                        ),
-                                      ),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 'info',
-                                      child: ListTile(
-                                        dense: true,
-                                        contentPadding: EdgeInsets.zero,
-                                        leading: Icon(
-                                          Icons.info_outline_rounded,
-                                        ),
-                                        title: Text('Información y compartir'),
-                                      ),
+                                    Text(
+                                      '${state.currentIndex + 1} / ${state.queue.length}',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(color: fgSubtle),
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              IconButton(
+                                tooltip: 'Estilos y gestos',
+                                icon: Icon(
+                                  Icons.style_outlined,
+                                  color: fgColor,
+                                ),
+                                onPressed: _touchLocked
+                                    ? null
+                                    : () => _showQuickDesignPicker(prefs),
+                              ),
+                              PopupMenuButton<String>(
+                                tooltip: 'Opciones',
+                                icon: Icon(
+                                  Icons.more_vert_rounded,
+                                  color: fgColor,
+                                ),
+                                enabled: !_touchLocked,
+                                onSelected: (value) async {
+                                  switch (value) {
+                                    case 'playlist':
+                                      showAddToPlaylistSheet(
+                                        context,
+                                        track: track,
+                                      );
+                                    case 'cover':
+                                      try {
+                                        final updated =
+                                            await CoverEditorService.pickAndApplyTrackCover(
+                                              ref: ref,
+                                              track: track,
+                                            );
+                                        if (updated != null && mounted) {
+                                          ScaffoldMessenger.of(context)
+                                            ..hideCurrentSnackBar()
+                                            ..showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Portada actualizada (600×600).',
+                                                ),
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                              ),
+                                            );
+                                        }
+                                      } catch (error) {
+                                        if (mounted) {
+                                          ScaffoldMessenger.of(context)
+                                            ..hideCurrentSnackBar()
+                                            ..showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  'No se pudo cambiar la portada: $error',
+                                                ),
+                                                behavior:
+                                                    SnackBarBehavior.floating,
+                                              ),
+                                            );
+                                        }
+                                      }
+                                    case 'info':
+                                      showTrackInfoSheet(context, track);
+                                    case 'driving':
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              const DrivingModeScreen(),
+                                        ),
+                                      );
+                                    case 'lock':
+                                      setState(() => _touchLocked = true);
+                                  }
+                                },
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                    value: 'playlist',
+                                    child: ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(Icons.playlist_add_rounded),
+                                      title: Text('Agregar a playlist'),
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'cover',
+                                    child: ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(
+                                        Icons.photo_library_outlined,
+                                      ),
+                                      title: Text('Cambiar portada (1:1)'),
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'driving',
+                                    child: ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(
+                                        Icons.directions_car_outlined,
+                                      ),
+                                      title: Text('Modo conducción'),
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'lock',
+                                    child: ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(Icons.lock_outline),
+                                      title: Text(
+                                        'Bloquear controles táctiles',
+                                      ),
+                                    ),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'info',
+                                    child: ListTile(
+                                      dense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(Icons.info_outline_rounded),
+                                      title: Text('Información y compartir'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
 
@@ -1235,6 +1283,57 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ),
             ),
         ],
+      ),
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragUpdate: _touchLocked ? null : _handleDismissDragUpdate,
+      onVerticalDragEnd: _touchLocked
+          ? null
+          : (details) => _handleDismissDragEnd(details, viewportHeight),
+      onVerticalDragCancel: _touchLocked ? null : _animateDragBackToZero,
+      child: ValueListenableBuilder<double>(
+        valueListenable: _dragOffsetY,
+        child: playerScaffold,
+        builder: (context, offsetY, child) {
+          final safeHeight = viewportHeight > 0 ? viewportHeight : 800.0;
+          final progress = (offsetY / safeHeight).clamp(0.0, 1.0);
+          final scale = reduceMotion ? 1.0 : (1.0 - progress * 0.06);
+          final radius = reduceMotion
+              ? 0.0
+              : (progress * 26.0).clamp(0.0, 26.0);
+          final content = offsetY > 0.5
+              ? Transform.translate(
+                  offset: Offset(0, offsetY),
+                  child: Transform.scale(
+                    scale: scale,
+                    alignment: Alignment.topCenter,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(radius),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                )
+              : (child ?? const SizedBox.shrink());
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (offsetY > 0.5)
+                IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.black.withAlpha(
+                      ((1.0 - progress) * 140).round().clamp(0, 140),
+                    ),
+                  ),
+                ),
+              content,
+            ],
+          );
+        },
       ),
     );
   }

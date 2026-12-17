@@ -369,6 +369,8 @@ abstract final class MotionEffects {
   }) {
     if (reduceMotion || prefs.playerOpenEffect == ScrollEffectType.none) {
       return PageRouteBuilder<T>(
+        opaque: false,
+        barrierColor: Colors.transparent,
         pageBuilder: (context, _, _) => builder(context),
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
@@ -377,9 +379,11 @@ abstract final class MotionEffects {
 
     final duration = prefs.effectiveDuration;
     return PageRouteBuilder<T>(
+      opaque: false,
+      barrierColor: Colors.transparent,
       transitionDuration: duration,
       reverseTransitionDuration: Duration(
-        milliseconds: (duration.inMilliseconds * 0.85).round().clamp(120, 450),
+        milliseconds: (duration.inMilliseconds * 0.82).round().clamp(140, 380),
       ),
       pageBuilder: (context, _, _) => builder(context),
       transitionsBuilder: (context, animation, _, child) {
@@ -390,17 +394,10 @@ abstract final class MotionEffects {
         );
         return SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.12),
+            begin: const Offset(0, 1.0),
             end: Offset.zero,
           ).animate(curved),
-          child: buildTransition(
-            context: context,
-            effect: prefs.playerOpenEffect,
-            prefs: prefs,
-            animation: curved,
-            child: child,
-            reduceMotion: reduceMotion,
-          ),
+          child: child,
         );
       },
     );
