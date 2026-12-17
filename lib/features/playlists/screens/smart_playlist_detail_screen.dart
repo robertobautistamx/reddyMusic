@@ -68,18 +68,20 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
         }),
       SmartPlaylistType.forgottenFavorites =>
         ref.watch(allFavoritesTracksProvider).whenData((favorites) {
-          final cutoff = DateTime.now().subtract(const Duration(days: 21));
-          final filtered =
-              [
-                for (final t in favorites)
-                  if (t.lastPlayedAt == null ||
-                      t.lastPlayedAt!.isBefore(cutoff))
-                    t,
-              ]..sort((a, b) {
-                final aTime = a.lastPlayedAt?.millisecondsSinceEpoch ?? 0;
-                final bTime = b.lastPlayedAt?.millisecondsSinceEpoch ?? 0;
-                return aTime.compareTo(bTime);
-              });
+          final recentIds = {
+            for (final t in ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const <Track>[])
+              t.id,
+          };
+          final forgottenIds = {
+            for (final t in ref.watch(libraryForgottenTracksProvider).asData?.value ?? const <Track>[])
+              t.id,
+          };
+          final filtered = [
+            for (final t in favorites)
+              if (forgottenIds.contains(t.id) ||
+                  (!recentIds.contains(t.id) && t.playCount == 0))
+                t,
+          ]..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
           return filtered;
         }),
     };

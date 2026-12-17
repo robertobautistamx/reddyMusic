@@ -145,12 +145,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
   void _triggerSeekBySeconds(int deltaSeconds) {
     final handler = ref.read(audioHandlerProvider);
-    final pos = ref.read(playerPositionProvider).asData?.value;
+    final current =
+        ref.read(playerPositionProvider).asData?.value ?? handler.currentPosition;
     final state = ref.read(playerStateProvider);
-    final current = pos?.position ?? Duration.zero;
-    final total =
-        pos?.duration ??
-        Duration(milliseconds: state.currentTrack?.durationMs ?? 0);
+    final total = state.effectiveDuration;
     final rawTarget = current + Duration(seconds: deltaSeconds);
     final clampedMs = total.inMilliseconds > 0
         ? rawTarget.inMilliseconds.clamp(0, total.inMilliseconds)
