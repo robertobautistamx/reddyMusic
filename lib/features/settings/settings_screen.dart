@@ -12,7 +12,6 @@ import '../audio_advanced/audio_advanced_screen.dart';
 import '../backup/widgets/backup_card.dart';
 import '../home/home_customize_sheet.dart';
 import '../library/screens/library_maintenance_screen.dart';
-import '../onboarding/onboarding_screen.dart';
 import '../personalization/models/personalization_models.dart';
 import '../personalization/personalization_screen.dart';
 import '../personalization/providers/personalization_provider.dart';
@@ -667,28 +666,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       title: const Text('Reddy Music'),
                       subtitle: Text(
                         strings.isEnglish
-                            ? 'Local offline music player'
-                            : 'Reproductor de música local sin conexión',
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.waving_hand_outlined),
-                      title: Text(
-                        strings.isEnglish
-                            ? 'View welcome guide'
-                            : 'Ver guía de bienvenida',
-                      ),
-                      subtitle: Text(
-                        strings.isEnglish
-                            ? 'Repeat the guided setup for permissions, theme, and gestures'
-                            : 'Repite la configuración guiada de permisos, tema y gestos',
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const OnboardingScreen(),
-                        ),
+                            ? 'Version 1.0.0 · Local offline music player'
+                            : 'Versión 1.0.0 · Reproductor de música local sin conexión',
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
