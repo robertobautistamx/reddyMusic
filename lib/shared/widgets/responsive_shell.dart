@@ -9,6 +9,7 @@ import '../../core/audio/player_provider.dart';
 import '../../features/favorites/favorites_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
+import '../../features/library/screens/library_section_screen.dart';
 import '../../features/library/providers/library_providers.dart';
 import '../../features/personalization/personalization_screen.dart';
 import '../../features/personalization/providers/personalization_provider.dart';
@@ -100,11 +101,38 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         .push(MaterialPageRoute<void>(builder: (_) => const WrappedScreen()));
   }
 
+  void _openSearch() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SearchScreen(
+          onNavigateLibraryTab: _openLibraryAtTab,
+          onNavigateFavorites: _openFavorites,
+          onOpenSettings: _openSettings,
+        ),
+      ),
+    );
+  }
+
+  void _openFavorites() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FavoritesScreen(
+          onOpenSettings: _openSettings,
+          onOpenPersonalization: _openPersonalization,
+        ),
+      ),
+    );
+  }
+
   void _openLibraryAtTab(int tabIndex) {
+    final target = switch (tabIndex) {
+      0 => 1,
+      1 => 3,
+      2 => 2,
+      _ => 1,
+    };
     setState(() {
-      _libraryInitialTab = tabIndex;
-      _libraryVersion++;
-      _selectedIndex = 2;
+      _selectedIndex = target;
     });
   }
 
@@ -121,7 +149,7 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
     final strings = ref.watch(appStringsProvider);
 
     if (!_initializedTab) {
-      _selectedIndex = prefs.initialTabIndex.clamp(0, 3);
+      _selectedIndex = prefs.initialTabIndex.clamp(0, 4);
       _initializedTab = true;
     }
 
@@ -132,19 +160,24 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         selectedIcon: Icons.home_rounded,
       ),
       _NavItem(
-        label: strings.navSearch,
-        icon: Icons.search_rounded,
-        selectedIcon: Icons.search_rounded,
+        label: strings.tr('Canciones', 'Songs'),
+        icon: Icons.music_note_outlined,
+        selectedIcon: Icons.music_note_rounded,
       ),
       _NavItem(
-        label: strings.navLibrary,
-        icon: Icons.library_music_outlined,
-        selectedIcon: Icons.library_music_rounded,
+        label: strings.tr('Artistas', 'Artists'),
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
       ),
       _NavItem(
-        label: strings.navFavorites,
-        icon: Icons.favorite_border_rounded,
-        selectedIcon: Icons.favorite_rounded,
+        label: strings.tr('Álbumes', 'Albums'),
+        icon: Icons.album_outlined,
+        selectedIcon: Icons.album_rounded,
+      ),
+      _NavItem(
+        label: strings.navPlaylists,
+        icon: Icons.queue_music_outlined,
+        selectedIcon: Icons.queue_music_rounded,
       ),
     ];
 
@@ -153,25 +186,23 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         onOpenSettings: _openSettings,
         onOpenPersonalization: _openPersonalization,
         onOpenPremium: _openPremium,
-        onOpenPlaylists: _openPlaylists,
+        onOpenPlaylists: () => _onDestinationSelected(4),
         onOpenStats: _openStats,
-        onOpenLibrary: () => _onDestinationSelected(2),
+        onOpenLibrary: () => _onDestinationSelected(1),
       ),
-      SearchScreen(
-        onNavigateLibraryTab: _openLibraryAtTab,
-        onNavigateFavorites: () => _onDestinationSelected(3),
-        onOpenSettings: _openSettings,
+      LibrarySectionScreen(
+        kind: LibrarySectionKind.tracks,
+        onOpenSearch: _openSearch,
       ),
-      LibraryScreen(
-        key: ValueKey('lib_tab_$_libraryVersion'),
-        initialTabIndex: _libraryInitialTab,
-        onOpenSettings: _openSettings,
-        onOpenPersonalization: _openPersonalization,
+      LibrarySectionScreen(
+        kind: LibrarySectionKind.artists,
+        onOpenSearch: _openSearch,
       ),
-      FavoritesScreen(
-        onOpenSettings: _openSettings,
-        onOpenPersonalization: _openPersonalization,
+      LibrarySectionScreen(
+        kind: LibrarySectionKind.albums,
+        onOpenSearch: _openSearch,
       ),
+      const PlaylistsScreen(),
     ];
 
     return LayoutBuilder(
