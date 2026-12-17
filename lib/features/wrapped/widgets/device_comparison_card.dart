@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/wrapped_models.dart';
 
-class DeviceComparisonCard extends StatelessWidget {
+class DeviceComparisonCard extends ConsumerWidget {
   const DeviceComparisonCard({super.key, required this.deviceSplit});
 
   final DeviceSplitStat deviceSplit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final pcRatio = (deviceSplit.pcPercent / 100.0).clamp(0.0, 1.0);
@@ -28,7 +31,10 @@ class DeviceComparisonCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Comparativa de dispositivos',
+                  strings.tr(
+                    'Comparativa de dispositivos',
+                    'Device comparison',
+                  ),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -37,7 +43,7 @@ class DeviceComparisonCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              deviceSplit.summaryHeadline,
+              strings.translate(deviceSplit.summaryHeadline),
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
@@ -90,7 +96,7 @@ class DeviceComparisonCard extends StatelessWidget {
                   color: colorScheme.tertiary,
                   icon: Icons.smartphone_rounded,
                   label:
-                      'Celular: ${deviceSplit.mobilePercent} % (${formatListeningTime(deviceSplit.mobileDurationMs)})',
+                      '${strings.tr('Celular', 'Mobile')}: ${deviceSplit.mobilePercent} % (${formatListeningTime(deviceSplit.mobileDurationMs)})',
                 ),
               ],
             ),

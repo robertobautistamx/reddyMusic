@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/audio/audio_effects_state.dart';
 import '../../core/audio/player_provider.dart';
 import '../library/models/library_models.dart';
+import '../personalization/providers/personalization_provider.dart';
 
 class AudioAdvancedScreen extends ConsumerStatefulWidget {
   const AudioAdvancedScreen({super.key});
@@ -36,23 +37,35 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final state = ref.watch(playerStateProvider);
+    final strings = ref.watch(appStringsProvider);
     final handler = ref.read(audioHandlerProvider);
     final effects = state.effects;
     final supportsEq = handler.isHardwareEqualizerSupported;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Audio avanzado y ecualizador')),
+      appBar: AppBar(
+        title: Text(
+          strings.tr(
+            'Audio avanzado y ecualizador',
+            'Advanced audio & equalizer',
+          ),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _SectionCard(
-            title: 'Ecualizador',
+            title: strings.tr('Ecualizador', 'Equalizer'),
             subtitle: supportsEq
-                ? 'Procesamiento DSP nativo de Android (AndroidEqualizer)'
-                : 'El ecualizador hardware nativo solo está disponible en Android. En este dispositivo se mantienen activos velocidad, crossfade, A–B y temporizador.',
+                ? strings.tr(
+                    'Procesamiento de audio nativo de Android',
+                    'Native Android audio processing',
+                  )
+                : strings.tr(
+                    'El ecualizador nativo solo está disponible en Android. En este dispositivo se mantienen activos velocidad, crossfade, A–B y temporizador.',
+                    'The native equalizer is only available on Android. Speed, crossfade, A–B loop, and sleep timer remain active on this device.',
+                  ),
             trailing: supportsEq
                 ? Switch(
                     value: effects.equalizerEnabled,
@@ -73,7 +86,7 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                         children: [
                           for (final preset in EqualizerPreset.defaults)
                             ChoiceChip(
-                              label: Text(preset.name),
+                              label: Text(strings.translate(preset.name)),
                               selected: effects.presetId == preset.id,
                               onSelected: (_) async {
                                 await handler.selectEqualizerPreset(preset.id);
@@ -84,15 +97,23 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                       ),
                       const SizedBox(height: 16),
                       if (_loadingBands)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text('Leyendo bandas de hardware...'),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            strings.tr(
+                              'Leyendo bandas de audio...',
+                              'Reading audio bands...',
+                            ),
+                          ),
                         )
                       else if (_bands.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Text(
-                            'Inicia la reproducción de una canción para activar las bandas de hardware del dispositivo.',
+                            strings.tr(
+                              'Inicia la reproducción de una canción para activar las bandas del ecualizador.',
+                              'Start playing a song to activate the equalizer bands.',
+                            ),
                           ),
                         )
                       else
@@ -126,8 +147,14 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
 
           if (supportsEq) ...[
             _SectionCard(
-              title: 'Refuerzo de sonoridad (Loudness)',
-              subtitle: 'Incrementa la ganancia real de salida mediante AndroidLoudnessEnhancer',
+              title: strings.tr(
+                'Refuerzo de sonoridad (Loudness)',
+                'Loudness boost',
+              ),
+              subtitle: strings.tr(
+                'Incrementa el volumen de salida de forma nativa',
+                'Boosts output volume natively',
+              ),
               trailing: Switch(
                 value: effects.loudnessBoostEnabled,
                 onChanged: (v) => handler.setLoudnessBoost(enabled: v),
@@ -147,13 +174,19 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           ],
 
           _SectionCard(
-            title: 'Velocidad y tono',
-            subtitle: 'Control en tiempo real del motor de reproducción',
+            title: strings.tr('Velocidad y tono', 'Speed & pitch'),
+            subtitle: strings.tr(
+              'Control en tiempo real de la reproducción',
+              'Real-time playback control',
+            ),
             child: Column(
               children: [
                 Row(
                   children: [
-                    const SizedBox(width: 82, child: Text('Velocidad')),
+                    SizedBox(
+                      width: 82,
+                      child: Text(strings.tr('Velocidad', 'Speed')),
+                    ),
                     Expanded(
                       child: Slider(
                         value: effects.speed,
@@ -175,7 +208,10 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                 ),
                 Row(
                   children: [
-                    const SizedBox(width: 82, child: Text('Tono')),
+                    SizedBox(
+                      width: 82,
+                      child: Text(strings.tr('Tono', 'Pitch')),
+                    ),
                     Expanded(
                       child: Slider(
                         value: effects.pitch,
@@ -202,7 +238,9 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                       await handler.setSpeed(1.0);
                       await handler.setPitch(1.0);
                     },
-                    child: const Text('Restablecer a 1.0x'),
+                    child: Text(
+                      strings.tr('Restablecer a 1.0x', 'Reset to 1.0x'),
+                    ),
                   ),
                 ),
               ],
@@ -211,8 +249,11 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           const SizedBox(height: 12),
 
           _SectionCard(
-            title: 'Transiciones de audio',
-            subtitle: 'Crossfade configurable entre 0 y 12 segundos',
+            title: strings.tr('Transiciones de audio', 'Audio transitions'),
+            subtitle: strings.tr(
+              'Crossfade configurable entre 0 y 12 segundos',
+              'Configurable crossfade between 0 and 12 seconds',
+            ),
             child: Column(
               children: [
                 Row(
@@ -240,18 +281,34 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Entrada y salida gradual de volumen'),
-                  subtitle: const Text(
-                    'Suaviza el volumen al pausar y reanudar',
+                  title: Text(
+                    strings.tr(
+                      'Entrada y salida gradual de volumen',
+                      'Gradual volume fade in/out',
+                    ),
+                  ),
+                  subtitle: Text(
+                    strings.tr(
+                      'Suaviza el volumen al pausar y reanudar',
+                      'Smooths volume when pausing and resuming',
+                    ),
                   ),
                   value: effects.fadeOnPauseResume,
                   onChanged: (v) => handler.setFadeOnPauseResume(v),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Reproducción sin pausas (Gapless)'),
-                  subtitle: const Text(
-                    'Evita silencios innecesarios al pasar a la siguiente pista',
+                  title: Text(
+                    strings.tr(
+                      'Reproducción sin pausas (Gapless)',
+                      'Gapless playback',
+                    ),
+                  ),
+                  subtitle: Text(
+                    strings.tr(
+                      'Evita silencios innecesarios al pasar a la siguiente pista',
+                      'Avoids unnecessary silence when moving to the next track',
+                    ),
                   ),
                   value: effects.gaplessEnabled,
                   onChanged: (v) => handler.setGaplessEnabled(v),
@@ -262,10 +319,16 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           const SizedBox(height: 12),
 
           _SectionCard(
-            title: 'Repetición A–B',
+            title: strings.tr('Repetición A–B', 'A–B Loop'),
             subtitle: state.isAbLoopActive
-                ? 'Bucle activo: ${formatDurationMs(state.abLoopStart!.inMilliseconds)} → ${formatDurationMs(state.abLoopEnd!.inMilliseconds)}'
-                : 'Marca dos puntos de la canción actual para repetir ese fragmento',
+                ? strings.tr(
+                    'Bucle activo: ${formatDurationMs(state.abLoopStart!.inMilliseconds)} → ${formatDurationMs(state.abLoopEnd!.inMilliseconds)}',
+                    'Active loop: ${formatDurationMs(state.abLoopStart!.inMilliseconds)} → ${formatDurationMs(state.abLoopEnd!.inMilliseconds)}',
+                  )
+                : strings.tr(
+                    'Marca dos puntos de la canción actual para repetir ese fragmento',
+                    'Mark two points in the current song to repeat that section',
+                  ),
             child: Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Wrap(
@@ -278,7 +341,7 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                         : null,
                     child: Text(
                       state.abLoopStart == null
-                          ? 'Marcar punto A'
+                          ? strings.tr('Marcar punto A', 'Set point A')
                           : 'A: ${formatDurationMs(state.abLoopStart!.inMilliseconds)}',
                     ),
                   ),
@@ -288,14 +351,14 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                         : null,
                     child: Text(
                       state.abLoopEnd == null
-                          ? 'Marcar punto B'
+                          ? strings.tr('Marcar punto B', 'Set point B')
                           : 'B: ${formatDurationMs(state.abLoopEnd!.inMilliseconds)}',
                     ),
                   ),
                   if (state.abLoopStart != null || state.abLoopEnd != null)
                     OutlinedButton(
                       onPressed: () => handler.clearAbLoop(),
-                      child: const Text('Limpiar A–B'),
+                      child: Text(strings.tr('Limpiar A–B', 'Clear A–B')),
                     ),
                 ],
               ),
@@ -304,12 +367,18 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
           const SizedBox(height: 12),
 
           _SectionCard(
-            title: 'Temporizador de apagado',
+            title: strings.tr('Temporizador de apagado', 'Sleep timer'),
             subtitle: state.isSleepTimerActive
                 ? (state.sleepTimerRemaining != null
-                      ? 'Se pausará en ${formatDurationMs(state.sleepTimerRemaining!.inMilliseconds)}'
-                      : state.sleepTimerMode.label)
-                : 'Detiene la música automáticamente cuando elijas',
+                      ? strings.tr(
+                          'Se pausará en ${formatDurationMs(state.sleepTimerRemaining!.inMilliseconds)}',
+                          'Pausing in ${formatDurationMs(state.sleepTimerRemaining!.inMilliseconds)}',
+                        )
+                      : strings.translate(state.sleepTimerMode.label))
+                : strings.tr(
+                    'Detiene la música automáticamente cuando elijas',
+                    'Automatically stops music whenever you choose',
+                  ),
             child: Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Wrap(
@@ -325,49 +394,26 @@ class _AudioAdvancedScreenState extends ConsumerState<AudioAdvancedScreen> {
                     ),
                   ActionChip(
                     avatar: const Icon(Icons.music_note_rounded, size: 16),
-                    label: const Text('Al terminar canción'),
+                    label: Text(
+                      strings.tr('Al terminar canción', 'End of song'),
+                    ),
                     onPressed: () =>
                         handler.setSleepTimerMode(SleepTimerMode.endOfTrack),
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.queue_music_rounded, size: 16),
-                    label: const Text('Al terminar cola'),
+                    label: Text(strings.tr('Al terminar cola', 'End of queue')),
                     onPressed: () =>
                         handler.setSleepTimerMode(SleepTimerMode.endOfPlaylist),
                   ),
                   if (state.isSleepTimerActive)
                     ActionChip(
                       avatar: const Icon(Icons.close_rounded, size: 16),
-                      label: const Text('Cancelar'),
+                      label: Text(strings.tr('Cancelar', 'Cancel')),
                       onPressed: () => handler.cancelSleepTimer(),
                     ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.outlineVariant.withAlpha(70)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: cs.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Nota técnica: El balance estéreo independiente izquierdo/derecho no está expuesto nativamente por el motor just_audio en todas las plataformas, por lo que no se incluye un control simulado.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

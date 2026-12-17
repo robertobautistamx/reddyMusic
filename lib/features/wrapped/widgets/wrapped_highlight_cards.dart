@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/wrapped_models.dart';
 
 class WrappedHighlightCards extends StatelessWidget {
@@ -57,13 +59,14 @@ class WrappedHighlightCards extends StatelessWidget {
   }
 }
 
-class _PeakMonthCard extends StatelessWidget {
+class _PeakMonthCard extends ConsumerWidget {
   const _PeakMonthCard({required this.peakMonth});
 
   final PeakMonthStat? peakMonth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final stat = peakMonth;
@@ -84,7 +87,7 @@ class _PeakMonthCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Mes pico',
+                    strings.tr('Mes pico', 'Peak month'),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -92,7 +95,9 @@ class _PeakMonthCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    stat?.monthLabel ?? 'Sin datos',
+                    stat != null
+                        ? strings.translate(stat.monthLabel)
+                        : strings.tr('Sin datos', 'No data'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge?.copyWith(
@@ -102,7 +107,7 @@ class _PeakMonthCard extends StatelessWidget {
                   if (stat != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      '${formatListeningTime(stat.totalDurationMs)} · ${stat.playCount} escuchas',
+                      '${formatListeningTime(stat.totalDurationMs)} · ${strings.tr('${stat.playCount} escuchas', '${stat.playCount} plays')}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -118,13 +123,14 @@ class _PeakMonthCard extends StatelessWidget {
   }
 }
 
-class _MostRepeatedTrackCard extends StatelessWidget {
+class _MostRepeatedTrackCard extends ConsumerWidget {
   const _MostRepeatedTrackCard({required this.track});
 
   final WrappedRankedItem? track;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final item = track;
@@ -146,7 +152,7 @@ class _MostRepeatedTrackCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Canción más repetida',
+                    strings.tr('Canción más repetida', 'Most repeated song'),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -154,7 +160,7 @@ class _MostRepeatedTrackCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    item?.title ?? 'Sin datos',
+                    item?.title ?? strings.tr('Sin datos', 'No data'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
@@ -164,7 +170,7 @@ class _MostRepeatedTrackCard extends StatelessWidget {
                   if (item != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      '${item.subtitle ?? ''} · ${item.playCount} ${item.playCount == 1 ? 'vez' : 'veces'}',
+                      '${item.subtitle ?? ''} · ${item.playCount == 1 ? strings.tr('1 vez', '1 time') : strings.tr('${item.playCount} veces', '${item.playCount} times')}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -183,13 +189,14 @@ class _MostRepeatedTrackCard extends StatelessWidget {
   }
 }
 
-class _ListeningHabitCard extends StatelessWidget {
+class _ListeningHabitCard extends ConsumerWidget {
   const _ListeningHabitCard({required this.habit});
 
   final ListeningHabitStat? habit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final stat = habit;
@@ -199,6 +206,13 @@ class _ListeningHabitCard extends StatelessWidget {
       ListeningHabit.afternoon => Icons.wb_twilight_rounded,
       ListeningHabit.night => Icons.nights_stay_rounded,
       null => Icons.schedule_rounded,
+    };
+
+    final habitLabel = switch (stat?.dominant) {
+      ListeningHabit.morning => strings.tr('Mañana', 'Morning'),
+      ListeningHabit.afternoon => strings.tr('Tarde', 'Afternoon'),
+      ListeningHabit.night => strings.tr('Noche', 'Night'),
+      null => strings.tr('Sin datos', 'No data'),
     };
 
     return Card(
@@ -220,7 +234,10 @@ class _ListeningHabitCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Horario musical habitual',
+                        strings.tr(
+                          'Horario musical habitual',
+                          'Usual listening time',
+                        ),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -228,14 +245,17 @@ class _ListeningHabitCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        stat?.dominant.label ?? 'Sin datos',
+                        habitLabel,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       if (stat != null)
                         Text(
-                          'Franja principal: ${stat.dominant.timeRange}',
+                          strings.tr(
+                            'Franja principal: ${stat.dominant.timeRange}',
+                            'Peak window: ${stat.dominant.timeRange}',
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -248,7 +268,10 @@ class _ListeningHabitCard extends StatelessWidget {
             if (stat != null) ...[
               const SizedBox(height: 12),
               Text(
-                'Mañana ${stat.morningPercent} % · Tarde ${stat.afternoonPercent} % · Noche ${stat.nightPercent} %',
+                strings.tr(
+                  'Mañana ${stat.morningPercent} % · Tarde ${stat.afternoonPercent} % · Noche ${stat.nightPercent} %',
+                  'Morning ${stat.morningPercent}% · Afternoon ${stat.afternoonPercent}% · Night ${stat.nightPercent}%',
+                ),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -262,13 +285,14 @@ class _ListeningHabitCard extends StatelessWidget {
   }
 }
 
-class _StreakCard extends StatelessWidget {
+class _StreakCard extends ConsumerWidget {
   const _StreakCard({required this.maxStreakDays});
 
   final int maxStreakDays;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -288,7 +312,7 @@ class _StreakCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Racha máxima (Streak)',
+                    strings.tr('Racha máxima (Streak)', 'Longest streak'),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -296,14 +320,22 @@ class _StreakCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '$maxStreakDays ${maxStreakDays == 1 ? 'día consecutivo' : 'días consecutivos'}',
+                    maxStreakDays == 1
+                        ? strings.tr('1 día consecutivo', '1 day in a row')
+                        : strings.tr(
+                            '$maxStreakDays días consecutivos',
+                            '$maxStreakDays days in a row',
+                          ),
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Escuchando música sin interrupción en este periodo.',
+                    strings.tr(
+                      'Escuchando música sin interrupción en este periodo.',
+                      'Listening to music nonstop during this period.',
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

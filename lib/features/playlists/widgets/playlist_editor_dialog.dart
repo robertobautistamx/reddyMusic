@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../personalization/providers/personalization_provider.dart';
 
 class PlaylistFormResult {
   const PlaylistFormResult({required this.name, required this.description});
@@ -23,7 +26,7 @@ Future<PlaylistFormResult?> showPlaylistEditorDialog(
   );
 }
 
-class _PlaylistEditorDialog extends StatefulWidget {
+class _PlaylistEditorDialog extends ConsumerStatefulWidget {
   const _PlaylistEditorDialog({
     required this.initialName,
     required this.initialDescription,
@@ -35,10 +38,11 @@ class _PlaylistEditorDialog extends StatefulWidget {
   final bool isEditing;
 
   @override
-  State<_PlaylistEditorDialog> createState() => _PlaylistEditorDialogState();
+  ConsumerState<_PlaylistEditorDialog> createState() =>
+      _PlaylistEditorDialogState();
 }
 
-class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
+class _PlaylistEditorDialogState extends ConsumerState<_PlaylistEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
@@ -71,8 +75,13 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     return AlertDialog(
-      title: Text(widget.isEditing ? 'Editar playlist' : 'Nueva playlist'),
+      title: Text(
+        widget.isEditing
+            ? strings.tr('Editar playlist', 'Edit playlist')
+            : strings.tr('Nueva playlist', 'New playlist'),
+      ),
       content: SizedBox(
         width: 380,
         child: Form(
@@ -84,14 +93,20 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
                 controller: _nameController,
                 autofocus: true,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre',
-                  hintText: 'Ej. Para programar de noche',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: strings.tr('Nombre', 'Name'),
+                  hintText: strings.tr(
+                    'Ej. Para programar de noche',
+                    'e.g. Late night coding',
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Escribe un nombre para la playlist.';
+                    return strings.tr(
+                      'Escribe un nombre para la playlist.',
+                      'Enter a name for the playlist.',
+                    );
                   }
                   return null;
                 },
@@ -103,10 +118,16 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
                 minLines: 2,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
-                decoration: const InputDecoration(
-                  labelText: 'Descripción (opcional)',
-                  hintText: 'Añade una breve nota o estado de ánimo...',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: strings.tr(
+                    'Descripción (opcional)',
+                    'Description (optional)',
+                  ),
+                  hintText: strings.tr(
+                    'Añade una breve nota o estado de ánimo...',
+                    'Add a short note or mood...',
+                  ),
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -116,11 +137,15 @@ class _PlaylistEditorDialogState extends State<_PlaylistEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(strings.tr('Cancelar', 'Cancel')),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(widget.isEditing ? 'Guardar' : 'Crear'),
+          child: Text(
+            widget.isEditing
+                ? strings.tr('Guardar', 'Save')
+                : strings.tr('Crear', 'Create'),
+          ),
         ),
       ],
     );
@@ -133,26 +158,33 @@ Future<bool> showDeletePlaylistDialog(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Eliminar playlist'),
-      content: Text(
-        '¿Seguro que deseas eliminar “$playlistName”? Tus archivos de música '
-        'locales no se borrarán.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancelar'),
-        ),
-        FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.error,
-            foregroundColor: Theme.of(context).colorScheme.onError,
+    builder: (context) => Consumer(
+      builder: (context, ref, _) {
+        final strings = ref.watch(appStringsProvider);
+        return AlertDialog(
+          title: Text(strings.tr('Eliminar playlist', 'Delete playlist')),
+          content: Text(
+            strings.tr(
+              '¿Seguro que deseas eliminar “$playlistName”? Tus archivos de música locales no se borrarán.',
+              'Are you sure you want to delete “$playlistName”? Your local music files will not be deleted.',
+            ),
           ),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Eliminar'),
-        ),
-      ],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(strings.tr('Cancelar', 'Cancel')),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(strings.tr('Eliminar', 'Delete')),
+            ),
+          ],
+        );
+      },
     ),
   );
   return confirmed ?? false;

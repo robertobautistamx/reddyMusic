@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../audio_advanced/audio_advanced_screen.dart';
 import '../personalization/personalization_screen.dart';
+import '../personalization/providers/personalization_provider.dart';
 import '../personalization/widgets/motion_gallery_sheet.dart';
 import '../personalization/widgets/visualizer_studio_sheet.dart';
 import '../wrapped/wrapped_screen.dart';
@@ -67,9 +68,10 @@ class PremiumScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final access = ref.watch(featureAccessServiceProvider);
+    final strings = ref.watch(appStringsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Premium')),
+      appBar: AppBar(title: Text(strings.tr('Premium', 'Premium'))),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         child: Center(
@@ -110,7 +112,7 @@ class PremiumScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              access.badgeLabel,
+                              strings.translate(access.badgeLabel),
                               style: TextStyle(
                                 color: cs.onPrimary,
                                 fontSize: 12,
@@ -128,7 +130,10 @@ class PremiumScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              '${PremiumFeature.visibleFeatures.length} funciones activas',
+                              strings.tr(
+                                '${PremiumFeature.visibleFeatures.length} funciones activas',
+                                '${PremiumFeature.visibleFeatures.length} active features',
+                              ),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
@@ -142,7 +147,10 @@ class PremiumScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Todo desbloqueado para ti',
+                        strings.tr(
+                          'Todo desbloqueado para ti',
+                          'Everything unlocked for you',
+                        ),
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
@@ -150,7 +158,10 @@ class PremiumScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Toca cualquier función para abrirla y configurarla al instante, sin pagos ni candados.',
+                        strings.tr(
+                          'Toca cualquier función para abrirla y configurarla al instante, sin pagos ni candados.',
+                          'Tap any feature to open and configure it instantly, with no payments or locks.',
+                        ),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -162,8 +173,8 @@ class PremiumScreen extends ConsumerWidget {
                 for (final category in PremiumCategory.values) ...[
                   _SectionHeader(
                     icon: _categoryIcon(category),
-                    title: category.title,
-                    subtitle: category.subtitle,
+                    title: strings.translate(category.title),
+                    subtitle: strings.translate(category.subtitle),
                   ),
                   const SizedBox(height: 8),
                   Card(
@@ -183,9 +194,14 @@ class PremiumScreen extends ConsumerWidget {
                             ),
                           _FeatureRow(
                             icon: _iconFor(entry.$2),
-                            title: entry.$2.title,
-                            description: entry.$2.description,
+                            title: strings.translate(entry.$2.title),
+                            description: strings.translate(
+                              entry.$2.description,
+                            ),
                             enabled: access.isFeatureEnabled(entry.$2),
+                            statusLabel: access.isFeatureEnabled(entry.$2)
+                                ? strings.tr('Activo', 'Active')
+                                : strings.tr('Premium', 'Premium'),
                             onTap: () => _openFeature(context, entry.$2),
                           ),
                         ],
@@ -264,6 +280,7 @@ class _FeatureRow extends StatelessWidget {
     required this.title,
     required this.description,
     required this.enabled,
+    required this.statusLabel,
     required this.onTap,
   });
 
@@ -271,6 +288,7 @@ class _FeatureRow extends StatelessWidget {
   final String title;
   final String description;
   final bool enabled;
+  final String statusLabel;
   final VoidCallback onTap;
 
   @override
@@ -323,7 +341,7 @@ class _FeatureRow extends StatelessWidget {
                             borderRadius: BorderRadius.circular(5),
                           ),
                           child: Text(
-                            enabled ? 'Activo' : 'Premium',
+                            statusLabel,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: cs.primary,
                               fontWeight: FontWeight.w700,

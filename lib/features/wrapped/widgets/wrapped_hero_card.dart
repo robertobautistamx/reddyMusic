@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/wrapped_models.dart';
 
-class WrappedHeroCard extends StatelessWidget {
+class WrappedHeroCard extends ConsumerWidget {
   const WrappedHeroCard({
     super.key,
     required this.report,
@@ -13,7 +15,8 @@ class WrappedHeroCard extends StatelessWidget {
   final String periodLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -72,7 +75,7 @@ class WrappedHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Tiempo total escuchado',
+            strings.tr('Tiempo total escuchado', 'Total listening time'),
             style: theme.textTheme.titleSmall?.copyWith(
               color: Colors.white.withAlpha(220),
               fontWeight: FontWeight.w500,
@@ -121,18 +124,30 @@ class WrappedHeroCard extends StatelessWidget {
             children: [
               _HeroChip(
                 icon: Icons.play_circle_outline_rounded,
-                label:
-                    '${report.totalEvents} ${report.totalEvents == 1 ? 'reproducción' : 'reproducciones'}',
+                label: report.totalEvents == 1
+                    ? strings.tr('1 reproducción', '1 play')
+                    : strings.tr(
+                        '${report.totalEvents} reproducciones',
+                        '${report.totalEvents} plays',
+                      ),
               ),
               _HeroChip(
                 icon: Icons.music_note_rounded,
-                label:
-                    '${report.uniqueTracksCount} ${report.uniqueTracksCount == 1 ? 'canción distinta' : 'canciones distintas'}',
+                label: report.uniqueTracksCount == 1
+                    ? strings.tr('1 canción distinta', '1 unique song')
+                    : strings.tr(
+                        '${report.uniqueTracksCount} canciones distintas',
+                        '${report.uniqueTracksCount} unique songs',
+                      ),
               ),
               _HeroChip(
                 icon: Icons.person_outline_rounded,
-                label:
-                    '${report.uniqueArtistsCount} ${report.uniqueArtistsCount == 1 ? 'artista' : 'artistas'}',
+                label: report.uniqueArtistsCount == 1
+                    ? strings.tr('1 artista', '1 artist')
+                    : strings.tr(
+                        '${report.uniqueArtistsCount} artistas',
+                        '${report.uniqueArtistsCount} artists',
+                      ),
               ),
             ],
           ),

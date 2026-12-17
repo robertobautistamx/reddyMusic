@@ -5,6 +5,7 @@ import '../../../core/audio/player_provider.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../library/models/library_models.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../playlists/widgets/playlist_editor_dialog.dart';
 
 Future<void> showQueueSheet(BuildContext context) {
@@ -41,12 +42,13 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
   }
 
   Future<void> _saveQueueAsPlaylist() async {
+    final strings = ref.read(appStringsProvider);
     final queue = ref.read(playerStateProvider).queue;
     if (queue.isEmpty) return;
 
     final result = await showPlaylistEditorDialog(
       context,
-      initialName: 'Cola guardada',
+      initialName: strings.tr('Cola guardada', 'Saved queue'),
       isEditing: false,
     );
     if (result == null) return;
@@ -64,7 +66,10 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Cola guardada como playlist “${result.name}” (${queue.length} pistas).',
+            strings.tr(
+              'Cola guardada como playlist “${result.name}” (${queue.length} pistas).',
+              'Queue saved as playlist “${result.name}” (${queue.length} tracks).',
+            ),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -74,6 +79,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
 
   Future<void> _removeSelected() async {
     if (_selectedIndices.isEmpty) return;
+    final strings = ref.read(appStringsProvider);
     final count = _selectedIndices.length;
     await ref
         .read(audioHandlerProvider)
@@ -83,10 +89,16 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
       _selectedIndices.clear();
       _multiSelectMode = false;
     });
-    _showUndoSnackBar('$count canciones quitadas de la cola.');
+    _showUndoSnackBar(
+      strings.tr(
+        '$count canciones quitadas de la cola.',
+        '$count songs removed from queue.',
+      ),
+    );
   }
 
   void _showUndoSnackBar(String message) {
+    final strings = ref.read(appStringsProvider);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -94,7 +106,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
-            label: 'Deshacer',
+            label: strings.tr('Deshacer', 'Undo'),
             onPressed: () {
               ref.read(audioHandlerProvider).undoQueueRemoval();
             },
@@ -105,6 +117,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final state = ref.watch(playerStateProvider);
@@ -134,16 +147,28 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                       children: [
                         Text(
                           _multiSelectMode
-                              ? '${_selectedIndices.length} seleccionadas'
-                              : 'Cola de reproducción',
+                              ? strings.tr(
+                                  '${_selectedIndices.length} seleccionadas',
+                                  '${_selectedIndices.length} selected',
+                                )
+                              : strings.tr(
+                                  'Cola de reproducción',
+                                  'Playback queue',
+                                ),
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
                           state.queue.isEmpty
-                              ? 'Sin canciones en espera'
-                              : '$previousCount anteriores · $upcomingCount próximas · ${state.queue.length} total',
+                              ? strings.tr(
+                                  'Sin canciones en espera',
+                                  'No songs in queue',
+                                )
+                              : strings.tr(
+                                  '$previousCount anteriores · $upcomingCount próximas · ${state.queue.length} total',
+                                  '$previousCount previous · $upcomingCount up next · ${state.queue.length} total',
+                                ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -153,12 +178,18 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                   ),
                   if (_multiSelectMode) ...[
                     IconButton(
-                      tooltip: 'Quitar seleccionadas',
+                      tooltip: strings.tr(
+                        'Quitar seleccionadas',
+                        'Remove selected',
+                      ),
                       icon: const Icon(Icons.delete_outline_rounded),
                       onPressed: _removeSelected,
                     ),
                     IconButton(
-                      tooltip: 'Cancelar selección',
+                      tooltip: strings.tr(
+                        'Cancelar selección',
+                        'Cancel selection',
+                      ),
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(() {
                         _multiSelectMode = false;
@@ -168,18 +199,27 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                   ] else ...[
                     if (state.canUndoQueueRemoval)
                       IconButton(
-                        tooltip: 'Deshacer última eliminación',
+                        tooltip: strings.tr(
+                          'Deshacer última eliminación',
+                          'Undo last removal',
+                        ),
                         icon: const Icon(Icons.undo_rounded),
                         onPressed: () => handler.undoQueueRemoval(),
                       ),
                     if (state.queue.isNotEmpty) ...[
                       IconButton(
-                        tooltip: 'Guardar cola como playlist',
+                        tooltip: strings.tr(
+                          'Guardar cola como playlist',
+                          'Save queue as playlist',
+                        ),
                         icon: const Icon(Icons.playlist_add_rounded),
                         onPressed: _saveQueueAsPlaylist,
                       ),
                       IconButton(
-                        tooltip: 'Seleccionar varias',
+                        tooltip: strings.tr(
+                          'Seleccionar varias',
+                          'Select multiple',
+                        ),
                         icon: const Icon(Icons.checklist_rounded),
                         onPressed: () =>
                             setState(() => _multiSelectMode = true),
@@ -190,7 +230,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                           if (context.mounted) Navigator.of(context).pop();
                         },
                         icon: const Icon(Icons.delete_sweep_outlined, size: 18),
-                        label: const Text('Limpiar'),
+                        label: Text(strings.tr('Limpiar', 'Clear')),
                       ),
                     ],
                   ],
@@ -205,7 +245,10 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'Reproduce cualquier canción o usa "Agregar a la cola" para llenar tu lista.',
+                          strings.tr(
+                            'Reproduce cualquier canción o usa "Agregar a la cola" para llenar tu lista.',
+                            'Play any song or use "Add to queue" to fill your list.',
+                          ),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
@@ -285,7 +328,7 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                               ],
                             ),
                             subtitle: Text(
-                              '${isCurrent ? 'Ahora · ' : (isPrevious ? 'Anterior · ' : '')}'
+                              '${isCurrent ? strings.tr('Ahora · ', 'Now · ') : (isPrevious ? strings.tr('Anterior · ', 'Previous · ') : '')}'
                               '${track.artist} · ${formatDurationMs(track.durationMs)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -299,7 +342,10 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
-                                        tooltip: 'Quitar de la cola',
+                                        tooltip: strings.tr(
+                                          'Quitar de la cola',
+                                          'Remove from queue',
+                                        ),
                                         icon: const Icon(
                                           Icons.close_rounded,
                                           size: 18,
@@ -308,7 +354,10 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                                           await handler.removeFromQueue(index);
                                           if (mounted) {
                                             _showUndoSnackBar(
-                                              '“${track.title}” quitada de la cola.',
+                                              strings.tr(
+                                                '“${track.title}” quitada de la cola.',
+                                                '“${track.title}” removed from queue.',
+                                              ),
                                             );
                                           }
                                         },
@@ -354,7 +403,10 @@ class _QueueSheetState extends ConsumerState<QueueSheet> {
                             await handler.removeFromQueue(index);
                             if (mounted) {
                               _showUndoSnackBar(
-                                '“${track.title}” quitada de la cola.',
+                                strings.tr(
+                                  '“${track.title}” quitada de la cola.',
+                                  '“${track.title}” removed from queue.',
+                                ),
                               );
                             }
                           },

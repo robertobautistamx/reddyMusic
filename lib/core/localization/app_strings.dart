@@ -1,3 +1,5 @@
+import 'app_translations_en.dart';
+
 enum AppLanguage {
   es('Español'),
   en('English');
@@ -568,6 +570,13 @@ class AppStrings {
   String get restoreDefaults => common.restoreDefaults;
 
   String get premiumFreeTag => player.premiumFreeTag;
+
+  bool get isEnglish => language == AppLanguage.en;
+
+  String tr(String es, String en) => isEnglish ? en : es;
+
+  String translate(String esText) =>
+      isEnglish ? (kEnglishTranslations[esText] ?? esText) : esText;
 
   String get queueTitle => player.queueTitle;
   String get lyricsTitle => player.lyricsTitle;

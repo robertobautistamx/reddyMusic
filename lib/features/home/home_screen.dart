@@ -100,7 +100,7 @@ class HomeScreen extends ConsumerWidget {
         title: Row(
           children: [
             Tooltip(
-              message: 'Mi perfil',
+              message: strings.tr('Mi perfil', 'My profile'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(24),
                 onTap: () => Navigator.of(context).push(
@@ -133,7 +133,10 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   if (totalTracks > 0)
                     Text(
-                      '$totalTracks canciones en tu dispositivo',
+                      strings.tr(
+                        '$totalTracks canciones en tu dispositivo',
+                        '$totalTracks songs on your device',
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall?.copyWith(
@@ -213,6 +216,7 @@ class _HomeSectionBlock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     switch (sectionId) {
       case HomeSectionId.continueListening:
         final currentTrack = ref.watch(
@@ -263,7 +267,7 @@ class _HomeSectionBlock extends ConsumerWidget {
                     ref.read(audioHandlerProvider).playQueue(copy);
                   },
                   icon: const Icon(Icons.shuffle_rounded, size: 19),
-                  label: const Text('Mezcla aleatoria'),
+                  label: Text(strings.tr('Mezcla aleatoria', 'Shuffle mix')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -271,7 +275,7 @@ class _HomeSectionBlock extends ConsumerWidget {
                 child: OutlinedButton.icon(
                   onPressed: onOpenLibrary,
                   icon: const Icon(Icons.library_music_outlined, size: 19),
-                  label: const Text('Ver biblioteca'),
+                  label: Text(strings.tr('Ver biblioteca', 'View library')),
                 ),
               ),
             ],
@@ -283,7 +287,7 @@ class _HomeSectionBlock extends ConsumerWidget {
             ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const [];
         if (recentlyPlayed.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: recentlyPlayed.take(15).toList(),
           compact: compact,
         );
@@ -293,7 +297,7 @@ class _HomeSectionBlock extends ConsumerWidget {
             ref.watch(allFavoritesTracksProvider).asData?.value ?? const [];
         if (favorites.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: favorites.take(15).toList(),
           compact: compact,
         );
@@ -303,7 +307,7 @@ class _HomeSectionBlock extends ConsumerWidget {
             ref.watch(libraryRecentTracksProvider).asData?.value ?? const [];
         if (recentlyAdded.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: recentlyAdded.take(15).toList(),
           compact: compact,
         );
@@ -315,7 +319,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SectionHeader(title: sectionId.label),
+            _SectionHeader(title: strings.translate(sectionId.label)),
             SizedBox(
               height: compact ? 106 : 124,
               child: ListView.separated(
@@ -349,7 +353,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SectionHeader(title: sectionId.label),
+            _SectionHeader(title: strings.translate(sectionId.label)),
             SizedBox(
               height: compact ? 174 : 204,
               child: ListView.separated(
@@ -416,8 +420,8 @@ class _HomeSectionBlock extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _SectionHeader(
-              title: sectionId.label,
-              actionLabel: 'Ver todas',
+              title: strings.translate(sectionId.label),
+              actionLabel: strings.tr('Ver todas', 'See all'),
               onAction: onOpenPlaylists,
             ),
             SizedBox(
@@ -461,7 +465,10 @@ class _HomeSectionBlock extends ConsumerWidget {
                                 ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            '${pl.trackCount} pistas',
+                            strings.tr(
+                              '${pl.trackCount} pistas',
+                              '${pl.trackCount} tracks',
+                            ),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: Theme.of(context)
@@ -484,7 +491,7 @@ class _HomeSectionBlock extends ConsumerWidget {
             ref.watch(libraryMostPlayedProvider).asData?.value ?? const [];
         if (mostPlayed.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: mostPlayed.take(15).toList(),
           compact: compact,
         );
@@ -493,7 +500,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         final pick = ref.watch(_homeDiscoverTracksProvider);
         if (pick.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: pick,
           compact: compact,
         );
@@ -503,7 +510,7 @@ class _HomeSectionBlock extends ConsumerWidget {
             ref.watch(libraryForgottenTracksProvider).asData?.value ?? const [];
         if (forgotten.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: forgotten.take(12).toList(),
           compact: compact,
         );
@@ -512,7 +519,7 @@ class _HomeSectionBlock extends ConsumerWidget {
         final recs = ref.watch(_homeRecommendedTracksProvider);
         if (recs.isEmpty) return const SizedBox.shrink();
         return _TrackCarouselSection(
-          title: sectionId.label,
+          title: strings.translate(sectionId.label),
           tracks: recs,
           compact: compact,
         );
@@ -674,7 +681,7 @@ class _QuickHubChip extends StatelessWidget {
   }
 }
 
-class _ContinueListeningBanner extends StatelessWidget {
+class _ContinueListeningBanner extends ConsumerWidget {
   const _ContinueListeningBanner({
     required this.track,
     required this.isPlaying,
@@ -686,9 +693,10 @@ class _ContinueListeningBanner extends StatelessWidget {
   final VoidCallback onPlay;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: InkWell(
@@ -714,7 +722,7 @@ class _ContinueListeningBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Continuar escuchando',
+                      strings.tr('Continuar escuchando', 'Continue listening'),
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: cs.primary,
                         fontWeight: FontWeight.w700,
@@ -800,15 +808,16 @@ class _ArtistPillCard extends StatelessWidget {
   }
 }
 
-class _EmptyHomeLibrary extends StatelessWidget {
+class _EmptyHomeLibrary extends ConsumerWidget {
   const _EmptyHomeLibrary({required this.onOpenSettings});
 
   final VoidCallback onOpenSettings;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
@@ -832,7 +841,10 @@ class _EmptyHomeLibrary extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Tu música local te espera',
+                strings.tr(
+                  'Tu música local te espera',
+                  'Your local music awaits',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
@@ -840,7 +852,10 @@ class _EmptyHomeLibrary extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Agrega tus carpetas de música o busca canciones en tu dispositivo desde Ajustes para poblar tu pantalla de Inicio.',
+                strings.tr(
+                  'Agrega tus carpetas de música o busca canciones en tu dispositivo desde Ajustes para poblar tu pantalla de Inicio.',
+                  'Add your music folders or scan songs on your device from Settings to populate your Home screen.',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
@@ -850,7 +865,12 @@ class _EmptyHomeLibrary extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onOpenSettings,
                 icon: const Icon(Icons.folder_open_rounded),
-                label: const Text('Configurar carpetas de música'),
+                label: Text(
+                  strings.tr(
+                    'Configurar carpetas de música',
+                    'Configure music folders',
+                  ),
+                ),
               ),
             ],
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/database_provider.dart';
 import '../library/models/library_models.dart';
+import '../personalization/providers/personalization_provider.dart';
 import 'models/playlist_models.dart';
 import 'providers/playlists_providers.dart';
 import 'screens/playlist_detail_screen.dart';
@@ -20,6 +21,7 @@ class PlaylistsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final playlistsAsync = ref.watch(playlistsSummaryProvider);
@@ -35,13 +37,13 @@ class PlaylistsScreen extends ConsumerWidget {
                   FilledButton.tonalIcon(
                     onPressed: () => _createPlaylist(context, ref),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Nueva playlist'),
+                    label: Text(strings.tr('Nueva playlist', 'New playlist')),
                   ),
                   const SizedBox(width: 10),
                   OutlinedButton.icon(
                     onPressed: () => _importM3u8(context, ref),
                     icon: const Icon(Icons.file_open_outlined, size: 18),
-                    label: const Text('Importar M3U8'),
+                    label: Text(strings.tr('Importar M3U8', 'Import M3U8')),
                   ),
                 ],
               ),
@@ -52,7 +54,7 @@ class PlaylistsScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: Text(
-              'Playlists inteligentes',
+              strings.tr('Playlists inteligentes', 'Smart playlists'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -88,7 +90,7 @@ class PlaylistsScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
             child: Text(
-              'Tus playlists',
+              strings.tr('Tus playlists', 'Your playlists'),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -97,16 +99,27 @@ class PlaylistsScreen extends ConsumerWidget {
         ),
 
         playlistsAsync.when(
-          loading: () => const SliverToBoxAdapter(
+          loading: () => SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: Text('Cargando playlists...')),
+              padding: const EdgeInsets.all(24),
+              child: Center(
+                child: Text(
+                  strings.tr('Cargando playlists...', 'Loading playlists...'),
+                ),
+              ),
             ),
           ),
           error: (error, _) => SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Center(child: Text('Error al cargar playlists: $error')),
+              child: Center(
+                child: Text(
+                  strings.tr(
+                    'Error al cargar playlists: $error',
+                    'Error loading playlists: $error',
+                  ),
+                ),
+              ),
             ),
           ),
           data: (items) {
@@ -123,7 +136,10 @@ class PlaylistsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Todavía no tienes playlists personalizadas',
+                        strings.tr(
+                          'Todavía no tienes playlists personalizadas',
+                          'You have no custom playlists yet',
+                        ),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -131,7 +147,10 @@ class PlaylistsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Crea tus propias listas para organizar tu música o importa un archivo .m3u8.',
+                        strings.tr(
+                          'Crea tus propias listas para organizar tu música o importa un archivo .m3u8.',
+                          'Create your own playlists to organize your music or import an .m3u8 file.',
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -141,7 +160,12 @@ class PlaylistsScreen extends ConsumerWidget {
                       FilledButton.icon(
                         onPressed: () => _createPlaylist(context, ref),
                         icon: const Icon(Icons.add_rounded),
-                        label: const Text('Crear primera playlist'),
+                        label: Text(
+                          strings.tr(
+                            'Crear primera playlist',
+                            'Create first playlist',
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -184,10 +208,13 @@ class PlaylistsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Playlists'),
+        title: Text(strings.tr('Playlists', 'Playlists')),
         actions: [
           IconButton(
-            tooltip: 'Importar playlist M3U8',
+            tooltip: strings.tr(
+              'Importar playlist M3U8',
+              'Import M3U8 playlist',
+            ),
             onPressed: () => _importM3u8(context, ref),
             icon: const Icon(Icons.file_open_outlined),
           ),
@@ -196,7 +223,7 @@ class PlaylistsScreen extends ConsumerWidget {
             child: FilledButton.tonalIcon(
               onPressed: () => _createPlaylist(context, ref),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Nueva'),
+              label: Text(strings.tr('Nueva', 'New')),
             ),
           ),
         ],
@@ -241,11 +268,17 @@ class PlaylistsScreen extends ConsumerWidget {
     WidgetRef ref,
     PlaylistSummary summary,
   ) async {
+    final strings = ref.read(appStringsProvider);
     await ref.read(playlistsDaoProvider).duplicatePlaylist(summary.playlist.id);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Playlist “${summary.playlist.name}” duplicada.'),
+          content: Text(
+            strings.tr(
+              'Playlist “${summary.playlist.name}” duplicada.',
+              'Playlist “${summary.playlist.name}” duplicated.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -267,8 +300,12 @@ class PlaylistsScreen extends ConsumerWidget {
   }
 
   Future<void> _importM3u8(BuildContext context, WidgetRef ref) async {
+    final strings = ref.read(appStringsProvider);
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Importar playlist M3U / M3U8',
+      dialogTitle: strings.tr(
+        'Importar playlist M3U / M3U8',
+        'Import M3U / M3U8 playlist',
+      ),
       type: FileType.custom,
       allowedExtensions: const ['m3u', 'm3u8'],
     );
@@ -281,8 +318,15 @@ class PlaylistsScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Playlist importada: ${result.matched} canciones vinculadas'
-              '${result.unmatched > 0 ? ', ${result.unmatched} no encontradas en tu biblioteca.' : '.'}',
+              result.unmatched > 0
+                  ? strings.tr(
+                      'Playlist importada: ${result.matched} canciones vinculadas, ${result.unmatched} no encontradas en tu biblioteca.',
+                      'Playlist imported: ${result.matched} songs matched, ${result.unmatched} not found in your library.',
+                    )
+                  : strings.tr(
+                      'Playlist importada: ${result.matched} canciones vinculadas.',
+                      'Playlist imported: ${result.matched} songs matched.',
+                    ),
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -292,7 +336,12 @@ class PlaylistsScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudo importar la playlist: $e'),
+            content: Text(
+              strings.tr(
+                'No se pudo importar la playlist: $e',
+                'Could not import playlist: $e',
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -301,7 +350,7 @@ class PlaylistsScreen extends ConsumerWidget {
   }
 }
 
-class _SmartPlaylistChipCard extends StatelessWidget {
+class _SmartPlaylistChipCard extends ConsumerWidget {
   const _SmartPlaylistChipCard({required this.type, required this.onTap});
 
   final SmartPlaylistType type;
@@ -321,7 +370,8 @@ class _SmartPlaylistChipCard extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
@@ -343,7 +393,7 @@ class _SmartPlaylistChipCard extends StatelessWidget {
               Icon(_iconFor(type), size: 22, color: cs.primary),
               const Spacer(),
               Text(
-                type.title,
+                strings.translate(type.title),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -352,7 +402,7 @@ class _SmartPlaylistChipCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                type.subtitle,
+                strings.translate(type.subtitle),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelSmall?.copyWith(
@@ -367,7 +417,7 @@ class _SmartPlaylistChipCard extends StatelessWidget {
   }
 }
 
-class _PlaylistCard extends StatelessWidget {
+class _PlaylistCard extends ConsumerWidget {
   const _PlaylistCard({
     required this.summary,
     required this.onTap,
@@ -383,12 +433,18 @@ class _PlaylistCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     final metaParts = <String>[
-      '${summary.trackCount} ${summary.trackCount == 1 ? 'canción' : 'canciones'}',
+      summary.trackCount == 1
+          ? strings.tr('1 canción', '1 song')
+          : strings.tr(
+              '${summary.trackCount} canciones',
+              '${summary.trackCount} songs',
+            ),
       if (summary.totalDurationMs > 0)
         formatDurationMs(summary.totalDurationMs),
     ];
@@ -454,7 +510,10 @@ class _PlaylistCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              '${summary.missingCount} sin archivo',
+                              strings.tr(
+                                '${summary.missingCount} sin archivo',
+                                '${summary.missingCount} missing file',
+                              ),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onErrorContainer,
                                 fontWeight: FontWeight.w600,
@@ -467,7 +526,7 @@ class _PlaylistCard extends StatelessWidget {
                 ),
               ),
               PopupMenuButton<_PlaylistMenuAction>(
-                tooltip: 'Opciones de playlist',
+                tooltip: strings.tr('Opciones de playlist', 'Playlist options'),
                 onSelected: (action) {
                   switch (action) {
                     case _PlaylistMenuAction.edit:
@@ -478,14 +537,14 @@ class _PlaylistCard extends StatelessWidget {
                       onDelete();
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: _PlaylistMenuAction.edit,
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.edit_outlined),
-                      title: Text('Editar'),
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(strings.tr('Editar', 'Edit')),
                     ),
                   ),
                   PopupMenuItem(
@@ -493,8 +552,8 @@ class _PlaylistCard extends StatelessWidget {
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.copy_outlined),
-                      title: Text('Duplicar'),
+                      leading: const Icon(Icons.copy_outlined),
+                      title: Text(strings.tr('Duplicar', 'Duplicate')),
                     ),
                   ),
                   PopupMenuItem(
@@ -502,8 +561,8 @@ class _PlaylistCard extends StatelessWidget {
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_outline_rounded),
-                      title: Text('Eliminar'),
+                      leading: const Icon(Icons.delete_outline_rounded),
+                      title: Text(strings.tr('Eliminar', 'Delete')),
                     ),
                   ),
                 ],

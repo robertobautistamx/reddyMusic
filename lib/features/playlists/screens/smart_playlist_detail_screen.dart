@@ -7,6 +7,7 @@ import '../../../core/audio/player_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../library/providers/library_providers.dart';
 import '../../library/widgets/track_list_tile.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/playlist_models.dart';
 
@@ -17,6 +18,7 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final AsyncValue<List<Track>> tracksAsync = switch (type) {
       SmartPlaylistType.favorites => ref.watch(allFavoritesTracksProvider),
       SmartPlaylistType.top50 => ref.watch(libraryMostPlayedProvider),
@@ -69,11 +71,15 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
       SmartPlaylistType.forgottenFavorites =>
         ref.watch(allFavoritesTracksProvider).whenData((favorites) {
           final recentIds = {
-            for (final t in ref.watch(libraryRecentlyPlayedProvider).asData?.value ?? const <Track>[])
+            for (final t
+                in ref.watch(libraryRecentlyPlayedProvider).asData?.value ??
+                    const <Track>[])
               t.id,
           };
           final forgottenIds = {
-            for (final t in ref.watch(libraryForgottenTracksProvider).asData?.value ?? const <Track>[])
+            for (final t
+                in ref.watch(libraryForgottenTracksProvider).asData?.value ??
+                    const <Track>[])
               t.id,
           };
           final filtered = [
@@ -87,11 +93,16 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(type.title)),
+      appBar: AppBar(title: Text(strings.translate(type.title))),
       bottomNavigationBar: const MiniPlayer(),
       body: tracksAsync.when(
-        loading: () => const Center(child: Text('Generando playlist...')),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        loading: () => Center(
+          child: Text(
+            strings.tr('Generando playlist...', 'Generating playlist...'),
+          ),
+        ),
+        error: (e, _) =>
+            Center(child: Text('${strings.tr('Error', 'Error')}: $e')),
         data: (tracks) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +113,7 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      type.subtitle,
+                      strings.translate(type.subtitle),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -117,7 +128,7 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
                                     .read(audioHandlerProvider)
                                     .playQueue(tracks),
                           icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Reproducir'),
+                          label: Text(strings.tr('Reproducir', 'Play')),
                         ),
                         const SizedBox(width: 10),
                         OutlinedButton.icon(
@@ -131,10 +142,17 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
                                       .playQueue(shuffled);
                                 },
                           icon: const Icon(Icons.shuffle_rounded),
-                          label: const Text('Aleatorio'),
+                          label: Text(strings.tr('Aleatorio', 'Shuffle')),
                         ),
                         const Spacer(),
-                        Text('${tracks.length} pistas'),
+                        Text(
+                          tracks.length == 1
+                              ? strings.tr('1 pista', '1 track')
+                              : strings.tr(
+                                  '${tracks.length} pistas',
+                                  '${tracks.length} tracks',
+                                ),
+                        ),
                       ],
                     ),
                   ],
@@ -147,7 +165,10 @@ class SmartPlaylistDetailScreen extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            'Aún no hay canciones que cumplan este criterio.',
+                            strings.tr(
+                              'Aún no hay canciones que cumplan este criterio.',
+                              'No songs match this criteria yet.',
+                            ),
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(

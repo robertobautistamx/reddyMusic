@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/scanner/scanner_provider.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../providers/backup_providers.dart';
 
@@ -14,12 +15,13 @@ class RelinkTracksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final missingAsync = ref.watch(missingTracksStreamProvider);
     final scanProgress = ref.watch(scannerControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Revincular canciones'),
+        title: Text(strings.tr('Revincular canciones', 'Relink songs')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -31,27 +33,37 @@ class RelinkTracksScreen extends ConsumerWidget {
                           .read(scannerControllerProvider.notifier)
                           .scanLibrary();
                       if (!context.mounted) return;
+                      final s = ref.read(appStringsProvider);
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text(
-                              'Re-escaneo completado. Las coincidencias por huella digital se vincularon automáticamente.',
+                              s.tr(
+                                'Re-escaneo completado. Las coincidencias por huella digital se vincularon automáticamente.',
+                                'Rescan completed. Fingerprint matches were linked automatically.',
+                              ),
                             ),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                     },
               icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
-              label: const Text('Auto-vincular'),
+              label: Text(strings.tr('Auto-vincular', 'Auto-link')),
             ),
           ),
         ],
       ),
       bottomNavigationBar: const MiniPlayer(),
       body: missingAsync.when(
-        loading: () =>
-            const Center(child: Text('Cargando pistas pendientes...')),
+        loading: () => Center(
+          child: Text(
+            strings.tr(
+              'Cargando pistas pendientes...',
+              'Loading pending tracks...',
+            ),
+          ),
+        ),
         error: (error, _) => Center(child: Text('Error: $error')),
         data: (tracks) {
           if (tracks.isEmpty) {
@@ -70,7 +82,10 @@ class RelinkTracksScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        '¡Todas tus canciones están vinculadas!',
+                        strings.tr(
+                          '¡Todas tus canciones están vinculadas!',
+                          'All your songs are linked!',
+                        ),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -78,7 +93,10 @@ class RelinkTracksScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'No hay archivos pendientes por localizar en este dispositivo.',
+                        strings.tr(
+                          'No hay archivos pendientes por localizar en este dispositivo.',
+                          'There are no pending files to locate on this device.',
+                        ),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -103,8 +121,12 @@ class RelinkTracksScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'Hay ${tracks.length} ${tracks.length == 1 ? 'canción pendiente' : 'canciones pendientes'}. '
-                    'Puedes elegir el archivo de audio local de cada una o usar "Auto-vincular" tras copiar tus carpetas.',
+                    strings.tr(
+                      'Hay ${tracks.length} ${tracks.length == 1 ? 'canción pendiente' : 'canciones pendientes'}. '
+                          'Puedes elegir el archivo de audio local de cada una o usar "Auto-vincular" tras copiar tus carpetas.',
+                      'There ${tracks.length == 1 ? 'is 1 pending song' : 'are ${tracks.length} pending songs'}. '
+                          'You can choose the local audio file for each one or use "Auto-link" after copying your folders.',
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSecondaryContainer,
                     ),
@@ -153,7 +175,10 @@ class RelinkTracksScreen extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            'Archivo original: ${track.fileName}',
+                            strings.tr(
+                              'Archivo original: ${track.fileName}',
+                              'Original file: ${track.fileName}',
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall?.copyWith(
@@ -165,7 +190,7 @@ class RelinkTracksScreen extends ConsumerWidget {
                       trailing: FilledButton.tonalIcon(
                         onPressed: () => _pickAndRelink(context, ref, track),
                         icon: const Icon(Icons.link_rounded, size: 18),
-                        label: const Text('Vincular'),
+                        label: Text(strings.tr('Vincular', 'Link')),
                       ),
                     );
                   },
@@ -183,9 +208,13 @@ class RelinkTracksScreen extends ConsumerWidget {
     WidgetRef ref,
     Track track,
   ) async {
+    final s = ref.read(appStringsProvider);
     try {
       final picked = await FilePicker.pickFile(
-        dialogTitle: 'Selecciona el archivo local para “${track.title}”',
+        dialogTitle: s.tr(
+          'Selecciona el archivo local para “${track.title}”',
+          'Select the local file for “${track.title}”',
+        ),
         type: FileType.custom,
         allowedExtensions: const [
           'mp3',
@@ -211,7 +240,12 @@ class RelinkTracksScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('“${track.title}” revinculada correctamente.'),
+            content: Text(
+              s.tr(
+                '“${track.title}” revinculada correctamente.',
+                '“${track.title}” relinked successfully.',
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -221,7 +255,9 @@ class RelinkTracksScreen extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('No se pudo revincular: $error'),
+            content: Text(
+              s.tr('No se pudo revincular: $error', 'Could not relink: $error'),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );

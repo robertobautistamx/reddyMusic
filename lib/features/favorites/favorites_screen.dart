@@ -44,8 +44,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         actions: [
           IconButton(
             tooltip: viewConfig.style.isGridLike
-                ? 'Cambiar a lista'
-                : 'Cambiar a cuadrícula',
+                ? strings.tr('Cambiar a lista', 'Switch to list')
+                : strings.tr('Cambiar a cuadrícula', 'Switch to grid'),
             icon: Icon(
               viewConfig.style.isGridLike
                   ? Icons.view_list_rounded
@@ -68,7 +68,11 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
         ],
       ),
       body: favoritesAsync.when(
-        loading: () => const Center(child: Text('Cargando favoritos...')),
+        loading: () => Center(
+          child: Text(
+            strings.tr('Cargando favoritos...', 'Loading favorites...'),
+          ),
+        ),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (allFavorites) {
           final filtered = _filter.trim().isEmpty
@@ -96,7 +100,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text(
-                        'Aún no tienes canciones favoritas',
+                        strings.tr(
+                          'Aún no tienes canciones favoritas',
+                          'You have no favorite songs yet',
+                        ),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -104,7 +111,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Toca el corazón en cualquier canción o haz doble toque sobre la portada del reproductor para guardarla aquí.',
+                        strings.tr(
+                          'Toca el corazón en cualquier canción o haz doble toque sobre la portada del reproductor para guardarla aquí.',
+                          'Tap the heart on any song or double-tap the player cover art to save it here.',
+                        ),
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
@@ -156,7 +166,10 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                     onChanged: (v) => setState(() => _filter = v),
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: 'Filtrar tus favoritas...',
+                      hintText: strings.tr(
+                        'Filtrar tus favoritas...',
+                        'Filter your favorites...',
+                      ),
                       prefixIcon: const Icon(Icons.search_rounded, size: 20),
                       filled: true,
                       fillColor: cs.surfaceContainerHigh,

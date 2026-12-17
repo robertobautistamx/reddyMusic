@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../providers/personalization_provider.dart';
 
 Future<Color?> showAdvancedColorPickerDialog(
   BuildContext context, {
@@ -24,7 +27,7 @@ Future<Color?> showAdvancedColorPickerDialog(
   );
 }
 
-class _AdvancedColorPickerDialog extends StatefulWidget {
+class _AdvancedColorPickerDialog extends ConsumerStatefulWidget {
   const _AdvancedColorPickerDialog({
     required this.initialColor,
     required this.title,
@@ -42,12 +45,12 @@ class _AdvancedColorPickerDialog extends StatefulWidget {
   final ValueChanged<int>? onToggleFavorite;
 
   @override
-  State<_AdvancedColorPickerDialog> createState() =>
+  ConsumerState<_AdvancedColorPickerDialog> createState() =>
       _AdvancedColorPickerDialogState();
 }
 
 class _AdvancedColorPickerDialogState
-    extends State<_AdvancedColorPickerDialog> {
+    extends ConsumerState<_AdvancedColorPickerDialog> {
   static const List<List<int>> _curatedPalettes = [
     [0xFFE0483E, 0xFFF37A3A, 0xFFE9B949, 0xFF1DB981, 0xFF2B8CEE, 0xFF9C6BFF],
     [0xFF101116, 0xFF000000, 0xFF1A1C20, 0xFF0A1420, 0xFF120E1D, 0xFFF6F5F3],
@@ -108,6 +111,7 @@ class _AdvancedColorPickerDialogState
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final color = _currentColor;
     final argb = color.toARGB32();
     final r = (color.r * 255).round();
@@ -138,7 +142,9 @@ class _AdvancedColorPickerDialogState
             ),
           ),
           IconButton(
-            tooltip: isFav ? 'Quitar de favoritos' : 'Guardar color favorito',
+            tooltip: isFav
+                ? strings.tr('Quitar de favoritos', 'Remove from favorites')
+                : strings.tr('Guardar color favorito', 'Save favorite color'),
             icon: Icon(
               isFav ? Icons.star_rounded : Icons.star_border_rounded,
               color: isFav ? Colors.amber : null,
@@ -183,10 +189,10 @@ class _AdvancedColorPickerDialogState
                   Expanded(
                     child: TextField(
                       controller: _hexController,
-                      decoration: const InputDecoration(
-                        labelText: 'Código HEX',
+                      decoration: InputDecoration(
+                        labelText: strings.tr('Código HEX', 'HEX code'),
                         isDense: true,
-                        border: OutlineInputBorder(),
+                        border: const OutlineInputBorder(),
                       ),
                       onSubmitted: _onHexSubmitted,
                     ),
@@ -194,14 +200,14 @@ class _AdvancedColorPickerDialogState
                   const SizedBox(width: 8),
                   FilledButton.tonal(
                     onPressed: () => _onHexSubmitted(_hexController.text),
-                    child: const Text('Aplicar'),
+                    child: Text(strings.tr('Aplicar', 'Apply')),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
 
               _LabeledSlider(
-                label: 'Brillo',
+                label: strings.tr('Brillo', 'Brightness'),
                 value: _hsv.value,
                 max: 1.0,
                 display: '${(_hsv.value * 100).round()}%',
@@ -213,7 +219,7 @@ class _AdvancedColorPickerDialogState
                 },
               ),
               _LabeledSlider(
-                label: 'Saturación',
+                label: strings.tr('Saturación', 'Saturation'),
                 value: _hsv.saturation,
                 max: 1.0,
                 display: '${(_hsv.saturation * 100).round()}%',
@@ -226,7 +232,7 @@ class _AdvancedColorPickerDialogState
               ),
               if (widget.allowAlpha)
                 _LabeledSlider(
-                  label: 'Opacidad',
+                  label: strings.tr('Opacidad', 'Opacity'),
                   value: _alpha,
                   max: 1.0,
                   display: '${(_alpha * 100).round()}%',
@@ -272,9 +278,12 @@ class _AdvancedColorPickerDialogState
 
               if (widget.recentColors.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                const Text(
-                  'Recientes',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                Text(
+                  strings.tr('Recientes', 'Recent'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 _ColorSwatchesRow(
@@ -284,9 +293,12 @@ class _AdvancedColorPickerDialogState
               ],
               if (_favorites.isNotEmpty) ...[
                 const SizedBox(height: 10),
-                const Text(
-                  'Favoritos',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                Text(
+                  strings.tr('Favoritos', 'Favorites'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 _ColorSwatchesRow(
@@ -295,9 +307,12 @@ class _AdvancedColorPickerDialogState
                 ),
               ],
               const SizedBox(height: 10),
-              const Text(
-                'Paletas recomendadas',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              Text(
+                strings.tr('Paletas recomendadas', 'Recommended palettes'),
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 6),
               for (final palette in _curatedPalettes) ...[
@@ -311,11 +326,11 @@ class _AdvancedColorPickerDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(strings.tr('Cancelar', 'Cancel')),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_currentColor),
-          child: const Text('Elegir color'),
+          child: Text(strings.tr('Elegir color', 'Choose color')),
         ),
       ],
     );

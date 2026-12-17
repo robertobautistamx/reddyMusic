@@ -7,6 +7,7 @@ import '../../../core/scanner/cover_editor_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../../shared/widgets/track_info_sheet.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../playlists/widgets/add_to_playlist_sheet.dart';
 import '../models/library_models.dart';
 
@@ -161,8 +162,12 @@ class TrackListTile extends ConsumerWidget {
           if (showFavoriteBadge)
             IconButton(
               tooltip: track.isFavorite
-                  ? 'Quitar de favoritos'
-                  : 'Agregar a favoritos',
+                  ? ref
+                        .watch(appStringsProvider)
+                        .tr('Quitar de favoritos', 'Remove from favorites')
+                  : ref
+                        .watch(appStringsProvider)
+                        .tr('Agregar a favoritos', 'Add to favorites'),
               onPressed: () => toggleTrackFavorite(ref, track),
               icon: Icon(
                 track.isFavorite
@@ -175,65 +180,78 @@ class TrackListTile extends ConsumerWidget {
               ),
             ),
           PopupMenuButton<_TrackMenuAction>(
-            tooltip: 'Más opciones',
+            tooltip: ref
+                .watch(appStringsProvider)
+                .tr('Más opciones', 'More options'),
             icon: const Icon(Icons.more_vert_rounded, size: 20),
             onSelected: (action) => _handleMenuAction(context, ref, action),
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _TrackMenuAction.playNow,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.play_arrow_rounded),
-                  title: Text('Reproducir ahora'),
+            itemBuilder: (context) {
+              final strings = ref.read(appStringsProvider);
+              return [
+                PopupMenuItem(
+                  value: _TrackMenuAction.playNow,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.play_arrow_rounded),
+                    title: Text(strings.tr('Reproducir ahora', 'Play now')),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _TrackMenuAction.playNext,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.playlist_play_rounded),
-                  title: Text('Reproducir a continuación'),
+                PopupMenuItem(
+                  value: _TrackMenuAction.playNext,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.playlist_play_rounded),
+                    title: Text(
+                      strings.tr('Reproducir a continuación', 'Play next'),
+                    ),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _TrackMenuAction.addToEnd,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.queue_music_rounded),
-                  title: Text('Agregar al final'),
+                PopupMenuItem(
+                  value: _TrackMenuAction.addToEnd,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.queue_music_rounded),
+                    title: Text(
+                      strings.tr('Agregar al final', 'Add to end of queue'),
+                    ),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _TrackMenuAction.addToPlaylist,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.playlist_add_rounded),
-                  title: Text('Agregar a playlist'),
+                PopupMenuItem(
+                  value: _TrackMenuAction.addToPlaylist,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.playlist_add_rounded),
+                    title: Text(
+                      strings.tr('Agregar a playlist', 'Add to playlist'),
+                    ),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _TrackMenuAction.editCover,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.photo_library_outlined),
-                  title: Text('Cambiar portada'),
+                PopupMenuItem(
+                  value: _TrackMenuAction.editCover,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: Text(strings.tr('Cambiar portada', 'Change cover')),
+                  ),
                 ),
-              ),
-              PopupMenuItem(
-                value: _TrackMenuAction.info,
-                child: ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.info_outline_rounded),
-                  title: Text('Información y compartir'),
+                PopupMenuItem(
+                  value: _TrackMenuAction.info,
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.info_outline_rounded),
+                    title: Text(
+                      strings.tr('Información y compartir', 'Info & share'),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ];
+            },
           ),
         ],
       ),
@@ -255,15 +273,28 @@ class TrackListTile extends ConsumerWidget {
     _TrackMenuAction action,
   ) async {
     final handler = ref.read(audioHandlerProvider);
+    final strings = ref.read(appStringsProvider);
     switch (action) {
       case _TrackMenuAction.playNow:
         _playFromContext(ref);
       case _TrackMenuAction.playNext:
         handler.playNext(track);
-        _showToast(context, '“${track.title}” se reproducirá a continuación.');
+        _showToast(
+          context,
+          strings.tr(
+            '“${track.title}” se reproducirá a continuación.',
+            '“${track.title}” will play next.',
+          ),
+        );
       case _TrackMenuAction.addToEnd:
         handler.addToQueueEnd(track);
-        _showToast(context, '“${track.title}” agregada al final de la cola.');
+        _showToast(
+          context,
+          strings.tr(
+            '“${track.title}” agregada al final de la cola.',
+            '“${track.title}” added to the end of the queue.',
+          ),
+        );
       case _TrackMenuAction.addToPlaylist:
         showAddToPlaylistSheet(context, track: track);
       case _TrackMenuAction.editCover:
@@ -275,12 +306,21 @@ class TrackListTile extends ConsumerWidget {
           if (updated != null && context.mounted) {
             _showToast(
               context,
-              'Portada de “${track.title}” actualizada (600×600).',
+              strings.tr(
+                'Portada de “${track.title}” actualizada (600×600).',
+                'Cover for “${track.title}” updated (600×600).',
+              ),
             );
           }
         } catch (error) {
           if (context.mounted) {
-            _showToast(context, 'No se pudo cambiar la portada: $error');
+            _showToast(
+              context,
+              strings.tr(
+                'No se pudo cambiar la portada: $error',
+                'Could not change cover: $error',
+              ),
+            );
           }
         }
       case _TrackMenuAction.info:

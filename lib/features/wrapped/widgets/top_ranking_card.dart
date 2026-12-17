@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/wrapped_models.dart';
 
-class TopRankingCard extends StatelessWidget {
+class TopRankingCard extends ConsumerWidget {
   const TopRankingCard({
     super.key,
     required this.title,
@@ -18,7 +20,8 @@ class TopRankingCard extends StatelessWidget {
   final bool showCover;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final maxDurationMs = items.isEmpty
@@ -46,7 +49,10 @@ class TopRankingCard extends StatelessWidget {
             const SizedBox(height: 14),
             if (items.isEmpty)
               Text(
-                'Aún no hay suficientes escuchas en este periodo.',
+                strings.tr(
+                  'Aún no hay suficientes escuchas en este periodo.',
+                  'Not enough plays in this period yet.',
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

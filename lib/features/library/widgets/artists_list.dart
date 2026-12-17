@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/library_models.dart';
 
-class ArtistsList extends StatelessWidget {
+class ArtistsList extends ConsumerWidget {
   const ArtistsList({
     super.key,
     required this.artists,
@@ -14,9 +16,10 @@ class ArtistsList extends StatelessWidget {
   final void Function(ArtistSummary artist) onArtistSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -24,9 +27,9 @@ class ArtistsList extends StatelessWidget {
       itemBuilder: (context, index) {
         final artist = artists[index];
         final albumsLabel =
-            '${artist.albumCount} ${artist.albumCount == 1 ? 'álbum' : 'álbumes'}';
+            '${artist.albumCount} ${artist.albumCount == 1 ? strings.tr('álbum', 'album') : strings.tr('álbumes', 'albums')}';
         final tracksLabel =
-            '${artist.trackCount} ${artist.trackCount == 1 ? 'canción' : 'canciones'}';
+            '${artist.trackCount} ${artist.trackCount == 1 ? strings.tr('canción', 'song') : strings.tr('canciones', 'songs')}';
 
         return ListTile(
           contentPadding: const EdgeInsets.symmetric(

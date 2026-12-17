@@ -162,7 +162,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Limpiar búsqueda',
+                        tooltip: strings.tr('Limpiar búsqueda', 'Clear search'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: _clear,
                       )
@@ -193,43 +193,44 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget _buildExploreState(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final historyAsync = ref.watch(_recentSearchHistoryProvider);
     final artistsAsync = ref.watch(libraryArtistsProvider);
     final recentPlayedAsync = ref.watch(libraryRecentlyPlayedProvider);
 
     final categories = <({String label, IconData icon, VoidCallback onTap})>[
       (
-        label: 'Canciones',
+        label: strings.tr('Canciones', 'Songs'),
         icon: Icons.music_note_rounded,
         onTap: () => widget.onNavigateLibraryTab(0),
       ),
       (
-        label: 'Artistas',
+        label: strings.tr('Artistas', 'Artists'),
         icon: Icons.person_rounded,
         onTap: () => widget.onNavigateLibraryTab(1),
       ),
       (
-        label: 'Álbumes',
+        label: strings.tr('Álbumes', 'Albums'),
         icon: Icons.album_rounded,
         onTap: () => widget.onNavigateLibraryTab(2),
       ),
       (
-        label: 'Géneros',
+        label: strings.tr('Géneros', 'Genres'),
         icon: Icons.category_rounded,
         onTap: () => widget.onNavigateLibraryTab(3),
       ),
       (
-        label: 'Carpetas',
+        label: strings.tr('Carpetas', 'Folders'),
         icon: Icons.folder_rounded,
         onTap: () => widget.onNavigateLibraryTab(4),
       ),
       (
-        label: 'Playlists',
+        label: strings.tr('Playlists', 'Playlists'),
         icon: Icons.queue_music_rounded,
         onTap: () => widget.onNavigateLibraryTab(5),
       ),
       (
-        label: 'Favoritos',
+        label: strings.tr('Favoritos', 'Favorites'),
         icon: Icons.favorite_rounded,
         onTap: widget.onNavigateFavorites,
       ),
@@ -246,7 +247,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           Row(
             children: [
               Text(
-                'Búsquedas recientes',
+                strings.tr('Búsquedas recientes', 'Recent searches'),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -254,7 +255,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               const Spacer(),
               TextButton(
                 onPressed: () => ref.read(searchHistoryDaoProvider).clearAll(),
-                child: const Text('Borrar todo'),
+                child: Text(strings.tr('Borrar todo', 'Clear all')),
               ),
             ],
           ),
@@ -275,7 +276,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           const SizedBox(height: 18),
         ],
         Text(
-          'Explorar por categoría',
+          strings.tr('Explorar por categoría', 'Browse by category'),
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -326,7 +327,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (artists.isNotEmpty) ...[
           const SizedBox(height: 22),
           Text(
-            'Artistas frecuentes',
+            strings.tr('Artistas frecuentes', 'Frequent artists'),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -352,7 +353,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (recentlyPlayed.isNotEmpty) ...[
           const SizedBox(height: 22),
           Text(
-            'Reproducidas recientemente',
+            strings.tr('Reproducidas recientemente', 'Recently played'),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -372,6 +373,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   Widget _buildResultsState(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final allArtists =
         ref.watch(libraryArtistsProvider).asData?.value ?? const [];
 
@@ -387,7 +389,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             itemBuilder: (context, index) {
               final f = SearchResultFilter.values[index];
               return ChoiceChip(
-                label: Text(f.label),
+                label: Text(strings.translate(f.label)),
                 selected: f == _filter,
                 onSelected: (_) => setState(() => _filter = f),
               );
@@ -408,7 +410,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _filter == SearchResultFilter.songs) &&
                         _results.tracks.isNotEmpty) ...[
                       _ResultSectionTitle(
-                        'Canciones (${_results.tracks.length})',
+                        '${strings.tr('Canciones', 'Songs')} (${_results.tracks.length})',
                       ),
                       for (
                         var i = 0;
@@ -436,7 +438,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _filter == SearchResultFilter.artists) &&
                         _results.artists.isNotEmpty) ...[
                       _ResultSectionTitle(
-                        'Artistas (${_results.artists.length})',
+                        '${strings.tr('Artistas', 'Artists')} (${_results.artists.length})',
                       ),
                       for (final artist in _results.artists.take(
                         _filter == SearchResultFilter.all ? 5 : 40,
@@ -451,7 +453,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                           title: Text(artist.artist),
                           subtitle: Text(
-                            '${artist.trackCount} canciones · ${artist.albumCount} álbumes',
+                            '${artist.trackCount} ${strings.tr('canciones', 'songs')} · ${artist.albumCount} ${strings.tr('álbumes', 'albums')}',
                           ),
                           onTap: () {
                             ref
@@ -470,7 +472,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _filter == SearchResultFilter.albums) &&
                         _results.albums.isNotEmpty) ...[
                       _ResultSectionTitle(
-                        'Álbumes (${_results.albums.length})',
+                        '${strings.tr('Álbumes', 'Albums')} (${_results.albums.length})',
                       ),
                       for (final album in _results.albums.take(
                         _filter == SearchResultFilter.all ? 5 : 40,
@@ -483,7 +485,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                           title: Text(album.album),
                           subtitle: Text(
-                            '${album.artist} · ${album.trackCount} pistas',
+                            '${album.artist} · ${album.trackCount} ${strings.tr('pistas', 'tracks')}',
                           ),
                           onTap: () {
                             ref
@@ -501,7 +503,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _filter == SearchResultFilter.folders) &&
                         _results.folders.isNotEmpty) ...[
                       _ResultSectionTitle(
-                        'Carpetas (${_results.folders.length})',
+                        '${strings.tr('Carpetas', 'Folders')} (${_results.folders.length})',
                       ),
                       for (final folder in _results.folders.take(
                         _filter == SearchResultFilter.all ? 5 : 40,
@@ -513,7 +515,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                           title: Text(folder.folderName),
                           subtitle: Text(
-                            '${folder.trackCount} pistas · ${folder.folderPath}',
+                            '${folder.trackCount} ${strings.tr('pistas', 'tracks')} · ${folder.folderPath}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -531,7 +533,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _filter == SearchResultFilter.playlists) &&
                         _results.playlists.isNotEmpty) ...[
                       _ResultSectionTitle(
-                        'Playlists (${_results.playlists.length})',
+                        '${strings.tr('Playlists', 'Playlists')} (${_results.playlists.length})',
                       ),
                       for (final pl in _results.playlists)
                         ListTile(
@@ -541,7 +543,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             borderRadius: 8,
                           ),
                           title: Text(pl.playlist.name),
-                          subtitle: Text('${pl.trackCount} canciones'),
+                          subtitle: Text(
+                            '${pl.trackCount} ${strings.tr('canciones', 'songs')}',
+                          ),
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
@@ -566,6 +570,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   ) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
@@ -581,7 +586,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'No encontramos esa canción.',
+                strings.tr(
+                  'No encontramos esa canción.',
+                  'We could not find that song.',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -589,7 +597,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Intenta buscar por el nombre del artista o álbum.',
+                strings.tr(
+                  'Intenta buscar por el nombre del artista o álbum.',
+                  'Try searching by artist or album name.',
+                ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,

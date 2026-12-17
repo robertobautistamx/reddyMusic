@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/library_models.dart';
 import '../providers/library_providers.dart';
@@ -14,6 +15,7 @@ class FolderDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final tracksAsync = ref.watch(folderTracksProvider(folder.folderPath));
     final cs = Theme.of(context).colorScheme;
 
@@ -21,7 +23,9 @@ class FolderDetailScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(folder.folderName)),
       bottomNavigationBar: const MiniPlayer(),
       body: tracksAsync.when(
-        loading: () => const Center(child: Text('Cargando carpeta...')),
+        loading: () => Center(
+          child: Text(strings.tr('Cargando carpeta...', 'Loading folder...')),
+        ),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (tracks) {
           return Column(
@@ -49,7 +53,7 @@ class FolderDetailScreen extends ConsumerWidget {
                                     .read(audioHandlerProvider)
                                     .playQueue(tracks),
                           icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Reproducir'),
+                          label: Text(strings.tr('Reproducir', 'Play')),
                         ),
                         const SizedBox(width: 10),
                         OutlinedButton.icon(
@@ -62,7 +66,7 @@ class FolderDetailScreen extends ConsumerWidget {
                                       .playQueue(shuffled);
                                 },
                           icon: const Icon(Icons.shuffle_rounded),
-                          label: const Text('Aleatorio'),
+                          label: Text(strings.tr('Aleatorio', 'Shuffle')),
                         ),
                       ],
                     ),

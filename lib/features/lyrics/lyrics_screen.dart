@@ -55,8 +55,12 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
   }
 
   Future<void> _importLyricsFile(Track track) async {
+    final strings = ref.read(appStringsProvider);
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Importar archivo de letras (.lrc o .txt)',
+      dialogTitle: strings.tr(
+        'Importar archivo de letras (.lrc o .txt)',
+        'Import lyrics file (.lrc or .txt)',
+      ),
       type: FileType.custom,
       allowedExtensions: const ['lrc', 'txt'],
     );
@@ -69,16 +73,22 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
       if (path != null && path.isNotEmpty) {
         final localFile = File(path);
         if (await localFile.length() > LyricsService.maxLyricsBytes) {
-          throw const FormatException(
-            'El archivo de letras supera el límite permitido (512 KB).',
+          throw FormatException(
+            strings.tr(
+              'El archivo de letras supera el límite permitido (512 KB).',
+              'The lyrics file exceeds the allowed limit (512 KB).',
+            ),
           );
         }
         text = await localFile.readAsString();
       } else {
         final bytes = await file.readAsBytes();
         if (bytes.length > LyricsService.maxLyricsBytes) {
-          throw const FormatException(
-            'El archivo de letras supera el límite permitido (512 KB).',
+          throw FormatException(
+            strings.tr(
+              'El archivo de letras supera el límite permitido (512 KB).',
+              'The lyrics file exceeds the allowed limit (512 KB).',
+            ),
           );
         }
         text = utf8.decode(bytes, allowMalformed: true);
@@ -99,26 +109,37 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo leer el archivo: $e')),
+          SnackBar(
+            content: Text(
+              strings.tr(
+                'No se pudo leer el archivo: $e',
+                'Could not read file: $e',
+              ),
+            ),
+          ),
         );
       }
     }
   }
 
   Future<void> _editLyricsDialog(Track track) async {
+    final strings = ref.read(appStringsProvider);
     final controller = TextEditingController(text: _lyrics?.rawText ?? '');
     final saved = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Editar letras'),
+        title: Text(strings.tr('Editar letras', 'Edit lyrics')),
         content: SizedBox(
           width: 460,
           child: TextField(
             controller: controller,
             maxLines: 14,
-            decoration: const InputDecoration(
-              hintText: 'Pega texto plano o líneas LRC con tiempo, por ejemplo:\n[00:12.50] Primera línea...',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              hintText: strings.tr(
+                'Pega texto plano o líneas LRC con tiempo, por ejemplo:\n[00:12.50] Primera línea...',
+                'Paste plain text or timed LRC lines, for example:\n[00:12.50] First line...',
+              ),
+              border: const OutlineInputBorder(),
             ),
           ),
         ),
@@ -126,15 +147,15 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
           if (_lyrics != null)
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(''),
-              child: const Text('Eliminar'),
+              child: Text(strings.tr('Eliminar', 'Delete')),
             ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
+            child: Text(strings.tr('Cancelar', 'Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
-            child: const Text('Guardar'),
+            child: Text(strings.tr('Guardar', 'Save')),
           ),
         ],
       ),
@@ -183,6 +204,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final track =
         widget.trackOverride ??
         ref.watch(playerStateProvider.select((s) => s.currentTrack));
@@ -228,7 +250,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              track?.title ?? 'Letras',
+              track?.title ?? strings.tr('Letras', 'Lyrics'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -245,12 +267,15 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
         actions: [
           if (track != null) ...[
             IconButton(
-              tooltip: 'Importar archivo .lrc / .txt',
+              tooltip: strings.tr(
+                'Importar archivo .lrc / .txt',
+                'Import .lrc / .txt file',
+              ),
               icon: const Icon(Icons.file_open_outlined),
               onPressed: () => _importLyricsFile(track),
             ),
             IconButton(
-              tooltip: 'Editar letras',
+              tooltip: strings.tr('Editar letras', 'Edit lyrics'),
               icon: const Icon(Icons.edit_note_rounded),
               onPressed: () => _editLyricsDialog(track),
             ),
@@ -267,10 +292,10 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
         ),
         child: SafeArea(
           child: track == null
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'No hay canción activa',
-                    style: TextStyle(color: Colors.white70),
+                    strings.tr('No hay canción activa', 'No active song'),
+                    style: const TextStyle(color: Colors.white70),
                   ),
                 )
               : Column(
@@ -298,7 +323,10 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                           ),
                           if (_lyrics?.isSynced ?? false) ...[
                             IconButton(
-                              tooltip: 'Adelantar letras -0.25s',
+                              tooltip: strings.tr(
+                                'Adelantar letras -0.25s',
+                                'Advance lyrics -0.25s',
+                              ),
                               icon: const Icon(
                                 Icons.remove_circle_outline,
                                 color: Colors.white70,
@@ -314,7 +342,10 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Retrasar letras +0.25s',
+                              tooltip: strings.tr(
+                                'Retrasar letras +0.25s',
+                                'Delay lyrics +0.25s',
+                              ),
                               icon: const Icon(
                                 Icons.add_circle_outline,
                                 color: Colors.white70,
@@ -328,10 +359,13 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                     ),
                     Expanded(
                       child: _loading
-                          ? const Center(
+                          ? Center(
                               child: Text(
-                                'Buscando letras locales...',
-                                style: TextStyle(color: Colors.white70),
+                                strings.tr(
+                                  'Buscando letras locales...',
+                                  'Searching local lyrics...',
+                                ),
+                                style: const TextStyle(color: Colors.white70),
                               ),
                             )
                           : (_lyrics == null || _lyrics!.isEmpty)
@@ -415,14 +449,15 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
   }
 }
 
-class _EmptyLyricsView extends StatelessWidget {
+class _EmptyLyricsView extends ConsumerWidget {
   const _EmptyLyricsView({required this.onImport, required this.onEdit});
 
   final VoidCallback onImport;
   final VoidCallback onEdit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
@@ -437,19 +472,22 @@ class _EmptyLyricsView extends StatelessWidget {
                 color: Colors.white60,
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Sin letras disponibles',
-                style: TextStyle(
+              Text(
+                strings.tr('Sin letras disponibles', 'No lyrics available'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'No se encontraron letras embebidas ni archivos .lrc/.txt junto a esta canción. Puedes importar un archivo o escribirla manualmente.',
+              Text(
+                strings.tr(
+                  'No se encontraron letras embebidas ni archivos .lrc/.txt junto a esta canción. Puedes importar un archivo o escribirla manualmente.',
+                  'No embedded lyrics or .lrc/.txt files were found next to this song. You can import a file or write them manually.',
+                ),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70, height: 1.4),
+                style: const TextStyle(color: Colors.white70, height: 1.4),
               ),
               const SizedBox(height: 18),
               Wrap(
@@ -460,7 +498,9 @@ class _EmptyLyricsView extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onImport,
                     icon: const Icon(Icons.file_open_outlined),
-                    label: const Text('Importar .LRC / .TXT'),
+                    label: Text(
+                      strings.tr('Importar .LRC / .TXT', 'Import .LRC / .TXT'),
+                    ),
                   ),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -469,7 +509,7 @@ class _EmptyLyricsView extends StatelessWidget {
                     ),
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Escribir letra'),
+                    label: Text(strings.tr('Escribir letra', 'Write lyrics')),
                   ),
                 ],
               ),

@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/audio/player_provider.dart';
 import '../../core/database/database_provider.dart';
 import '../../shared/widgets/track_cover.dart';
+import '../personalization/providers/personalization_provider.dart';
 import 'models/wrapped_models.dart';
 import 'providers/wrapped_providers.dart';
 
@@ -47,24 +48,30 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
   }
 
   Future<void> _confirmClearHistory() async {
+    final strings = ref.read(appStringsProvider);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Borrar historial musical'),
-        content: const Text(
-          'Se eliminarán todas las estadísticas locales y contadores de reproducción. Tus archivos de música y playlists no se verán afectados.',
+        title: Text(
+          strings.tr('Borrar historial musical', 'Clear listening history'),
+        ),
+        content: Text(
+          strings.tr(
+            'Se eliminarán todas las estadísticas locales y contadores de reproducción. Tus archivos de música y playlists no se verán afectados.',
+            'All local statistics and play counts will be deleted. Your music files and playlists will not be affected.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(strings.tr('Cancelar', 'Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Borrar historial'),
+            child: Text(strings.tr('Borrar historial', 'Clear history')),
           ),
         ],
       ),
@@ -73,8 +80,13 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
     await ref.read(playbackEventsDaoProvider).clearAllHistory();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Historial musical borrado.'),
+        SnackBar(
+          content: Text(
+            strings.tr(
+              'Historial musical borrado.',
+              'Listening history cleared.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -83,6 +95,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
   Future<void> _shareSummaryImage() async {
     if (_exportingImage) return;
+    final strings = ref.read(appStringsProvider);
     setState(() => _exportingImage = true);
     try {
       final boundary =
@@ -104,13 +117,23 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(outFile.path)],
-          text: 'Mi Reddy Pulse en Reddy Music',
+          text: strings.tr(
+            'Mi Reddy Pulse en Reddy Music',
+            'My Reddy Pulse on Reddy Music',
+          ),
         ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo compartir la imagen: $e')),
+          SnackBar(
+            content: Text(
+              strings.tr(
+                'No se pudo compartir la imagen: $e',
+                'Could not share image: $e',
+              ),
+            ),
+          ),
         );
       }
     } finally {
@@ -120,6 +143,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final filter = ref.watch(wrappedFilterProvider);
@@ -133,7 +157,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
         actions: [
           if (reportAsync.asData?.value.isEmpty == false)
             IconButton(
-              tooltip: 'Compartir tu Reddy Pulse como imagen',
+              tooltip: strings.tr(
+                'Compartir tu Reddy Pulse como imagen',
+                'Share your Reddy Pulse as an image',
+              ),
               icon: _exportingImage
                   ? const SizedBox(
                       width: 18,
@@ -144,7 +171,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
               onPressed: _exportingImage ? null : _shareSummaryImage,
             ),
           PopupMenuButton<String>(
-            tooltip: 'Opciones de Reddy Pulse',
+            tooltip: strings.tr(
+              'Opciones de Reddy Pulse',
+              'Reddy Pulse options',
+            ),
             onSelected: (v) {
               if (v == 'toggle') _toggleTracking(!_trackingEnabled);
               if (v == 'clear') _confirmClearHistory();
@@ -162,18 +192,24 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                   ),
                   title: Text(
                     _trackingEnabled
-                        ? 'Pausar registro de Reddy Pulse'
-                        : 'Activar registro de Reddy Pulse',
+                        ? strings.tr(
+                            'Pausar registro de Reddy Pulse',
+                            'Pause Reddy Pulse tracking',
+                          )
+                        : strings.tr(
+                            'Activar registro de Reddy Pulse',
+                            'Enable Reddy Pulse tracking',
+                          ),
                   ),
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'clear',
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.delete_outline_rounded),
-                  title: Text('Borrar historial'),
+                  leading: const Icon(Icons.delete_outline_rounded),
+                  title: Text(strings.tr('Borrar historial', 'Clear history')),
                 ),
               ),
             ],
@@ -192,7 +228,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
               itemBuilder: (context, index) {
                 final type = WrappedPeriodType.values[index];
                 return ChoiceChip(
-                  label: Text(type.label),
+                  label: Text(strings.translate(type.label)),
                   selected: filter.periodType == type,
                   onSelected: (_) => ref
                       .read(wrappedFilterProvider.notifier)
@@ -207,7 +243,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Row(
                 children: [
-                  const Text('Año: '),
+                  Text('${strings.tr('Año', 'Year')}: '),
                   DropdownButton<int>(
                     value: years.contains(filter.selectedYear)
                         ? filter.selectedYear
@@ -236,16 +272,26 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                 color: cs.surfaceContainerHigh,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
-                'El registro de estadísticas está desactivado actualmente.',
-                style: TextStyle(fontSize: 12),
+              child: Text(
+                strings.tr(
+                  'El registro de estadísticas está desactivado actualmente.',
+                  'Statistics tracking is currently disabled.',
+                ),
+                style: const TextStyle(fontSize: 12),
               ),
             ),
           Expanded(
             child: reportAsync.when(
-              loading: () =>
-                  const Center(child: Text('Calculando estadísticas...')),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              loading: () => Center(
+                child: Text(
+                  strings.tr(
+                    'Calculando estadísticas...',
+                    'Calculating statistics...',
+                  ),
+                ),
+              ),
+              error: (e, _) =>
+                  Center(child: Text('${strings.tr('Error', 'Error')}: $e')),
               data: (report) {
                 if (report.isEmpty) {
                   return Center(
@@ -263,7 +309,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Sin estadísticas en este periodo',
+                              strings.tr(
+                                'Sin estadísticas en este periodo',
+                                'No statistics for this period',
+                              ),
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -271,7 +320,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Escucha tus canciones locales durante al menos 30 segundos y aquí verás tu tiempo, rachas, horarios y Top 10.',
+                              strings.tr(
+                                'Escucha tus canciones locales durante al menos 30 segundos y aquí verás tu tiempo, rachas, horarios y Top 10.',
+                                'Listen to your local songs for at least 30 seconds and you will see your time, streaks, listening hours, and Top 10 here.',
+                              ),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: cs.onSurfaceVariant,
@@ -299,25 +351,39 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                       children: [
                         _MiniMetricTile(
                           icon: Icons.local_fire_department_rounded,
-                          label: 'Racha máxima',
-                          value: '${report.maxStreakDays} días',
+                          label: strings.tr('Racha máxima', 'Longest streak'),
+                          value: report.maxStreakDays == 1
+                              ? strings.tr('1 día', '1 day')
+                              : strings.tr(
+                                  '${report.maxStreakDays} días',
+                                  '${report.maxStreakDays} days',
+                                ),
                         ),
                         if (report.habit != null)
                           _MiniMetricTile(
                             icon: Icons.schedule_rounded,
-                            label: 'Horario habitual',
-                            value: report.habit!.dominant.label,
+                            label: strings.tr(
+                              'Horario habitual',
+                              'Usual schedule',
+                            ),
+                            value: strings.translate(
+                              report.habit!.dominant.label,
+                            ),
                           ),
                         if (report.peakMonth != null)
                           _MiniMetricTile(
                             icon: Icons.calendar_month_rounded,
-                            label: 'Mes pico',
-                            value: report.peakMonth!.monthLabel,
+                            label: strings.tr('Mes pico', 'Peak month'),
+                            value: strings.translate(
+                              report.peakMonth!.monthLabel,
+                            ),
                           ),
                         _MiniMetricTile(
                           icon: Icons.devices_rounded,
-                          label: 'Dispositivos',
-                          value: report.deviceSplit.summaryHeadline,
+                          label: strings.tr('Dispositivos', 'Devices'),
+                          value: strings.translate(
+                            report.deviceSplit.summaryHeadline,
+                          ),
                         ),
                       ],
                     ),
@@ -331,7 +397,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Horarios de reproducción',
+                                strings.tr(
+                                  'Horarios de reproducción',
+                                  'Listening hours',
+                                ),
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -357,7 +426,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
                     if (report.topTracks.isNotEmpty) ...[
                       _RankingCard(
-                        title: 'Top ${report.topTracks.length} canciones',
+                        title: strings.tr(
+                          'Top ${report.topTracks.length} canciones',
+                          'Top ${report.topTracks.length} songs',
+                        ),
                         items: report.topTracks,
                       ),
                       const SizedBox(height: 14),
@@ -365,7 +437,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
                     if (report.topArtists.isNotEmpty) ...[
                       _RankingCard(
-                        title: 'Top ${report.topArtists.length} artistas',
+                        title: strings.tr(
+                          'Top ${report.topArtists.length} artistas',
+                          'Top ${report.topArtists.length} artists',
+                        ),
                         items: report.topArtists,
                       ),
                       const SizedBox(height: 14),
@@ -373,7 +448,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
                     if (report.topAlbums.isNotEmpty) ...[
                       _RankingCard(
-                        title: 'Álbumes más escuchados',
+                        title: strings.tr(
+                          'Álbumes más escuchados',
+                          'Most played albums',
+                        ),
                         items: report.topAlbums,
                       ),
                       const SizedBox(height: 14),
@@ -381,7 +459,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
                     if (report.topGenres.isNotEmpty) ...[
                       _RankingCard(
-                        title: 'Géneros frecuentes',
+                        title: strings.tr('Géneros frecuentes', 'Top genres'),
                         items: report.topGenres,
                       ),
                       const SizedBox(height: 14),
@@ -395,7 +473,10 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Historial reciente',
+                                strings.tr(
+                                  'Historial reciente',
+                                  'Recent history',
+                                ),
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -436,12 +517,13 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
   }
 }
 
-class _ShareableSummaryCard extends StatelessWidget {
+class _ShareableSummaryCard extends ConsumerWidget {
   const _ShareableSummaryCard({required this.report});
   final WrappedReport report;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final cs = Theme.of(context).colorScheme;
     final topTrack = report.topTracks.firstOrNull;
     final topArtist = report.topArtists.firstOrNull;
@@ -471,7 +553,7 @@ class _ShareableSummaryCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'REDDY PULSE · ${report.filter.periodType.label.toUpperCase()}',
+                'REDDY PULSE · ${strings.translate(report.filter.periodType.label).toUpperCase()}',
                 style: const TextStyle(
                   color: Colors.white70,
                   fontSize: 11,
@@ -492,7 +574,10 @@ class _ShareableSummaryCard extends StatelessWidget {
             ),
           ),
           Text(
-            '${report.totalEvents} reproducciones · ${report.uniqueTracksCount} canciones · ${report.uniqueArtistsCount} artistas',
+            strings.tr(
+              '${report.totalEvents} reproducciones · ${report.uniqueTracksCount} canciones · ${report.uniqueArtistsCount} artistas',
+              '${report.totalEvents} plays · ${report.uniqueTracksCount} songs · ${report.uniqueArtistsCount} artists',
+            ),
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
           if (topTrack != null || topArtist != null) ...[
@@ -508,7 +593,10 @@ class _ShareableSummaryCard extends StatelessWidget {
                 children: [
                   if (topTrack != null)
                     Text(
-                      'Canción #1: ${topTrack.title} (${topTrack.playCount}x)',
+                      strings.tr(
+                        'Canción #1: ${topTrack.title} (${topTrack.playCount}x)',
+                        '#1 Song: ${topTrack.title} (${topTrack.playCount}x)',
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -519,7 +607,10 @@ class _ShareableSummaryCard extends StatelessWidget {
                   if (topArtist != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Artista #1: ${topArtist.title} (${formatListeningTime(topArtist.totalDurationMs)})',
+                      strings.tr(
+                        'Artista #1: ${topArtist.title} (${formatListeningTime(topArtist.totalDurationMs)})',
+                        '#1 Artist: ${topArtist.title} (${formatListeningTime(topArtist.totalDurationMs)})',
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white70),

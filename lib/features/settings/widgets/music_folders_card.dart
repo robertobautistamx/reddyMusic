@@ -6,6 +6,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/platform/storage_permission_service.dart';
 import '../../../core/scanner/scanner_models.dart';
 import '../../../core/scanner/scanner_provider.dart';
+import '../../personalization/providers/personalization_provider.dart';
 
 class MusicFoldersCard extends ConsumerWidget {
   const MusicFoldersCard({super.key});
@@ -14,6 +15,7 @@ class MusicFoldersCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
 
     final foldersAsync = ref.watch(musicFoldersStreamProvider);
     final activeCount = ref.watch(activeTrackCountProvider).asData?.value ?? 0;
@@ -42,14 +44,17 @@ class MusicFoldersCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Carpetas de música',
+                        strings.tr('Carpetas de música', 'Music folders'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Formatos: MP3, FLAC, M4A/AAC, OGG, WAV y Opus.',
+                        strings.tr(
+                          'Formatos: MP3, FLAC, M4A/AAC, OGG, WAV y Opus.',
+                          'Formats: MP3, FLAC, M4A/AAC, OGG, WAV, and Opus.',
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -83,7 +88,10 @@ class MusicFoldersCard extends ConsumerWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Permiso de música local requerido',
+                            strings.tr(
+                              'Permiso de música local requerido',
+                              'Local music permission required',
+                            ),
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: colorScheme.onTertiaryContainer,
                               fontWeight: FontWeight.w700,
@@ -96,8 +104,14 @@ class MusicFoldersCard extends ConsumerWidget {
                     Text(
                       permissionStatus ==
                               StoragePermissionStatus.permanentlyDenied
-                          ? 'Habilita el acceso a "Música y audio" en los ajustes de Android para poder leer tus carpetas.'
-                          : 'Para buscar y reproducir tu música offline, Android necesita que aceptes el permiso de lectura de audio.',
+                          ? strings.tr(
+                              'Habilita el acceso a "Música y audio" en los ajustes de Android para poder leer tus carpetas.',
+                              'Enable access to "Music and audio" in Android settings to read your folders.',
+                            )
+                          : strings.tr(
+                              'Para buscar y reproducir tu música offline, Android necesita que aceptes el permiso de lectura de audio.',
+                              'To find and play your offline music, Android needs you to grant audio reading permission.',
+                            ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onTertiaryContainer,
                       ),
@@ -116,7 +130,12 @@ class MusicFoldersCard extends ConsumerWidget {
                                   .openSystemSettings();
                             },
                             icon: const Icon(Icons.settings_outlined, size: 18),
-                            label: const Text('Abrir ajustes de Android'),
+                            label: Text(
+                              strings.tr(
+                                'Abrir ajustes de Android',
+                                'Open Android settings',
+                              ),
+                            ),
                           )
                         else
                           FilledButton.icon(
@@ -124,13 +143,20 @@ class MusicFoldersCard extends ConsumerWidget {
                                 .read(scannerControllerProvider.notifier)
                                 .requestStoragePermission(),
                             icon: const Icon(Icons.check_rounded, size: 18),
-                            label: const Text('Permitir acceso a música'),
+                            label: Text(
+                              strings.tr(
+                                'Permitir acceso a música',
+                                'Allow music access',
+                              ),
+                            ),
                           ),
                         TextButton(
                           onPressed: () => ref
                               .read(audioPermissionProvider.notifier)
                               .refresh(),
-                          child: const Text('Ya lo activé'),
+                          child: Text(
+                            strings.tr('Ya lo activé', 'I already enabled it'),
+                          ),
                         ),
                       ],
                     ),
@@ -145,16 +171,20 @@ class MusicFoldersCard extends ConsumerWidget {
               children: [
                 _StatPill(
                   icon: Icons.music_note_rounded,
-                  label:
-                      '$activeCount ${activeCount == 1 ? 'canción' : 'canciones'}',
+                  label: strings.tr(
+                    '$activeCount ${activeCount == 1 ? 'canción' : 'canciones'}',
+                    '$activeCount ${activeCount == 1 ? 'song' : 'songs'}',
+                  ),
                   backgroundColor: colorScheme.primaryContainer,
                   foregroundColor: colorScheme.onPrimaryContainer,
                 ),
                 if (missingCount > 0)
                   _StatPill(
                     icon: Icons.warning_amber_rounded,
-                    label:
-                        '$missingCount ${missingCount == 1 ? 'no encontrada' : 'no encontradas'}',
+                    label: strings.tr(
+                      '$missingCount ${missingCount == 1 ? 'no encontrada' : 'no encontradas'}',
+                      '$missingCount missing',
+                    ),
                     backgroundColor: colorScheme.errorContainer,
                     foregroundColor: colorScheme.onErrorContainer,
                   ),
@@ -174,7 +204,12 @@ class MusicFoldersCard extends ConsumerWidget {
                               .read(scannerControllerProvider.notifier)
                               .discoverAndScanAndroidMusic(),
                     icon: const Icon(Icons.manage_search_rounded, size: 18),
-                    label: const Text('Buscar música en el celular'),
+                    label: Text(
+                      strings.tr(
+                        'Buscar música en el celular',
+                        'Find music on phone',
+                      ),
+                    ),
                   ),
                 if (supportsAndroidAutoDiscovery)
                   OutlinedButton.icon(
@@ -187,7 +222,7 @@ class MusicFoldersCard extends ConsumerWidget {
                       Icons.create_new_folder_outlined,
                       size: 18,
                     ),
-                    label: const Text('Agregar carpeta'),
+                    label: Text(strings.tr('Agregar carpeta', 'Add folder')),
                   )
                 else
                   FilledButton.icon(
@@ -200,7 +235,7 @@ class MusicFoldersCard extends ConsumerWidget {
                       Icons.create_new_folder_outlined,
                       size: 18,
                     ),
-                    label: const Text('Agregar carpeta'),
+                    label: Text(strings.tr('Agregar carpeta', 'Add folder')),
                   ),
                 OutlinedButton.icon(
                   onPressed: scanProgress.isScanning || folders.isEmpty
@@ -209,7 +244,7 @@ class MusicFoldersCard extends ConsumerWidget {
                             .read(scannerControllerProvider.notifier)
                             .scanLibrary(),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Re-escanear'),
+                  label: Text(strings.tr('Re-escanear', 'Rescan')),
                 ),
                 if (folders.isNotEmpty)
                   TextButton.icon(
@@ -219,7 +254,9 @@ class MusicFoldersCard extends ConsumerWidget {
                               .read(scannerControllerProvider.notifier)
                               .scanLibrary(forceFullRescan: true),
                     icon: const Icon(Icons.sync_rounded, size: 18),
-                    label: const Text('Re-escaneo completo'),
+                    label: Text(
+                      strings.tr('Re-escaneo completo', 'Full rescan'),
+                    ),
                   ),
               ],
             ),
@@ -242,7 +279,7 @@ class MusicFoldersCard extends ConsumerWidget {
               loading: () => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
-                  'Cargando carpetas...',
+                  strings.tr('Cargando carpetas...', 'Loading folders...'),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -251,7 +288,10 @@ class MusicFoldersCard extends ConsumerWidget {
               error: (error, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'Error al cargar carpetas: $error',
+                  strings.tr(
+                    'Error al cargar carpetas: $error',
+                    'Error loading folders: $error',
+                  ),
                   style: TextStyle(color: colorScheme.error),
                 ),
               ),
@@ -268,8 +308,12 @@ class MusicFoldersCard extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Todavía no has agregado carpetas. Toca "Agregar carpeta" '
-                            'para indexar tu música local.',
+                            strings.tr(
+                              'Todavía no has agregado carpetas. Toca "Agregar carpeta" '
+                                  'para indexar tu música local.',
+                              'You have not added any folders yet. Tap "Add folder" '
+                                  'to scan your local music.',
+                            ),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -303,7 +347,7 @@ class MusicFoldersCard extends ConsumerWidget {
   }
 }
 
-class _FolderTile extends StatelessWidget {
+class _FolderTile extends ConsumerWidget {
   const _FolderTile({
     required this.folder,
     required this.enabled,
@@ -315,13 +359,17 @@ class _FolderTile extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final folderName = p.basename(folder.path);
     final scannedLabel = folder.lastScannedAt != null
-        ? 'Último escaneo: ${_formatDateTime(folder.lastScannedAt!)}'
-        : 'Pendiente de escanear';
+        ? strings.tr(
+            'Último escaneo: ${_formatDateTime(folder.lastScannedAt!)}',
+            'Last scan: ${_formatDateTime(folder.lastScannedAt!)}',
+          )
+        : strings.tr('Pendiente de escanear', 'Pending scan');
 
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
@@ -352,7 +400,7 @@ class _FolderTile extends StatelessWidget {
         ],
       ),
       trailing: IconButton(
-        tooltip: 'Quitar carpeta',
+        tooltip: strings.tr('Quitar carpeta', 'Remove folder'),
         onPressed: enabled ? onRemove : null,
         icon: const Icon(Icons.delete_outline_rounded),
       ),
@@ -365,7 +413,7 @@ class _FolderTile extends StatelessWidget {
   }
 }
 
-class _ScanStatusBanner extends StatelessWidget {
+class _ScanStatusBanner extends ConsumerWidget {
   const _ScanStatusBanner({
     required this.progress,
     required this.onOpenAppSettings,
@@ -375,9 +423,10 @@ class _ScanStatusBanner extends StatelessWidget {
   final VoidCallback onOpenAppSettings;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
 
     if (progress.phase == ScanPhase.error) {
       return Container(
@@ -397,8 +446,15 @@ class _ScanStatusBanner extends StatelessWidget {
                 Expanded(
                   child: Text(
                     progress.permissionDenied
-                        ? (progress.errorMessage ?? 'Permiso requerido.')
-                        : 'Error al escanear: ${progress.errorMessage ?? 'Error desconocido'}',
+                        ? (progress.errorMessage ??
+                              strings.tr(
+                                'Permiso requerido.',
+                                'Permission required.',
+                              ))
+                        : strings.tr(
+                            'Error al escanear: ${progress.errorMessage ?? 'Error desconocido'}',
+                            'Scan error: ${progress.errorMessage ?? 'Unknown error'}',
+                          ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onErrorContainer,
                     ),
@@ -411,7 +467,12 @@ class _ScanStatusBanner extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onOpenAppSettings,
                 icon: const Icon(Icons.settings_outlined, size: 18),
-                label: const Text('Abrir ajustes de Android'),
+                label: Text(
+                  strings.tr(
+                    'Abrir ajustes de Android',
+                    'Open Android settings',
+                  ),
+                ),
               ),
             ],
           ],
@@ -421,16 +482,36 @@ class _ScanStatusBanner extends StatelessWidget {
 
     if (progress.phase == ScanPhase.completed) {
       final summaryParts = <String>[
-        if (progress.addedCount > 0) '${progress.addedCount} nuevas',
-        if (progress.updatedCount > 0) '${progress.updatedCount} actualizadas',
+        if (progress.addedCount > 0)
+          strings.tr(
+            '${progress.addedCount} nuevas',
+            '${progress.addedCount} new',
+          ),
+        if (progress.updatedCount > 0)
+          strings.tr(
+            '${progress.updatedCount} actualizadas',
+            '${progress.updatedCount} updated',
+          ),
         if (progress.relinkedCount > 0)
-          '${progress.relinkedCount} revinculadas',
+          strings.tr(
+            '${progress.relinkedCount} revinculadas',
+            '${progress.relinkedCount} relinked',
+          ),
         if (progress.missingCount > 0)
-          '${progress.missingCount} no encontradas',
+          strings.tr(
+            '${progress.missingCount} no encontradas',
+            '${progress.missingCount} missing',
+          ),
       ];
       final summaryText = summaryParts.isEmpty
-          ? 'Biblioteca al día (${progress.totalFiles} archivos revisados).'
-          : 'Escaneo completado: ${summaryParts.join(' · ')}.';
+          ? strings.tr(
+              'Biblioteca al día (${progress.totalFiles} archivos revisados).',
+              'Library up to date (${progress.totalFiles} files checked).',
+            )
+          : strings.tr(
+              'Escaneo completado: ${summaryParts.join(' · ')}.',
+              'Scan completed: ${summaryParts.join(' · ')}.',
+            );
 
       return Container(
         width: double.infinity,
@@ -462,11 +543,19 @@ class _ScanStatusBanner extends StatelessWidget {
     }
 
     final title = switch (progress.phase) {
-      ScanPhase.discovering => 'Buscando archivos de audio...',
-      ScanPhase.scanning =>
+      ScanPhase.discovering => strings.tr(
+        'Buscando archivos de audio...',
+        'Searching for audio files...',
+      ),
+      ScanPhase.scanning => strings.tr(
         'Escaneando ${progress.processedFiles} de ${progress.totalFiles} archivos...',
-      ScanPhase.saving => 'Guardando canciones en SQLite...',
-      _ => 'Escaneando...',
+        'Scanning ${progress.processedFiles} of ${progress.totalFiles} files...',
+      ),
+      ScanPhase.saving => strings.tr(
+        'Guardando canciones en tu biblioteca...',
+        'Saving songs to your library...',
+      ),
+      _ => strings.tr('Escaneando...', 'Scanning...'),
     };
 
     return Container(

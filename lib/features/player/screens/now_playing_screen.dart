@@ -244,6 +244,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   }
 
   Future<void> _showQuickDesignPicker(AppPersonalization prefs) async {
+    final strings = ref.read(appStringsProvider);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -252,7 +253,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           Text(
-            'Diseño del reproductor',
+            strings.tr('Diseño del reproductor', 'Player design'),
             style: Theme.of(ctx).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -263,7 +264,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
             children: [
               for (final style in PlayerDesignStyle.curatedStyles)
                 ChoiceChip(
-                  label: Text(style.label),
+                  label: Text(strings.translate(style.label)),
                   selected: prefs.playerDesign == style,
                   onSelected: (_) {
                     ref
@@ -276,7 +277,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
           ),
           const SizedBox(height: 18),
           Text(
-            'Cambio de canción por gestos',
+            strings.tr(
+              'Cambio de canción por gestos',
+              'Swipe gesture track change',
+            ),
             style: Theme.of(ctx).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -287,7 +291,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
             children: [
               for (final mode in PlayerScrollNavigationMode.values)
                 ChoiceChip(
-                  label: Text(mode.label),
+                  label: Text(strings.translate(mode.label)),
                   selected: prefs.playerScrollMode == mode,
                   onSelected: (_) {
                     ref
@@ -304,6 +308,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   }
 
   Future<void> _showSpeedSheet(double currentSpeed) async {
+    final strings = ref.read(appStringsProvider);
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -314,7 +319,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Velocidad de reproducción',
+              strings.tr('Velocidad de reproducción', 'Playback speed'),
               style: Theme.of(ctx).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -341,6 +346,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   }
 
   Future<void> _showSleepTimerQuickSheet(PlayerUiState state) async {
+    final strings = ref.read(appStringsProvider);
     final handler = ref.read(audioHandlerProvider);
     await showModalBottomSheet<void>(
       context: context,
@@ -352,7 +358,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Temporizador de apagado',
+              strings.tr('Temporizador de apagado', 'Sleep timer'),
               style: Theme.of(ctx).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -370,14 +376,14 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                     },
                   ),
                 ActionChip(
-                  label: const Text('Al terminar canción'),
+                  label: Text(strings.tr('Al terminar canción', 'End of song')),
                   onPressed: () {
                     handler.setSleepTimerMode(SleepTimerMode.endOfTrack);
                     Navigator.of(ctx).pop();
                   },
                 ),
                 ActionChip(
-                  label: const Text('Al terminar cola'),
+                  label: Text(strings.tr('Al terminar cola', 'End of queue')),
                   onPressed: () {
                     handler.setSleepTimerMode(SleepTimerMode.endOfPlaylist);
                     Navigator.of(ctx).pop();
@@ -386,7 +392,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                 if (state.isSleepTimerActive)
                   ActionChip(
                     avatar: const Icon(Icons.close_rounded, size: 16),
-                    label: const Text('Desactivar'),
+                    label: Text(strings.tr('Desactivar', 'Turn off')),
                     onPressed: () {
                       handler.cancelSleepTimer();
                       Navigator.of(ctx).pop();
@@ -402,6 +408,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final tokens = ReddyColorTokens.of(context);
@@ -417,8 +424,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
     final track = state.currentTrack;
     if (track == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Reproductor')),
-        body: const Center(child: Text('No hay ninguna canción activa.')),
+        appBar: AppBar(title: Text(strings.tr('Reproductor', 'Player'))),
+        body: Center(
+          child: Text(
+            strings.tr('No hay ninguna canción activa.', 'No active song.'),
+          ),
+        ),
       );
     }
 
@@ -538,7 +549,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                           child: Row(
                             children: [
                               IconButton(
-                                tooltip: 'Minimizar',
+                                tooltip: strings.tr('Minimizar', 'Minimize'),
                                 icon: Icon(
                                   Icons.keyboard_arrow_down_rounded,
                                   color: fgColor,
@@ -552,7 +563,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                 child: Column(
                                   children: [
                                     Text(
-                                      'REPRODUCIENDO',
+                                      strings.tr(
+                                        'REPRODUCIENDO',
+                                        'NOW PLAYING',
+                                      ),
                                       style: theme.textTheme.labelSmall
                                           ?.copyWith(
                                             color: fgSubtle,
@@ -569,7 +583,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Estilos y gestos',
+                                tooltip: strings.tr(
+                                  'Estilos y gestos',
+                                  'Styles and gestures',
+                                ),
                                 icon: Icon(
                                   Icons.style_outlined,
                                   color: fgColor,
@@ -579,7 +596,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     : () => _showQuickDesignPicker(prefs),
                               ),
                               PopupMenuButton<String>(
-                                tooltip: 'Opciones',
+                                tooltip: strings.tr('Opciones', 'Options'),
                                 icon: Icon(
                                   Icons.more_vert_rounded,
                                   color: fgColor,
@@ -603,9 +620,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                           ScaffoldMessenger.of(context)
                                             ..hideCurrentSnackBar()
                                             ..showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                  'Portada actualizada (600×600).',
+                                                  strings.tr(
+                                                    'Portada actualizada (600×600).',
+                                                    'Cover updated (600×600).',
+                                                  ),
                                                 ),
                                                 behavior:
                                                     SnackBarBehavior.floating,
@@ -619,7 +639,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                             ..showSnackBar(
                                               SnackBar(
                                                 content: Text(
-                                                  'No se pudo cambiar la portada: $error',
+                                                  strings.tr(
+                                                    'No se pudo cambiar la portada: $error',
+                                                    'Could not change cover: $error',
+                                                  ),
                                                 ),
                                                 behavior:
                                                     SnackBarBehavior.floating,
@@ -640,14 +663,21 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                       setState(() => _touchLocked = true);
                                   }
                                 },
-                                itemBuilder: (_) => const [
+                                itemBuilder: (_) => [
                                   PopupMenuItem(
                                     value: 'playlist',
                                     child: ListTile(
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      leading: Icon(Icons.playlist_add_rounded),
-                                      title: Text('Agregar a playlist'),
+                                      leading: const Icon(
+                                        Icons.playlist_add_rounded,
+                                      ),
+                                      title: Text(
+                                        strings.tr(
+                                          'Agregar a playlist',
+                                          'Add to playlist',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   PopupMenuItem(
@@ -655,10 +685,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     child: ListTile(
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      leading: Icon(
+                                      leading: const Icon(
                                         Icons.photo_library_outlined,
                                       ),
-                                      title: Text('Cambiar portada (1:1)'),
+                                      title: Text(
+                                        strings.tr(
+                                          'Cambiar portada (1:1)',
+                                          'Change cover (1:1)',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   PopupMenuItem(
@@ -666,10 +701,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     child: ListTile(
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      leading: Icon(
+                                      leading: const Icon(
                                         Icons.directions_car_outlined,
                                       ),
-                                      title: Text('Modo conducción'),
+                                      title: Text(
+                                        strings.tr(
+                                          'Modo conducción',
+                                          'Driving mode',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   PopupMenuItem(
@@ -677,9 +717,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     child: ListTile(
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      leading: Icon(Icons.lock_outline),
+                                      leading: const Icon(Icons.lock_outline),
                                       title: Text(
-                                        'Bloquear controles táctiles',
+                                        strings.tr(
+                                          'Bloquear controles táctiles',
+                                          'Lock touch controls',
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -688,8 +731,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     child: ListTile(
                                       dense: true,
                                       contentPadding: EdgeInsets.zero,
-                                      leading: Icon(Icons.info_outline_rounded),
-                                      title: Text('Información y compartir'),
+                                      leading: const Icon(
+                                        Icons.info_outline_rounded,
+                                      ),
+                                      title: Text(
+                                        strings.tr(
+                                          'Información y compartir',
+                                          'Info and share',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -906,8 +956,14 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                           const SizedBox(width: 6),
                                           Text(
                                             scrollAxis == Axis.vertical
-                                                ? 'Desliza arriba o abajo para cambiar de canción'
-                                                : 'Desliza a los lados para cambiar de canción',
+                                                ? strings.tr(
+                                                    'Desliza arriba o abajo para cambiar de canción',
+                                                    'Swipe up or down to change song',
+                                                  )
+                                                : strings.tr(
+                                                    'Desliza a los lados para cambiar de canción',
+                                                    'Swipe left or right to change song',
+                                                  ),
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 12,
@@ -1019,8 +1075,14 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                       ),
                                       IconButton(
                                         tooltip: isFavorite
-                                            ? 'Quitar de favoritos'
-                                            : 'Agregar a favoritos',
+                                            ? strings.tr(
+                                                'Quitar de favoritos',
+                                                'Remove from favorites',
+                                              )
+                                            : strings.tr(
+                                                'Agregar a favoritos',
+                                                'Add to favorites',
+                                              ),
                                         onPressed: () => toggleTrackFavorite(
                                           ref,
                                           track.copyWith(
@@ -1069,7 +1131,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       IconButton(
-                                        tooltip: 'Aleatorio',
+                                        tooltip: strings.tr(
+                                          'Aleatorio',
+                                          'Shuffle',
+                                        ),
                                         onPressed: () =>
                                             handler.toggleShuffle(),
                                         icon: Icon(
@@ -1080,7 +1145,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: 'Anterior',
+                                        tooltip: strings.tr(
+                                          'Anterior',
+                                          'Previous',
+                                        ),
                                         iconSize: 36,
                                         color: fgColor,
                                         onPressed: state.hasPrevious
@@ -1121,7 +1189,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: 'Siguiente',
+                                        tooltip: strings.tr(
+                                          'Siguiente',
+                                          'Next',
+                                        ),
                                         iconSize: 36,
                                         color: fgColor,
                                         onPressed: state.hasNext
@@ -1132,7 +1203,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: state.repeatMode.label,
+                                        tooltip: strings.translate(
+                                          state.repeatMode.label,
+                                        ),
                                         onPressed: () =>
                                             handler.cycleRepeatMode(),
                                         icon: Icon(
@@ -1181,7 +1254,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     children: [
                                       _ToolIconButton(
                                         icon: Icons.lyrics_outlined,
-                                        label: 'Letras',
+                                        label: strings.tr('Letras', 'Lyrics'),
                                         color: fgSubtle,
                                         onTap: () => Navigator.of(context).push(
                                           MaterialPageRoute<void>(
@@ -1192,7 +1265,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                       ),
                                       _ToolIconButton(
                                         icon: Icons.equalizer_rounded,
-                                        label: 'Audio',
+                                        label: strings.tr('Audio', 'Audio'),
                                         color:
                                             state.effects.equalizerEnabled ||
                                                 state.isAbLoopActive
@@ -1214,8 +1287,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                                           .sleepTimerRemaining!
                                                           .inMilliseconds,
                                                     )
-                                                  : 'Activo')
-                                            : 'Timer',
+                                                  : strings.tr(
+                                                      'Activo',
+                                                      'Active',
+                                                    ))
+                                            : strings.tr('Timer', 'Timer'),
                                         color: state.isSleepTimerActive
                                             ? accentColor
                                             : fgSubtle,
@@ -1237,7 +1313,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                       ),
                                       _ToolIconButton(
                                         icon: Icons.queue_music_rounded,
-                                        label: 'Cola',
+                                        label: strings.tr('Cola', 'Queue'),
                                         color: fgSubtle,
                                         onTap: () => showQueueSheet(context),
                                       ),
@@ -1267,17 +1343,25 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                   child: FilledButton.tonalIcon(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Mantén presionado el botón para desbloquear los controles.',
+                            strings.tr(
+                              'Mantén presionado el botón para desbloquear los controles.',
+                              'Press and hold the button to unlock controls.',
+                            ),
                           ),
-                          duration: Duration(seconds: 2),
+                          duration: const Duration(seconds: 2),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
                     },
                     icon: const Icon(Icons.lock_open_rounded),
-                    label: const Text('Mantén presionado para desbloquear'),
+                    label: Text(
+                      strings.tr(
+                        'Mantén presionado para desbloquear',
+                        'Press and hold to unlock',
+                      ),
+                    ),
                   ),
                 ),
               ),

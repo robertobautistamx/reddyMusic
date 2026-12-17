@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/scanner/scanner_provider.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/backup_models.dart';
 import '../providers/backup_providers.dart';
 import '../screens/relink_tracks_screen.dart';
@@ -25,6 +26,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final missingCount =
         ref.watch(missingTrackCountProvider).asData?.value ?? 0;
 
@@ -35,16 +37,24 @@ class _BackupCardState extends ConsumerState<BackupCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Backup portable (PC ↔ Celular)',
+              strings.tr(
+                'Backup portable (PC ↔ Celular)',
+                'Portable backup (PC ↔ Mobile)',
+              ),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Exporta un .zip ligero (sin copiar MP3/FLAC) con tus playlists, '
-              'favoritos, ajustes e historial de Reddy Pulse. Al importar puedes '
-              'Reemplazar o Fusionar sin duplicar estadísticas.',
+              strings.tr(
+                'Exporta un .zip ligero (sin copiar MP3/FLAC) con tus playlists, '
+                    'favoritos, ajustes e historial de Reddy Pulse. Al importar puedes '
+                    'Reemplazar o Fusionar sin duplicar estadísticas.',
+                'Export a lightweight .zip (without copying MP3/FLAC) with your playlists, '
+                    'favorites, settings, and Reddy Pulse history. When importing you can '
+                    'Replace or Merge without duplicating stats.',
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -57,18 +67,23 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                 FilledButton.icon(
                   onPressed: _isBusy ? null : _exportBackup,
                   icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: const Text('Exportar .zip'),
+                  label: Text(strings.tr('Exportar .zip', 'Export .zip')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _isBusy ? null : _importBackup,
                   icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text('Importar .zip'),
+                  label: Text(strings.tr('Importar .zip', 'Import .zip')),
                 ),
                 if (missingCount > 0)
                   FilledButton.tonalIcon(
                     onPressed: _isBusy ? null : _openRelinkScreen,
                     icon: const Icon(Icons.link_rounded, size: 18),
-                    label: Text('Revincular pendientes ($missingCount)'),
+                    label: Text(
+                      strings.tr(
+                        'Revincular pendientes ($missingCount)',
+                        'Relink pending ($missingCount)',
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -89,13 +104,17 @@ class _BackupCardState extends ConsumerState<BackupCard> {
   }
 
   Future<void> _exportBackup() async {
+    final strings = ref.read(appStringsProvider);
     setState(() => _isBusy = true);
     try {
       final service = ref.read(backupServiceProvider);
       final result = await service.buildBackupZip();
 
       final savedUri = await FilePicker.saveFile(
-        dialogTitle: 'Guardar backup portable de Reddy Music',
+        dialogTitle: strings.tr(
+          'Guardar backup portable de Reddy Music',
+          'Save Reddy Music portable backup',
+        ),
         fileName: result.suggestedFileName,
         bytes: result.zipBytes,
         mimeType: 'application/zip',
@@ -110,8 +129,12 @@ class _BackupCardState extends ConsumerState<BackupCard> {
         ..showSnackBar(
           SnackBar(
             content: Text(
-              'Backup exportado ($sizeKb KB): ${result.tracksCount} pistas, '
-              '${result.playlistsCount} playlists y ${result.eventsCount} escuchas.',
+              strings.tr(
+                'Backup exportado ($sizeKb KB): ${result.tracksCount} pistas, '
+                    '${result.playlistsCount} playlists y ${result.eventsCount} escuchas.',
+                'Backup exported ($sizeKb KB): ${result.tracksCount} tracks, '
+                    '${result.playlistsCount} playlists, and ${result.eventsCount} plays.',
+              ),
             ),
             behavior: SnackBarBehavior.floating,
           ),
@@ -122,7 +145,12 @@ class _BackupCardState extends ConsumerState<BackupCard> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Error al exportar backup: $error'),
+            content: Text(
+              strings.tr(
+                'Error al exportar backup: $error',
+                'Error exporting backup: $error',
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -132,11 +160,15 @@ class _BackupCardState extends ConsumerState<BackupCard> {
   }
 
   Future<void> _importBackup() async {
+    final strings = ref.read(appStringsProvider);
     final mode = await _askImportMode();
     if (mode == null || !mounted) return;
 
     final picked = await FilePicker.pickFile(
-      dialogTitle: 'Seleccionar archivo de backup (.zip)',
+      dialogTitle: strings.tr(
+        'Seleccionar archivo de backup (.zip)',
+        'Select backup file (.zip)',
+      ),
       type: FileType.custom,
       allowedExtensions: const ['zip'],
     );
@@ -148,8 +180,11 @@ class _BackupCardState extends ConsumerState<BackupCard> {
       if (path != null &&
           path.isNotEmpty &&
           await File(path).length() > BackupService.maxZipBytes) {
-        throw const FormatException(
-          'El archivo supera el tamaño máximo permitido (50 MB).',
+        throw FormatException(
+          strings.tr(
+            'El archivo supera el tamaño máximo permitido (50 MB).',
+            'The file exceeds the maximum allowed size (50 MB).',
+          ),
         );
       }
       final bytes = await picked.readAsBytes();
@@ -170,7 +205,12 @@ class _BackupCardState extends ConsumerState<BackupCard> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Error al importar backup: $error'),
+            content: Text(
+              strings.tr(
+                'Error al importar backup: $error',
+                'Error importing backup: $error',
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -180,13 +220,19 @@ class _BackupCardState extends ConsumerState<BackupCard> {
   }
 
   Future<BackupImportMode?> _askImportMode() {
+    final strings = ref.read(appStringsProvider);
     return showDialog<BackupImportMode>(
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
         final colorScheme = theme.colorScheme;
         return AlertDialog(
-          title: const Text('¿Cómo deseas importar el backup?'),
+          title: Text(
+            strings.tr(
+              '¿Cómo deseas importar el backup?',
+              'How would you like to import the backup?',
+            ),
+          ),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -194,9 +240,11 @@ class _BackupCardState extends ConsumerState<BackupCard> {
               children: [
                 _ImportModeOption(
                   icon: Icons.merge_type_rounded,
-                  title: BackupImportMode.merge.title,
-                  badge: 'Recomendado',
-                  description: BackupImportMode.merge.description,
+                  title: strings.translate(BackupImportMode.merge.title),
+                  badge: strings.tr('Recomendado', 'Recommended'),
+                  description: strings.translate(
+                    BackupImportMode.merge.description,
+                  ),
                   accentColor: colorScheme.primary,
                   onTap: () =>
                       Navigator.of(context).pop(BackupImportMode.merge),
@@ -204,8 +252,10 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                 const SizedBox(height: 10),
                 _ImportModeOption(
                   icon: Icons.restart_alt_rounded,
-                  title: BackupImportMode.replace.title,
-                  description: BackupImportMode.replace.description,
+                  title: strings.translate(BackupImportMode.replace.title),
+                  description: strings.translate(
+                    BackupImportMode.replace.description,
+                  ),
                   accentColor: colorScheme.error,
                   onTap: () =>
                       Navigator.of(context).pop(BackupImportMode.replace),
@@ -216,7 +266,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
+              child: Text(strings.tr('Cancelar', 'Cancel')),
             ),
           ],
         );
@@ -225,41 +275,59 @@ class _BackupCardState extends ConsumerState<BackupCard> {
   }
 
   Future<void> _showImportSummaryDialog(BackupImportSummary summary) {
+    final strings = ref.read(appStringsProvider);
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Importación completada (${summary.mode.title})'),
+        title: Text(
+          strings.tr(
+            'Importación completada (${strings.translate(summary.mode.title)})',
+            'Import completed (${strings.translate(summary.mode.title)})',
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _SummaryRow(
               icon: Icons.link_rounded,
-              label: 'Pistas revinculadas automáticamente',
+              label: strings.tr(
+                'Pistas revinculadas automáticamente',
+                'Tracks relinked automatically',
+              ),
               value: '${summary.relinkedCount}',
             ),
             const SizedBox(height: 8),
             _SummaryRow(
               icon: Icons.link_off_rounded,
-              label: 'Pistas pendientes de revincular',
+              label: strings.tr(
+                'Pistas pendientes de revincular',
+                'Tracks pending relink',
+              ),
               value: '${summary.pendingRelinkCount}',
             ),
             const SizedBox(height: 8),
             _SummaryRow(
               icon: Icons.queue_music_rounded,
-              label: 'Playlists importadas',
+              label: strings.tr('Playlists importadas', 'Playlists imported'),
               value: '${summary.playlistsImportedCount}',
             ),
             const SizedBox(height: 8),
             _SummaryRow(
               icon: Icons.insights_rounded,
-              label: 'Escuchas de Reddy Pulse agregadas',
+              label: strings.tr(
+                'Escuchas de Reddy Pulse agregadas',
+                'Reddy Pulse plays added',
+              ),
               value: '${summary.eventsImportedCount}',
             ),
             if (summary.eventsSkippedDuplicateCount > 0) ...[
               const SizedBox(height: 6),
               Text(
-                'Se omitieron ${summary.eventsSkippedDuplicateCount} escuchas duplicadas automáticamente.',
+                strings.tr(
+                  'Se omitieron ${summary.eventsSkippedDuplicateCount} escuchas duplicadas automáticamente.',
+                  '${summary.eventsSkippedDuplicateCount} duplicate plays were skipped automatically.',
+                ),
                 style: Theme.of(dialogContext).textTheme.bodySmall?.copyWith(
                   color: Theme.of(dialogContext).colorScheme.onSurfaceVariant,
                 ),
@@ -270,7 +338,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cerrar'),
+            child: Text(strings.tr('Cerrar', 'Close')),
           ),
           if (summary.pendingRelinkCount > 0)
             FilledButton.icon(
@@ -279,7 +347,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                 _openRelinkScreen();
               },
               icon: const Icon(Icons.link_rounded, size: 18),
-              label: const Text('Revincular ahora'),
+              label: Text(strings.tr('Revincular ahora', 'Relink now')),
             ),
         ],
       ),

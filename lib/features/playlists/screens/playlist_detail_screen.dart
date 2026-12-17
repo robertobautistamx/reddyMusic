@@ -10,6 +10,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../library/models/library_models.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/playlist_models.dart';
 import '../providers/playlists_providers.dart';
@@ -32,6 +33,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -46,64 +48,73 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(playlist?.name ?? 'Playlist'),
+        title: Text(playlist?.name ?? strings.tr('Playlist', 'Playlist')),
         actions: [
           if (playlist != null) ...[
             IconButton(
-              tooltip: 'Editar playlist',
+              tooltip: strings.tr('Editar playlist', 'Edit playlist'),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _editPlaylist(context, ref, playlist),
             ),
             PopupMenuButton<_DetailMenuAction>(
-              tooltip: 'Más opciones',
+              tooltip: strings.tr('Más opciones', 'More options'),
               onSelected: (action) =>
                   _handleAction(context, ref, playlist, action),
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _DetailMenuAction.changeCover,
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.image_outlined),
-                    title: Text('Cambiar portada'),
+                    leading: const Icon(Icons.image_outlined),
+                    title: Text(strings.tr('Cambiar portada', 'Change cover')),
                   ),
                 ),
                 if (playlist.customCoverPath != null &&
                     playlist.customCoverPath!.isNotEmpty)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: _DetailMenuAction.clearCover,
                     child: ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.grid_view_outlined),
-                      title: Text('Usar mosaico automático'),
+                      leading: const Icon(Icons.grid_view_outlined),
+                      title: Text(
+                        strings.tr(
+                          'Usar mosaico automático',
+                          'Use automatic mosaic',
+                        ),
+                      ),
                     ),
                   ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _DetailMenuAction.duplicate,
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.copy_outlined),
-                    title: Text('Duplicar playlist'),
+                    leading: const Icon(Icons.copy_outlined),
+                    title: Text(
+                      strings.tr('Duplicar playlist', 'Duplicate playlist'),
+                    ),
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _DetailMenuAction.exportM3u8,
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.download_outlined),
-                    title: Text('Exportar M3U8'),
+                    leading: const Icon(Icons.download_outlined),
+                    title: Text(strings.tr('Exportar M3U8', 'Export M3U8')),
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _DetailMenuAction.delete,
                   child: ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.delete_outline_rounded),
-                    title: Text('Eliminar playlist'),
+                    leading: const Icon(Icons.delete_outline_rounded),
+                    title: Text(
+                      strings.tr('Eliminar playlist', 'Delete playlist'),
+                    ),
                   ),
                 ),
               ],
@@ -113,8 +124,17 @@ class PlaylistDetailScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: const MiniPlayer(),
       body: entriesAsync.when(
-        loading: () => const Center(child: Text('Cargando canciones...')),
-        error: (e, _) => Center(child: Text('Error al cargar playlist: $e')),
+        loading: () => Center(
+          child: Text(strings.tr('Cargando canciones...', 'Loading songs...')),
+        ),
+        error: (e, _) => Center(
+          child: Text(
+            strings.tr(
+              'Error al cargar playlist: $e',
+              'Error loading playlist: $e',
+            ),
+          ),
+        ),
         data: (entries) {
           final playableTracks = [
             for (final e in entries)
@@ -158,7 +178,8 @@ class PlaylistDetailScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                playlist?.name ?? 'Playlist',
+                                playlist?.name ??
+                                    strings.tr('Playlist', 'Playlist'),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -180,7 +201,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                               ],
                               const SizedBox(height: 6),
                               Text(
-                                '${entries.length} ${entries.length == 1 ? 'canción' : 'canciones'}'
+                                '${entries.length == 1 ? strings.tr('1 canción', '1 song') : strings.tr('${entries.length} canciones', '${entries.length} songs')}'
                                 '${totalDurationMs > 0 ? ' · ${formatDurationMs(totalDurationMs)}' : ''}',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
@@ -213,8 +234,15 @@ class PlaylistDetailScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                '$missingCount ${missingCount == 1 ? 'canción no tiene archivo local' : 'canciones no tienen archivo local'} '
-                                '(se conservan en la playlist sin eliminarse).',
+                                missingCount == 1
+                                    ? strings.tr(
+                                        '1 canción no tiene archivo local (se conserva en la playlist sin eliminarse).',
+                                        '1 song has no local file (kept in the playlist without deleting).',
+                                      )
+                                    : strings.tr(
+                                        '$missingCount canciones no tienen archivo local (se conservan en la playlist sin eliminarse).',
+                                        '$missingCount songs have no local file (kept in the playlist without deleting).',
+                                      ),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onErrorContainer,
                                 ),
@@ -236,7 +264,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                                     .read(audioHandlerProvider)
                                     .playQueue(playableTracks),
                           icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Reproducir'),
+                          label: Text(strings.tr('Reproducir', 'Play')),
                         ),
                         OutlinedButton.icon(
                           onPressed: playlist == null
@@ -247,7 +275,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
                                   playlistName: playlist.name,
                                 ),
                           icon: const Icon(Icons.add_rounded),
-                          label: const Text('Agregar canciones'),
+                          label: Text(
+                            strings.tr('Agregar canciones', 'Add songs'),
+                          ),
                         ),
                       ],
                     ),
@@ -270,14 +300,20 @@ class PlaylistDetailScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Esta playlist está vacía',
+                                strings.tr(
+                                  'Esta playlist está vacía',
+                                  'This playlist is empty',
+                                ),
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Toca "Agregar canciones" o usa el menú de cualquier canción en tu Biblioteca.',
+                                strings.tr(
+                                  'Toca "Agregar canciones" o usa el menú de cualquier canción en tu Biblioteca.',
+                                  'Tap "Add songs" or use the menu on any song in your Library.',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
@@ -317,10 +353,12 @@ class PlaylistDetailScreen extends ConsumerWidget {
                                 ScaffoldMessenger.of(context)
                                   ..hideCurrentSnackBar()
                                   ..showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Archivo no encontrado en este dispositivo. '
-                                        'Re-escanea tu carpeta o revincúlalo desde Ajustes/Backup.',
+                                        strings.tr(
+                                          'Archivo no encontrado en este dispositivo. Re-escanea tu carpeta o revincúlalo desde Ajustes/Backup.',
+                                          'File not found on this device. Rescan your folder or relink it from Settings/Backup.',
+                                        ),
                                       ),
                                       behavior: SnackBarBehavior.floating,
                                     ),
@@ -363,6 +401,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
     Playlist playlist,
     _DetailMenuAction action,
   ) async {
+    final strings = ref.read(appStringsProvider);
     switch (action) {
       case _DetailMenuAction.changeCover:
         await _pickCustomCover(context, ref, playlist);
@@ -374,8 +413,13 @@ class PlaylistDetailScreen extends ConsumerWidget {
         await ref.read(playlistsDaoProvider).duplicatePlaylist(playlist.id);
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Playlist duplicada correctamente.'),
+            SnackBar(
+              content: Text(
+                strings.tr(
+                  'Playlist duplicada correctamente.',
+                  'Playlist duplicated successfully.',
+                ),
+              ),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -392,8 +436,12 @@ class PlaylistDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     Playlist playlist,
   ) async {
+    final strings = ref.read(appStringsProvider);
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Elegir portada de playlist',
+      dialogTitle: strings.tr(
+        'Elegir portada de playlist',
+        'Choose playlist cover',
+      ),
       type: FileType.image,
     );
     final path = picked.firstOrNull?.path;
@@ -409,12 +457,13 @@ class PlaylistDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     Playlist playlist,
   ) async {
+    final strings = ref.read(appStringsProvider);
     final content = await ref
         .read(playlistsDaoProvider)
         .buildM3u8Content(playlist.id);
     final safeName = playlist.name.replaceAll(RegExp(r'[^\w\- ]'), '_');
     final savedUri = await FilePicker.saveFile(
-      dialogTitle: 'Exportar playlist M3U8',
+      dialogTitle: strings.tr('Exportar playlist M3U8', 'Export M3U8 playlist'),
       fileName: '$safeName.m3u8',
       bytes: Uint8List.fromList(utf8.encode(content)),
       mimeType: 'audio/x-mpegurl',
@@ -423,8 +472,13 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Playlist exportada en formato M3U8.'),
+        SnackBar(
+          content: Text(
+            strings.tr(
+              'Playlist exportada en formato M3U8.',
+              'Playlist exported in M3U8 format.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -471,7 +525,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
   }
 }
 
-class _PlaylistEntryTile extends StatelessWidget {
+class _PlaylistEntryTile extends ConsumerWidget {
   const _PlaylistEntryTile({
     super.key,
     required this.index,
@@ -490,7 +544,8 @@ class _PlaylistEntryTile extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isMissing = entry.isFileMissing;
@@ -554,7 +609,7 @@ class _PlaylistEntryTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'Archivo no encontrado',
+                    strings.tr('Archivo no encontrado', 'File not found'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onErrorContainer,
                       fontWeight: FontWeight.w700,
@@ -579,7 +634,10 @@ class _PlaylistEntryTile extends StatelessWidget {
                 ),
               ),
             IconButton(
-              tooltip: 'Quitar de la playlist',
+              tooltip: strings.tr(
+                'Quitar de la playlist',
+                'Remove from playlist',
+              ),
               icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
               onPressed: onRemove,
             ),

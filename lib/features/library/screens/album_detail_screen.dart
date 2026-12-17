@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/library_models.dart';
 import '../providers/library_providers.dart';
@@ -17,11 +18,12 @@ class AlbumDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final tracksAsync = ref.watch(albumTracksProvider(album.album));
 
     final metaParts = <String>[
       if (album.year != null) '${album.year}',
-      '${album.trackCount} ${album.trackCount == 1 ? 'canción' : 'canciones'}',
+      '${album.trackCount} ${album.trackCount == 1 ? strings.tr('canción', 'song') : strings.tr('canciones', 'songs')}',
       if (album.totalDurationMs > 0) formatDurationMs(album.totalDurationMs),
     ];
 
@@ -29,8 +31,14 @@ class AlbumDetailScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(album.album)),
       bottomNavigationBar: const MiniPlayer(),
       body: tracksAsync.when(
-        loading: () => const Center(child: Text('Cargando álbum...')),
-        error: (error, _) => Center(child: Text('Error al cargar: $error')),
+        loading: () => Center(
+          child: Text(strings.tr('Cargando álbum...', 'Loading album...')),
+        ),
+        error: (error, _) => Center(
+          child: Text(
+            strings.tr('Error al cargar: $error', 'Error loading: $error'),
+          ),
+        ),
         data: (tracks) {
           return CustomScrollView(
             slivers: [
@@ -83,7 +91,9 @@ class AlbumDetailScreen extends ConsumerWidget {
                                     .read(audioHandlerProvider)
                                     .playQueue(tracks),
                                 icon: const Icon(Icons.play_arrow_rounded),
-                                label: const Text('Reproducir álbum'),
+                                label: Text(
+                                  strings.tr('Reproducir álbum', 'Play album'),
+                                ),
                               ),
                             ],
                           ],

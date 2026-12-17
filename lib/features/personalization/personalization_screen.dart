@@ -57,12 +57,15 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Future<void> _saveChanges() async {
+    final strings = ref.read(appStringsProvider);
     await ref.read(personalizationProvider.notifier).replaceAll(_draft);
     if (!mounted) return;
     setState(() => _dirty = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Personalización guardada.'),
+      SnackBar(
+        content: Text(
+          strings.tr('Personalización guardada.', 'Personalization saved.'),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -84,28 +87,31 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Future<void> _saveNamedTheme() async {
+    final strings = ref.read(appStringsProvider);
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Guardar tema personalizado'),
+        title: Text(
+          strings.tr('Guardar tema personalizado', 'Save custom theme'),
+        ),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Nombre del tema',
-            hintText: 'Ej. Noche Esmeralda',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: strings.tr('Nombre del tema', 'Theme name'),
+            hintText: strings.tr('Ej. Noche Esmeralda', 'e.g. Emerald Night'),
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancelar'),
+            child: Text(strings.tr('Cancelar', 'Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Guardar'),
+            child: Text(strings.tr('Guardar', 'Save')),
           ),
         ],
       ),
@@ -119,7 +125,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Tema “$name” guardado en tu colección.'),
+          content: Text(
+            strings.tr(
+              'Tema “$name” guardado en tu colección.',
+              'Theme “$name” saved to your collection.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -127,9 +138,13 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Future<void> _exportThemeJson() async {
+    final strings = ref.read(appStringsProvider);
     final jsonContent = _draft.exportThemeJson(_draft.themePreset.label);
     final savedUri = await FilePicker.saveFile(
-      dialogTitle: 'Exportar tema de Reddy Music',
+      dialogTitle: strings.tr(
+        'Exportar tema de Reddy Music',
+        'Export Reddy Music theme',
+      ),
       fileName: 'reddy_theme_${_draft.themePreset.name}.json',
       bytes: Uint8List.fromList(utf8.encode(jsonContent)),
       mimeType: 'application/json',
@@ -138,8 +153,13 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tema exportado correctamente.'),
+        SnackBar(
+          content: Text(
+            strings.tr(
+              'Tema exportado correctamente.',
+              'Theme exported successfully.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -147,8 +167,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Future<void> _importThemeJson() async {
+    final strings = ref.read(appStringsProvider);
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Importar archivo de tema (.json)',
+      dialogTitle: strings.tr(
+        'Importar archivo de tema (.json)',
+        'Import theme file (.json)',
+      ),
       type: FileType.custom,
       allowedExtensions: const ['json'],
     );
@@ -162,16 +186,22 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         final localFile = File(path);
         if (await localFile.length() >
             PersonalizationNotifier.maxThemeJsonBytes) {
-          throw const FormatException(
-            'El archivo de tema supera el límite permitido (256 KB).',
+          throw FormatException(
+            strings.tr(
+              'El archivo de tema supera el límite permitido (256 KB).',
+              'The theme file exceeds the allowed limit (256 KB).',
+            ),
           );
         }
         raw = await localFile.readAsString();
       } else {
         final bytes = await file.readAsBytes();
         if (bytes.length > PersonalizationNotifier.maxThemeJsonBytes) {
-          throw const FormatException(
-            'El archivo de tema supera el límite permitido (256 KB).',
+          throw FormatException(
+            strings.tr(
+              'El archivo de tema supera el límite permitido (256 KB).',
+              'The theme file exceeds the allowed limit (256 KB).',
+            ),
           );
         }
         raw = utf8.decode(bytes);
@@ -186,7 +216,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Tema “$name” importado y aplicado.'),
+          content: Text(
+            strings.tr(
+              'Tema “$name” importado y aplicado.',
+              'Theme “$name” imported and applied.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -194,7 +229,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al importar tema: $e'),
+            content: Text(
+              strings.tr(
+                'Error al importar tema: $e',
+                'Error importing theme: $e',
+              ),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -206,19 +246,23 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   Widget build(BuildContext context) {
     final previewTheme = AppTheme.buildTheme(personalization: _draft);
     final savedThemesAsync = ref.watch(savedCustomThemesProvider);
+    final strings = ref.watch(appStringsProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Personalización'),
+        title: Text(strings.tr('Personalización', 'Personalization')),
         actions: [
           if (_dirty)
             IconButton(
-              tooltip: 'Cancelar cambios',
+              tooltip: strings.tr('Cancelar cambios', 'Cancel changes'),
               onPressed: _cancelChanges,
               icon: const Icon(Icons.close_rounded),
             ),
           IconButton(
-            tooltip: 'Restaurar predeterminados',
+            tooltip: strings.tr(
+              'Restaurar predeterminados',
+              'Restore defaults',
+            ),
             onPressed: _restoreDefaults,
             icon: const Icon(Icons.restore_rounded),
           ),
@@ -226,7 +270,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             padding: const EdgeInsets.only(right: 10),
             child: FilledButton(
               onPressed: _dirty ? _saveChanges : null,
-              child: const Text('Guardar'),
+              child: Text(strings.tr('Guardar', 'Save')),
             ),
           ),
         ],
@@ -245,18 +289,18 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             controller: _tabController,
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            tabs: const [
-              Tab(text: 'Temas'),
-              Tab(text: 'Colores'),
-              Tab(text: 'Fondos'),
-              Tab(text: 'Reproductor'),
-              Tab(text: 'Biblioteca'),
-              Tab(text: 'Animaciones'),
-              Tab(text: 'Tipografía'),
-              Tab(text: 'Batería'),
-              Tab(text: 'Mini reproductor'),
-              Tab(text: 'Navegación'),
-              Tab(text: 'Inicio'),
+            tabs: [
+              Tab(text: strings.tr('Temas', 'Themes')),
+              Tab(text: strings.tr('Colores', 'Colors')),
+              Tab(text: strings.tr('Fondos', 'Backgrounds')),
+              Tab(text: strings.tr('Reproductor', 'Player')),
+              Tab(text: strings.tr('Biblioteca', 'Library')),
+              Tab(text: strings.tr('Animaciones', 'Animations')),
+              Tab(text: strings.tr('Tipografía', 'Typography')),
+              Tab(text: strings.tr('Batería', 'Battery')),
+              Tab(text: strings.tr('Mini reproductor', 'Mini player')),
+              Tab(text: strings.tr('Navegación', 'Navigation')),
+              Tab(text: strings.tr('Inicio', 'Home')),
             ],
           ),
 
@@ -284,6 +328,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildThemesTab(AsyncValue<List<dynamic>> savedThemesAsync) {
+    final strings = ref.watch(appStringsProvider);
     final savedThemes = savedThemesAsync.asData?.value ?? const [];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
@@ -295,23 +340,25 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             FilledButton.tonalIcon(
               onPressed: _saveNamedTheme,
               icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: const Text('Guardar tema con nombre'),
+              label: Text(
+                strings.tr('Guardar tema con nombre', 'Save named theme'),
+              ),
             ),
             OutlinedButton.icon(
               onPressed: _exportThemeJson,
               icon: const Icon(Icons.upload_file_outlined, size: 18),
-              label: const Text('Exportar .JSON'),
+              label: Text(strings.tr('Exportar .JSON', 'Export .JSON')),
             ),
             OutlinedButton.icon(
               onPressed: _importThemeJson,
               icon: const Icon(Icons.file_open_outlined, size: 18),
-              label: const Text('Importar .JSON'),
+              label: Text(strings.tr('Importar .JSON', 'Import .JSON')),
             ),
           ],
         ),
         const SizedBox(height: 16),
         Text(
-          '15 temas predeterminados',
+          strings.tr('15 temas predeterminados', '15 preset themes'),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -362,7 +409,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        preset.label,
+                        strings.translate(preset.label),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -383,7 +430,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         if (savedThemes.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
-            'Tus temas guardados',
+            strings.tr('Tus temas guardados', 'Your saved themes'),
             style: Theme.of(context).textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
@@ -394,7 +441,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
               leading: const Icon(Icons.palette_rounded),
               title: Text(t.name as String),
               trailing: IconButton(
-                tooltip: 'Eliminar tema',
+                tooltip: strings.tr('Eliminar tema', 'Delete theme'),
                 icon: const Icon(Icons.delete_outline_rounded),
                 onPressed: () => ref
                     .read(customThemesDaoProvider)
@@ -418,6 +465,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildColorsTab() {
+    final strings = ref.watch(appStringsProvider);
     final previewTheme = AppTheme.buildTheme(personalization: _draft);
     final tokens = ReddyColorTokens.of(context);
     final roles = _draft.colorRoles;
@@ -434,7 +482,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           })
         >[
           (
-            label: 'Color principal',
+            label: strings.tr('Color principal', 'Primary color'),
             value: roles.primary,
             fallback: cs.primary,
             allowAlpha: false,
@@ -443,7 +491,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(primary: v),
           ),
           (
-            label: 'Color secundario',
+            label: strings.tr('Color secundario', 'Secondary color'),
             value: roles.secondary,
             fallback: cs.secondary,
             allowAlpha: false,
@@ -452,7 +500,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(secondary: v),
           ),
           (
-            label: 'Color de fondo',
+            label: strings.tr('Color de fondo', 'Background color'),
             value: roles.background,
             fallback: cs.surface,
             allowAlpha: false,
@@ -461,7 +509,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(background: v),
           ),
           (
-            label: 'Color de botones',
+            label: strings.tr('Color de botones', 'Button color'),
             value: roles.button,
             fallback: tokens.buttonColor,
             allowAlpha: false,
@@ -470,7 +518,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(button: v),
           ),
           (
-            label: 'Color de iconos',
+            label: strings.tr('Color de iconos', 'Icon color'),
             value: roles.icon,
             fallback: tokens.iconColor,
             allowAlpha: false,
@@ -478,7 +526,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 v == null ? r.copyWith(clearIcon: true) : r.copyWith(icon: v),
           ),
           (
-            label: 'Color de textos',
+            label: strings.tr('Color de textos', 'Text color'),
             value: roles.text,
             fallback: cs.onSurface,
             allowAlpha: false,
@@ -486,7 +534,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 v == null ? r.copyWith(clearText: true) : r.copyWith(text: v),
           ),
           (
-            label: 'Barra de progreso',
+            label: strings.tr('Barra de progreso', 'Progress bar'),
             value: roles.progressBar,
             fallback: tokens.progressBar,
             allowAlpha: false,
@@ -495,7 +543,10 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(progressBar: v),
           ),
           (
-            label: 'Fondo del mini reproductor',
+            label: strings.tr(
+              'Fondo del mini reproductor',
+              'Mini player background',
+            ),
             value: roles.miniPlayer,
             fallback: tokens.miniPlayerSurface,
             allowAlpha: true,
@@ -504,7 +555,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(miniPlayer: v),
           ),
           (
-            label: 'Barra de navegación',
+            label: strings.tr('Barra de navegación', 'Navigation bar'),
             value: roles.navigation,
             fallback: tokens.navigationSurface,
             allowAlpha: true,
@@ -513,7 +564,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(navigation: v),
           ),
           (
-            label: 'Color de favoritos',
+            label: strings.tr('Color de favoritos', 'Favorites color'),
             value: roles.favorite,
             fallback: tokens.favoriteColor,
             allowAlpha: false,
@@ -522,7 +573,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 : r.copyWith(favorite: v),
           ),
           (
-            label: 'Elementos seleccionados',
+            label: strings.tr('Elementos seleccionados', 'Selected items'),
             value: roles.selected,
             fallback: tokens.selectedColor,
             allowAlpha: true,
@@ -543,7 +594,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 (c) => c.copyWith(colorRoles: const CustomColorRoles()),
               ),
               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-              label: const Text('Limpiar personalizaciones de color'),
+              label: Text(
+                strings.tr(
+                  'Limpiar personalizaciones de color',
+                  'Clear color overrides',
+                ),
+              ),
             ),
           ),
         for (final item in roleItems)
@@ -553,14 +609,14 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             subtitle: Text(
               item.value != null
                   ? '#${(item.value! & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}'
-                  : 'Automático del tema',
+                  : strings.tr('Automático del tema', 'Theme automatic'),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (item.value != null)
                   IconButton(
-                    tooltip: 'Restablecer rol',
+                    tooltip: strings.tr('Restablecer rol', 'Reset role'),
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: () => _editDraft(
                       (c) => c.copyWith(
@@ -624,15 +680,24 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildBackgroundsTab() {
+    final strings = ref.watch(appStringsProvider);
     final blurSigma = _draft.playerBlurSigma.clamp(4.0, 18.0);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Colores dinámicos de la portada'),
-          subtitle: const Text(
-            'Extrae tonos armónicos y contraste WCAG de la canción actual',
+          title: Text(
+            strings.tr(
+              'Colores dinámicos de la portada',
+              'Dynamic cover colors',
+            ),
+          ),
+          subtitle: Text(
+            strings.tr(
+              'Extrae tonos armónicos y alto contraste de la canción actual',
+              'Extracts harmonious tones and high contrast from the current song',
+            ),
           ),
           value: _draft.useDynamicCoverColors,
           onChanged: (v) =>
@@ -640,9 +705,17 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Fondo desenfocado en el reproductor'),
-          subtitle: const Text(
-            'Opcional: añade portada difuminada (desactívalo para ahorrar batería)',
+          title: Text(
+            strings.tr(
+              'Fondo desenfocado en el reproductor',
+              'Blurred player background',
+            ),
+          ),
+          subtitle: Text(
+            strings.tr(
+              'Opcional: añade portada difuminada (desactívalo para ahorrar batería)',
+              'Optional: adds a blurred cover (disable to save battery)',
+            ),
           ),
           value: _draft.playerBlurBackground,
           onChanged: (v) =>
@@ -650,7 +723,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         if (_draft.playerBlurBackground) ...[
           const SizedBox(height: 6),
-          Text('Nivel de desenfoque: ${blurSigma.round()} px'),
+          Text(
+            strings.tr(
+              'Nivel de desenfoque: ${blurSigma.round()} px',
+              'Blur level: ${blurSigma.round()} px',
+            ),
+          ),
           Slider(
             value: blurSigma,
             min: 4,
@@ -663,11 +741,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildPlayerTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Diseños del reproductor',
+          strings.tr('Diseños del reproductor', 'Player layouts'),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -678,7 +757,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           children: [
             for (final style in PlayerDesignStyle.curatedStyles)
               ChoiceChip(
-                label: Text(style.label),
+                label: Text(strings.translate(style.label)),
                 selected: _draft.playerDesign == style,
                 onSelected: (_) =>
                     _editDraft((c) => c.copyWith(playerDesign: style)),
@@ -687,7 +766,10 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         const SizedBox(height: 18),
         Text(
-          'Cambio de canción por desplazamiento',
+          strings.tr(
+            'Cambio de canción por desplazamiento',
+            'Swipe to change song',
+          ),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -698,7 +780,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           children: [
             for (final mode in PlayerScrollNavigationMode.values)
               ChoiceChip(
-                label: Text(mode.label),
+                label: Text(strings.translate(mode.label)),
                 selected: _draft.playerScrollMode == mode,
                 onSelected: (_) =>
                     _editDraft((c) => c.copyWith(playerScrollMode: mode)),
@@ -708,7 +790,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Tocar portada oculta/muestra controles'),
+          title: Text(
+            strings.tr(
+              'Tocar portada oculta/muestra controles',
+              'Tap cover to hide/show controls',
+            ),
+          ),
           value: _draft.tapCoverTogglesControls,
           onChanged: (v) =>
               _editDraft((c) => c.copyWith(tapCoverTogglesControls: v)),
@@ -721,13 +808,19 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             ),
           ),
           icon: const Icon(Icons.graphic_eq_rounded),
-          label: const Text('Configurar visualizadores musicales'),
+          label: Text(
+            strings.tr(
+              'Configurar visualizadores musicales',
+              'Configure music visualizers',
+            ),
+          ),
         ),
       ],
     );
   }
 
   Widget _buildLibraryTab() {
+    final strings = ref.watch(appStringsProvider);
     final config = _draft.viewForSection(_selectedLibrarySection);
     void updateConfig(SectionViewConfig next) {
       final map = Map<LibrarySectionKey, SectionViewConfig>.of(
@@ -741,7 +834,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Sección a configurar',
+          strings.tr('Sección a configurar', 'Section to configure'),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -752,7 +845,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           children: [
             for (final key in LibrarySectionKey.values)
               ChoiceChip(
-                label: Text(key.label),
+                label: Text(strings.translate(key.label)),
                 selected: _selectedLibrarySection == key,
                 onSelected: (_) =>
                     setState(() => _selectedLibrarySection = key),
@@ -761,7 +854,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         const SizedBox(height: 16),
         Text(
-          'Estilos de visualización',
+          strings.tr('Estilos de visualización', 'View styles'),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -772,7 +865,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           children: [
             for (final style in LibraryViewStyle.curatedStyles)
               ChoiceChip(
-                label: Text(style.label),
+                label: Text(strings.translate(style.label)),
                 selected: config.style == style,
                 onSelected: (_) => updateConfig(config.copyWith(style: style)),
               ),
@@ -780,7 +873,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         const SizedBox(height: 16),
         if (config.style.isGridLike) ...[
-          Text('Columnas en cuadrícula: ${config.columns}'),
+          Text(
+            strings.tr(
+              'Columnas en cuadrícula: ${config.columns}',
+              'Grid columns: ${config.columns}',
+            ),
+          ),
           Slider(
             value: config.columns.toDouble().clamp(2, 4),
             min: 2,
@@ -789,7 +887,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             onChanged: (v) => updateConfig(config.copyWith(columns: v.round())),
           ),
         ] else ...[
-          Text('Tamaño de portada en lista: ${config.coverSize.round()} px'),
+          Text(
+            strings.tr(
+              'Tamaño de portada en lista: ${config.coverSize.round()} px',
+              'List cover size: ${config.coverSize.round()} px',
+            ),
+          ),
           Slider(
             value: config.coverSize.clamp(38, 72),
             min: 38,
@@ -797,7 +900,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
             onChanged: (v) => updateConfig(config.copyWith(coverSize: v)),
           ),
         ],
-        Text('Redondeado de portadas: ${config.coverRadius.round()} px'),
+        Text(
+          strings.tr(
+            'Redondeado de portadas: ${config.coverRadius.round()} px',
+            'Cover corner radius: ${config.coverRadius.round()} px',
+          ),
+        ),
         Slider(
           value: config.coverRadius.clamp(0, 20),
           min: 0,
@@ -806,31 +914,33 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Mostrar nombres'),
+          title: Text(strings.tr('Mostrar nombres', 'Show titles')),
           value: config.showTitle,
           onChanged: (v) => updateConfig(config.copyWith(showTitle: v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Mostrar artistas'),
+          title: Text(strings.tr('Mostrar artistas', 'Show artists')),
           value: config.showArtist,
           onChanged: (v) => updateConfig(config.copyWith(showArtist: v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Mostrar duración'),
+          title: Text(strings.tr('Mostrar duración', 'Show duration')),
           value: config.showDuration,
           onChanged: (v) => updateConfig(config.copyWith(showDuration: v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Mostrar indicador de favoritos'),
+          title: Text(
+            strings.tr('Mostrar indicador de favoritos', 'Show favorite badge'),
+          ),
           value: config.showFavoriteBadge,
           onChanged: (v) => updateConfig(config.copyWith(showFavoriteBadge: v)),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Densidad compacta'),
+          title: Text(strings.tr('Densidad compacta', 'Compact density')),
           value: config.compactDensity,
           onChanged: (v) => updateConfig(config.copyWith(compactDensity: v)),
         ),
@@ -839,16 +949,24 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildAnimationsTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Card(
           child: ListTile(
             leading: const Icon(Icons.animation_rounded),
-            title: const Text('Efectos de movimiento fluidos'),
+            title: Text(
+              strings.tr(
+                'Efectos de movimiento fluidos',
+                'Smooth motion effects',
+              ),
+            ),
             subtitle: Text(
-              'Cambio de canción: ${_draft.motion.trackChangeEffect.label} · '
-              'Biblioteca: ${_draft.motion.libraryEffect.label}',
+              '${strings.tr('Cambio de canción', 'Track change')}: '
+              '${strings.translate(_draft.motion.trackChangeEffect.label)} · '
+              '${strings.tr('Biblioteca', 'Library')}: '
+              '${strings.translate(_draft.motion.libraryEffect.label)}',
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
@@ -868,9 +986,17 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Reducir animaciones y efectos pesados'),
-          subtitle: const Text(
-            'Desactiva desenfoques, sombras y transiciones continuas para máxima fluidez',
+          title: Text(
+            strings.tr(
+              'Reducir animaciones y efectos pesados',
+              'Reduce animations and heavy effects',
+            ),
+          ),
+          subtitle: Text(
+            strings.tr(
+              'Desactiva desenfoques, sombras y transiciones continuas para máxima fluidez',
+              'Disables blurs, shadows, and continuous transitions for maximum smoothness',
+            ),
           ),
           value: _draft.reduceHeavyEffects,
           onChanged: (v) => _editDraft(
@@ -882,11 +1008,15 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildTypographyTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Escala tipográfica: ${(_draft.fontScale * 100).round()}%',
+          strings.tr(
+            'Escala tipográfica: ${(_draft.fontScale * 100).round()}%',
+            'Font scale: ${(_draft.fontScale * 100).round()}%',
+          ),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -906,7 +1036,10 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Título de canción de ejemplo',
+                  strings.tr(
+                    'Título de canción de ejemplo',
+                    'Sample song title',
+                  ),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 16 * _draft.fontScale,
@@ -914,7 +1047,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Artista · Álbum · 3:42',
+                  strings.tr('Artista · Álbum · 3:42', 'Artist · Album · 3:42'),
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontSize: 13 * _draft.fontScale),
                 ),
@@ -927,14 +1060,23 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildBatteryTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Modo ahorro de batería y rendimiento'),
-          subtitle: const Text(
-            'Detiene visualizadores, desenfoques de fondo, discos giratorios y sombras',
+          title: Text(
+            strings.tr(
+              'Modo ahorro de batería y rendimiento',
+              'Battery saver & performance mode',
+            ),
+          ),
+          subtitle: Text(
+            strings.tr(
+              'Detiene visualizadores, desenfoques de fondo, discos giratorios y sombras',
+              'Stops visualizers, background blurs, spinning discs, and shadows',
+            ),
           ),
           value: _draft.reduceHeavyEffects,
           onChanged: (v) => _editDraft(
@@ -949,13 +1091,19 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Perfil rápido: máxima autonomía',
+                  strings.tr(
+                    'Perfil rápido: máxima autonomía',
+                    'Quick profile: maximum battery life',
+                  ),
                   style: Theme.of(context).textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Activa tema AMOLED negro puro, desactiva desenfoques, visualizador y animaciones pesadas.',
+                  strings.tr(
+                    'Activa tema AMOLED negro puro, desactiva desenfoques, visualizador y animaciones pesadas.',
+                    'Enables pure black AMOLED theme, disables blurs, visualizer, and heavy animations.',
+                  ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -983,7 +1131,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
                     ),
                   ),
                   icon: const Icon(Icons.battery_saver_rounded),
-                  label: const Text('Aplicar perfil de máxima batería'),
+                  label: Text(
+                    strings.tr(
+                      'Aplicar perfil de máxima batería',
+                      'Apply maximum battery profile',
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -994,11 +1147,12 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildMiniPlayerTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Estilos de mini reproductor',
+          strings.tr('Estilos de mini reproductor', 'Mini player styles'),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -1009,7 +1163,7 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
           children: [
             for (final style in MiniPlayerStyle.curatedStyles)
               ChoiceChip(
-                label: Text(style.label),
+                label: Text(strings.translate(style.label)),
                 selected: _draft.miniPlayerStyle == style,
                 onSelected: (_) =>
                     _editDraft((c) => c.copyWith(miniPlayerStyle: style)),
@@ -1021,21 +1175,34 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildNavigationTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         Text(
-          'Pestaña inicial al abrir Reddy Music',
+          strings.tr(
+            'Pestaña inicial al abrir Reddy Music',
+            'Startup tab when opening Reddy Music',
+          ),
           style: Theme.of(context).textTheme.titleSmall
               ?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
         SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Inicio')),
-            ButtonSegment(value: 1, label: Text('Buscar')),
-            ButtonSegment(value: 2, label: Text('Biblioteca')),
-            ButtonSegment(value: 3, label: Text('Favoritos')),
+          segments: [
+            ButtonSegment(value: 0, label: Text(strings.tr('Inicio', 'Home'))),
+            ButtonSegment(
+              value: 1,
+              label: Text(strings.tr('Buscar', 'Search')),
+            ),
+            ButtonSegment(
+              value: 2,
+              label: Text(strings.tr('Biblioteca', 'Library')),
+            ),
+            ButtonSegment(
+              value: 3,
+              label: Text(strings.tr('Favoritos', 'Favorites')),
+            ),
           ],
           selected: {_draft.initialTabIndex.clamp(0, 3)},
           onSelectionChanged: (sel) =>
@@ -1046,12 +1213,18 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
   }
 
   Widget _buildHomeTab() {
+    final strings = ref.watch(appStringsProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Tarjetas compactas en pantalla de inicio'),
+          title: Text(
+            strings.tr(
+              'Tarjetas compactas en pantalla de inicio',
+              'Compact cards on home screen',
+            ),
+          ),
           value: _draft.homeCompactCards,
           onChanged: (v) => _editDraft((c) => c.copyWith(homeCompactCards: v)),
         ),
@@ -1059,24 +1232,30 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen>
         FilledButton.tonalIcon(
           onPressed: () => showHomeCustomizeSheet(context),
           icon: const Icon(Icons.reorder_rounded),
-          label: const Text('Reordenar y ocultar secciones de Inicio'),
+          label: Text(
+            strings.tr(
+              'Reordenar y ocultar secciones de Inicio',
+              'Reorder and hide Home sections',
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
-class _LiveThemePreviewCard extends StatelessWidget {
+class _LiveThemePreviewCard extends ConsumerWidget {
   const _LiveThemePreviewCard({required this.draft, required this.dirty});
 
   final AppPersonalization draft;
   final bool dirty;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final tokens = ReddyColorTokens.of(context);
+    final strings = ref.watch(appStringsProvider);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1092,7 +1271,7 @@ class _LiveThemePreviewCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Vista previa en vivo · ${draft.themePreset.label}',
+                  '${strings.tr('Vista previa en vivo', 'Live preview')} · ${strings.translate(draft.themePreset.label)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -1113,7 +1292,7 @@ class _LiveThemePreviewCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    'Sin guardar',
+                    strings.tr('Sin guardar', 'Unsaved'),
                     style: TextStyle(
                       color: cs.primary,
                       fontSize: 11,
@@ -1154,7 +1333,10 @@ class _LiveThemePreviewCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Reddy Music Preview',
+                        strings.tr(
+                          'Vista previa de Reddy Music',
+                          'Reddy Music Preview',
+                        ),
                         style: TextStyle(
                           color: cs.onSurface,
                           fontWeight: FontWeight.w700,
@@ -1162,7 +1344,7 @@ class _LiveThemePreviewCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${draft.playerDesign.label} · ${draft.miniPlayerStyle.label}',
+                        '${strings.translate(draft.playerDesign.label)} · ${strings.translate(draft.miniPlayerStyle.label)}',
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,

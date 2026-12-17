@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/library_models.dart';
 import '../providers/library_providers.dart';
@@ -14,13 +15,16 @@ class GenreDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final tracksAsync = ref.watch(genreTracksProvider(genre.genre));
 
     return Scaffold(
       appBar: AppBar(title: Text(genre.genre)),
       bottomNavigationBar: const MiniPlayer(),
       body: tracksAsync.when(
-        loading: () => const Center(child: Text('Cargando canciones...')),
+        loading: () => Center(
+          child: Text(strings.tr('Cargando canciones...', 'Loading songs...')),
+        ),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (tracks) {
           return Column(
@@ -36,7 +40,7 @@ class GenreDetailScreen extends ConsumerWidget {
                                 .read(audioHandlerProvider)
                                 .playQueue(tracks),
                       icon: const Icon(Icons.play_arrow_rounded),
-                      label: const Text('Reproducir'),
+                      label: Text(strings.tr('Reproducir', 'Play')),
                     ),
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
@@ -49,11 +53,14 @@ class GenreDetailScreen extends ConsumerWidget {
                                   .playQueue(shuffled);
                             },
                       icon: const Icon(Icons.shuffle_rounded),
-                      label: const Text('Aleatorio'),
+                      label: Text(strings.tr('Aleatorio', 'Shuffle')),
                     ),
                     const Spacer(),
                     Text(
-                      '${tracks.length} pistas',
+                      strings.tr(
+                        '${tracks.length} pistas',
+                        '${tracks.length} tracks',
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],

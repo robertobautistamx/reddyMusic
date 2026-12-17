@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../models/library_models.dart';
 
-class AlbumsGrid extends StatelessWidget {
+class AlbumsGrid extends ConsumerWidget {
   const AlbumsGrid({
     super.key,
     required this.albums,
@@ -14,9 +16,10 @@ class AlbumsGrid extends StatelessWidget {
   final void Function(AlbumSummary album) onAlbumSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
 
     return GridView.builder(
       padding: const EdgeInsets.all(16),
@@ -71,7 +74,7 @@ class AlbumsGrid extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${album.trackCount} ${album.trackCount == 1 ? 'canción' : 'canciones'}',
+                        '${album.trackCount} ${album.trackCount == 1 ? strings.tr('canción', 'song') : strings.tr('canciones', 'songs')}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelSmall?.copyWith(

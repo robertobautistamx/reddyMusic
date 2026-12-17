@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 
 Future<void> showPickTracksForPlaylistSheet(
   BuildContext context, {
@@ -61,6 +62,7 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
 
   Future<void> _confirmAdd() async {
     if (_selectedTrackIds.isEmpty) return;
+    final strings = ref.read(appStringsProvider);
 
     await ref
         .read(playlistsDaoProvider)
@@ -74,7 +76,15 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
       ..showSnackBar(
         SnackBar(
           content: Text(
-            '$count ${count == 1 ? 'canción agregada' : 'canciones agregadas'} a “${widget.playlistName}”.',
+            count == 1
+                ? strings.tr(
+                    '1 canción agregada a “${widget.playlistName}”.',
+                    '1 song added to “${widget.playlistName}”.',
+                  )
+                : strings.tr(
+                    '$count canciones agregadas a “${widget.playlistName}”.',
+                    '$count songs added to “${widget.playlistName}”.',
+                  ),
           ),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
@@ -84,6 +94,7 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tracksStream = ref
@@ -98,7 +109,7 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
             children: [
               Expanded(
                 child: Text(
-                  'Agregar canciones',
+                  strings.tr('Agregar canciones', 'Add songs'),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -108,8 +119,11 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
                 onPressed: _selectedTrackIds.isEmpty ? null : _confirmAdd,
                 child: Text(
                   _selectedTrackIds.isEmpty
-                      ? 'Agregar'
-                      : 'Agregar (${_selectedTrackIds.length})',
+                      ? strings.tr('Agregar', 'Add')
+                      : strings.tr(
+                          'Agregar (${_selectedTrackIds.length})',
+                          'Add (${_selectedTrackIds.length})',
+                        ),
                 ),
               ),
             ],
@@ -121,7 +135,10 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             decoration: InputDecoration(
-              hintText: 'Buscar en tu biblioteca...',
+              hintText: strings.tr(
+                'Buscar en tu biblioteca...',
+                'Search your library...',
+              ),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _query.isNotEmpty
                   ? IconButton(
@@ -151,14 +168,21 @@ class _PickTracksSheetState extends ConsumerState<_PickTracksSheet> {
             stream: tracksStream,
             builder: (context, snapshot) {
               if (!snapshot.hasData) {
-                return const Center(child: Text('Cargando biblioteca...'));
+                return Center(
+                  child: Text(
+                    strings.tr('Cargando biblioteca...', 'Loading library...'),
+                  ),
+                );
               }
 
               final tracks = snapshot.data!;
               if (tracks.isEmpty) {
                 return Center(
                   child: Text(
-                    'No se encontraron canciones disponibles.',
+                    strings.tr(
+                      'No se encontraron canciones disponibles.',
+                      'No available songs found.',
+                    ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

@@ -25,6 +25,7 @@ class MiniPlayer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final tokens = ReddyColorTokens.of(context);
@@ -132,7 +133,9 @@ class MiniPlayer extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                tooltip: isPlaying ? 'Pausar' : 'Reproducir',
+                tooltip: isPlaying
+                    ? strings.tr('Pausar', 'Pause')
+                    : strings.tr('Reproducir', 'Play'),
                 onPressed: () => handler.togglePlayPause(),
                 icon: Icon(
                   isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -141,7 +144,7 @@ class MiniPlayer extends ConsumerWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Siguiente',
+                tooltip: strings.tr('Siguiente', 'Next'),
                 onPressed: hasNext ? () => handler.skipToNext() : null,
                 icon: Icon(
                   Icons.skip_next_rounded,

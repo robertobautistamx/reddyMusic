@@ -102,6 +102,7 @@ class ReddyMusicApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Reddy Music',
       debugShowCheckedModeBanner: false,
+      locale: Locale(prefs.language.name),
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,

@@ -6,12 +6,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/database/database_provider.dart';
 import '../../core/localization/app_strings.dart';
-import '../../core/platform/device_platform.dart';
 import '../../core/scanner/scanner_provider.dart';
 import '../audio_advanced/audio_advanced_screen.dart';
-import '../backup/services/backup_service.dart';
 import '../backup/widgets/backup_card.dart';
 import '../home/home_customize_sheet.dart';
 import '../library/screens/library_maintenance_screen.dart';
@@ -32,10 +29,12 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _exportPreferences(
     BuildContext context,
+    WidgetRef ref,
     AppPersonalization prefs,
   ) async {
+    final s = ref.read(appStringsProvider);
     final savedUri = await FilePicker.saveFile(
-      dialogTitle: 'Exportar copia de preferencias',
+      dialogTitle: s.translate('Exportar copia de preferencias'),
       fileName: 'reddy_music_preferences.json',
       bytes: Uint8List.fromList(utf8.encode(prefs.toJsonString())),
       mimeType: 'application/json',
@@ -44,8 +43,8 @@ class SettingsScreen extends ConsumerWidget {
 
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Preferencias exportadas correctamente.'),
+        SnackBar(
+          content: Text(s.translate('Preferencias exportadas correctamente.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -53,8 +52,9 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _importPreferences(BuildContext context, WidgetRef ref) async {
+    final s = ref.read(appStringsProvider);
     final picked = await FilePicker.pickFiles(
-      dialogTitle: 'Restaurar copia de preferencias (.json)',
+      dialogTitle: s.translate('Restaurar copia de preferencias (.json)'),
       type: FileType.custom,
       allowedExtensions: const ['json'],
     );
@@ -68,16 +68,22 @@ class SettingsScreen extends ConsumerWidget {
         final localFile = File(path);
         if (await localFile.length() >
             PersonalizationNotifier.maxThemeJsonBytes) {
-          throw const FormatException(
-            'El archivo de preferencias supera el límite permitido (256 KB).',
+          throw FormatException(
+            s.tr(
+              'El archivo de preferencias supera el límite permitido (256 KB).',
+              'The preferences file exceeds the allowed limit (256 KB).',
+            ),
           );
         }
         raw = await localFile.readAsString();
       } else {
         final bytes = await file.readAsBytes();
         if (bytes.length > PersonalizationNotifier.maxThemeJsonBytes) {
-          throw const FormatException(
-            'El archivo de preferencias supera el límite permitido (256 KB).',
+          throw FormatException(
+            s.tr(
+              'El archivo de preferencias supera el límite permitido (256 KB).',
+              'The preferences file exceeds the allowed limit (256 KB).',
+            ),
           );
         }
         raw = utf8.decode(bytes);
@@ -86,8 +92,10 @@ class SettingsScreen extends ConsumerWidget {
       await ref.read(personalizationProvider.notifier).replaceAll(parsed);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Preferencias restauradas correctamente.'),
+          SnackBar(
+            content: Text(
+              s.translate('Preferencias restauradas correctamente.'),
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -95,7 +103,14 @@ class SettingsScreen extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo restaurar el archivo: $e')),
+          SnackBar(
+            content: Text(
+              s.tr(
+                'No se pudo restaurar el archivo: $e',
+                'Could not restore file: $e',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -109,7 +124,6 @@ class SettingsScreen extends ConsumerWidget {
     final profile = ref.watch(activeUserProfileProvider);
     final notifier = ref.read(personalizationProvider.notifier);
     final strings = ref.watch(appStringsProvider);
-    final deviceIdAsync = ref.watch(deviceIdProvider);
     final excludedAsync = ref.watch(excludedFoldersStreamProvider);
 
     return Scaffold(
@@ -150,7 +164,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       title: Text(strings.personalization),
                       subtitle: Text(
-                        '${prefs.themePreset.label} · ${prefs.playerDesign.label} · ${prefs.miniPlayerStyle.label}',
+                        '${strings.translate(prefs.themePreset.label)} · ${strings.translate(prefs.playerDesign.label)} · ${strings.translate(prefs.miniPlayerStyle.label)}',
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
@@ -165,9 +179,13 @@ class SettingsScreen extends ConsumerWidget {
                         Icons.dashboard_customize_outlined,
                         color: colorScheme.primary,
                       ),
-                      title: const Text('Personalizar pantalla de Inicio'),
-                      subtitle: const Text(
-                        'Ordenar secciones visibles y densidad de tarjetas',
+                      title: Text(
+                        strings.translate('Personalizar pantalla de Inicio'),
+                      ),
+                      subtitle: Text(
+                        strings.translate(
+                          'Ordenar secciones visibles y densidad de tarjetas',
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => showHomeCustomizeSheet(context),
@@ -259,14 +277,17 @@ class SettingsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Filtros de escaneo local',
+                        strings.translate('Filtros de escaneo local'),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Duración mínima: ${prefs.scanFilters.minDurationSeconds} s',
+                        strings.tr(
+                          'Duración mínima: ${prefs.scanFilters.minDurationSeconds} s',
+                          'Minimum duration: ${prefs.scanFilters.minDurationSeconds} s',
+                        ),
                       ),
                       Slider(
                         value: prefs.scanFilters.minDurationSeconds.toDouble(),
@@ -282,7 +303,10 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Tamaño mínimo: ${prefs.scanFilters.minFileSizeKb} KB',
+                        strings.tr(
+                          'Tamaño mínimo: ${prefs.scanFilters.minFileSizeKb} KB',
+                          'Minimum size: ${prefs.scanFilters.minFileSizeKb} KB',
+                        ),
                       ),
                       Slider(
                         value: prefs.scanFilters.minFileSizeKb.toDouble(),
@@ -299,11 +323,15 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
-                          'Ocultar grabaciones, notas de voz y tonos',
+                        title: Text(
+                          strings.translate(
+                            'Ocultar grabaciones, notas de voz y tonos',
+                          ),
                         ),
-                        subtitle: const Text(
-                          'Filtra carpetas típicas como Call Recordings, WhatsApp Audio y Ringtones',
+                        subtitle: Text(
+                          strings.translate(
+                            'Filtra carpetas típicas como Call Recordings, WhatsApp Audio y Ringtones',
+                          ),
                         ),
                         value: prefs.scanFilters.hideVoiceNotesAndRingtones,
                         onChanged: (v) => notifier.modify(
@@ -319,7 +347,7 @@ class SettingsScreen extends ConsumerWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Carpetas excluidas',
+                              strings.translate('Carpetas excluidas'),
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
@@ -330,7 +358,7 @@ class SettingsScreen extends ConsumerWidget {
                                 .read(scannerControllerProvider.notifier)
                                 .pickAndExcludeFolder(),
                             icon: const Icon(Icons.block_rounded, size: 17),
-                            label: const Text('Excluir carpeta'),
+                            label: Text(strings.translate('Excluir carpeta')),
                           ),
                         ],
                       ),
@@ -342,7 +370,7 @@ class SettingsScreen extends ConsumerWidget {
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
                               child: Text(
-                                'No hay carpetas excluidas.',
+                                strings.translate('No hay carpetas excluidas.'),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant,
                                 ),
@@ -365,7 +393,9 @@ class SettingsScreen extends ConsumerWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   trailing: IconButton(
-                                    tooltip: 'Quitar exclusión',
+                                    tooltip: strings.translate(
+                                      'Quitar exclusión',
+                                    ),
                                     icon: const Icon(Icons.close_rounded),
                                     onPressed: () => ref
                                         .read(
@@ -386,7 +416,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 22),
 
               _SectionHeader(
-                title: 'Idioma y rendimiento',
+                title: strings.translate('Idioma y rendimiento'),
                 icon: Icons.tune_rounded,
                 color: colorScheme.primary,
               ),
@@ -398,7 +428,7 @@ class SettingsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Idioma de la aplicación',
+                        strings.translate('Idioma de la aplicación'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -467,7 +497,9 @@ class SettingsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Copia de seguridad de preferencias visuales',
+                        strings.translate(
+                          'Copia de seguridad de preferencias visuales',
+                        ),
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -478,12 +510,15 @@ class SettingsScreen extends ConsumerWidget {
                         runSpacing: 8,
                         children: [
                           OutlinedButton.icon(
-                            onPressed: () => _exportPreferences(context, prefs),
+                            onPressed: () =>
+                                _exportPreferences(context, ref, prefs),
                             icon: const Icon(
                               Icons.upload_file_outlined,
                               size: 18,
                             ),
-                            label: const Text('Exportar preferencias'),
+                            label: Text(
+                              strings.translate('Exportar preferencias'),
+                            ),
                           ),
                           OutlinedButton.icon(
                             onPressed: () => _importPreferences(context, ref),
@@ -491,7 +526,9 @@ class SettingsScreen extends ConsumerWidget {
                               Icons.restore_page_outlined,
                               size: 18,
                             ),
-                            label: const Text('Restaurar preferencias'),
+                            label: Text(
+                              strings.translate('Restaurar preferencias'),
+                            ),
                           ),
                         ],
                       ),
@@ -503,7 +540,7 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 22),
 
               _SectionHeader(
-                title: 'Acerca de Reddy Music',
+                title: strings.translate('Acerca de Reddy Music'),
                 icon: Icons.info_outline_rounded,
                 color: colorScheme.primary,
               ),
@@ -512,37 +549,29 @@ class SettingsScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.devices_outlined),
-                      title: const Text('Plataforma detectada'),
-                      subtitle: Text(
-                        '${DevicePlatform.displayName} (${DevicePlatform.deviceTypeKey})',
+                      leading: Icon(
+                        Icons.music_note_rounded,
+                        color: colorScheme.primary,
                       ),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.fingerprint_outlined),
-                      title: const Text('ID local del dispositivo (SQLite)'),
-                      subtitle: deviceIdAsync.when(
-                        data: (id) => SelectableText(
-                          id,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontFamily: 'monospace',
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        loading: () => const Text('Inicializando SQLite...'),
-                        error: (error, _) => Text(
-                          'Error al leer SQLite: $error',
-                          style: TextStyle(color: colorScheme.error),
-                        ),
+                      title: const Text('Reddy Music'),
+                      subtitle: Text(
+                        strings.isEnglish
+                            ? 'Local offline music player'
+                            : 'Reproductor de música local sin conexión',
                       ),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(
                       leading: const Icon(Icons.waving_hand_outlined),
-                      title: const Text('Ver guía de bienvenida'),
-                      subtitle: const Text(
-                        'Repite la configuración guiada de permisos, tema y gestos',
+                      title: Text(
+                        strings.isEnglish
+                            ? 'View welcome guide'
+                            : 'Ver guía de bienvenida',
+                      ),
+                      subtitle: Text(
+                        strings.isEnglish
+                            ? 'Repeat the guided setup for permissions, theme, and gestures'
+                            : 'Repite la configuración guiada de permisos, tema y gestos',
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
@@ -550,25 +579,6 @@ class SettingsScreen extends ConsumerWidget {
                           builder: (_) => const OnboardingScreen(),
                         ),
                       ),
-                    ),
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    ListTile(
-                      leading: const Icon(Icons.gavel_rounded),
-                      title: const Text('Licencias de código abierto'),
-                      subtitle: const Text(
-                        'Versión ${BackupService.appVersion} · Incluye aviso LGPL v3 (libmpv).',
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () {
-                        showLicensePage(
-                          context: context,
-                          applicationName: 'Reddy Music',
-                          applicationVersion: BackupService.appVersion,
-                          applicationLegalese:
-                              'Reproductor local offline. En Windows/Linux utiliza '
-                              'libmpv enlazada dinámicamente bajo licencia LGPL v3.',
-                        );
-                      },
                     ),
                   ],
                 ),

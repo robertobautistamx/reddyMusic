@@ -4933,16 +4933,11 @@ class $$ExcludedFoldersTableTableManager
               $$ExcludedFoldersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$ExcludedFoldersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> path = const Value.absent(),
-                Value<DateTime> addedAt = const Value.absent(),
-              }) => ExcludedFoldersCompanion(
-                id: id,
-                path: path,
-                addedAt: addedAt,
-              ),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> path = const Value.absent(),
+            Value<DateTime> addedAt = const Value.absent(),
+          }) => ExcludedFoldersCompanion(id: id, path: path, addedAt: addedAt),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4987,62 +4982,60 @@ typedef $$ExcludedFoldersTableProcessedTableManager =
       ExcludedFolder,
       PrefetchHooks Function()
     >;
-typedef $$TracksTableCreateCompanionBuilder =
-    TracksCompanion Function({
-      required String id,
-      Value<String?> filePath,
-      required String fileName,
-      Value<int> fileSize,
-      Value<String?> partialHash,
-      Value<bool> isMissing,
-      required String title,
-      Value<String> artist,
-      Value<String> album,
-      Value<String?> albumArtist,
-      Value<String?> genre,
-      Value<int?> trackNumber,
-      Value<int?> discNumber,
-      Value<int?> year,
-      Value<int> durationMs,
-      Value<int?> bitrate,
-      Value<int?> sampleRate,
-      Value<String?> embeddedLyrics,
-      Value<DateTime?> fileModifiedAt,
-      Value<String?> coverPath,
-      Value<bool> isFavorite,
-      Value<int> playCount,
-      Value<DateTime> addedAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$TracksTableUpdateCompanionBuilder =
-    TracksCompanion Function({
-      Value<String> id,
-      Value<String?> filePath,
-      Value<String> fileName,
-      Value<int> fileSize,
-      Value<String?> partialHash,
-      Value<bool> isMissing,
-      Value<String> title,
-      Value<String> artist,
-      Value<String> album,
-      Value<String?> albumArtist,
-      Value<String?> genre,
-      Value<int?> trackNumber,
-      Value<int?> discNumber,
-      Value<int?> year,
-      Value<int> durationMs,
-      Value<int?> bitrate,
-      Value<int?> sampleRate,
-      Value<String?> embeddedLyrics,
-      Value<DateTime?> fileModifiedAt,
-      Value<String?> coverPath,
-      Value<bool> isFavorite,
-      Value<int> playCount,
-      Value<DateTime> addedAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
+  required String id,
+  Value<String?> filePath,
+  required String fileName,
+  Value<int> fileSize,
+  Value<String?> partialHash,
+  Value<bool> isMissing,
+  required String title,
+  Value<String> artist,
+  Value<String> album,
+  Value<String?> albumArtist,
+  Value<String?> genre,
+  Value<int?> trackNumber,
+  Value<int?> discNumber,
+  Value<int?> year,
+  Value<int> durationMs,
+  Value<int?> bitrate,
+  Value<int?> sampleRate,
+  Value<String?> embeddedLyrics,
+  Value<DateTime?> fileModifiedAt,
+  Value<String?> coverPath,
+  Value<bool> isFavorite,
+  Value<int> playCount,
+  Value<DateTime> addedAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
+  Value<String> id,
+  Value<String?> filePath,
+  Value<String> fileName,
+  Value<int> fileSize,
+  Value<String?> partialHash,
+  Value<bool> isMissing,
+  Value<String> title,
+  Value<String> artist,
+  Value<String> album,
+  Value<String?> albumArtist,
+  Value<String?> genre,
+  Value<int?> trackNumber,
+  Value<int?> discNumber,
+  Value<int?> year,
+  Value<int> durationMs,
+  Value<int?> bitrate,
+  Value<int?> sampleRate,
+  Value<String?> embeddedLyrics,
+  Value<DateTime?> fileModifiedAt,
+  Value<String?> coverPath,
+  Value<bool> isFavorite,
+  Value<int> playCount,
+  Value<DateTime> addedAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 final class $$TracksTableReferences
     extends BaseReferences<_$AppDatabase, $TracksTable, Track> {
@@ -5861,26 +5854,24 @@ typedef $$TracksTableProcessedTableManager =
         bool trackLyricsRefs,
       })
     >;
-typedef $$PlaylistsTableCreateCompanionBuilder =
-    PlaylistsCompanion Function({
-      required String id,
-      required String name,
-      Value<String> description,
-      Value<String?> customCoverPath,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$PlaylistsTableUpdateCompanionBuilder =
-    PlaylistsCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> description,
-      Value<String?> customCoverPath,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$PlaylistsTableCreateCompanionBuilder = PlaylistsCompanion Function({
+  required String id,
+  required String name,
+  Value<String> description,
+  Value<String?> customCoverPath,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+typedef $$PlaylistsTableUpdateCompanionBuilder = PlaylistsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> description,
+  Value<String?> customCoverPath,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 final class $$PlaylistsTableReferences
     extends BaseReferences<_$AppDatabase, $PlaylistsTable, Playlist> {
@@ -6540,32 +6531,26 @@ class $$PlaylistTracksTableTableManager
                     >
                   >(state) {
                     if (playlistId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.playlistId,
-                                referencedTable: $$PlaylistTracksTableReferences
-                                    ._playlistIdTable(db),
-                                referencedColumn:
-                                    $$PlaylistTracksTableReferences
-                                        ._playlistIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.playlistId,
+                        referencedTable: $$PlaylistTracksTableReferences
+                            ._playlistIdTable(db),
+                        referencedColumn: $$PlaylistTracksTableReferences
+                            ._playlistIdTable(db)
+                            .id,
+                      ) as T;
                     }
                     if (trackId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.trackId,
-                                referencedTable: $$PlaylistTracksTableReferences
-                                    ._trackIdTable(db),
-                                referencedColumn:
-                                    $$PlaylistTracksTableReferences
-                                        ._trackIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$PlaylistTracksTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$PlaylistTracksTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -6939,18 +6924,15 @@ class $$PlaybackEventsTableTableManager
                     >
                   >(state) {
                     if (trackId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.trackId,
-                                referencedTable: $$PlaybackEventsTableReferences
-                                    ._trackIdTable(db),
-                                referencedColumn:
-                                    $$PlaybackEventsTableReferences
-                                        ._trackIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$PlaybackEventsTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$PlaybackEventsTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -7599,17 +7581,15 @@ class $$TrackLyricsTableTableManager
                     >
                   >(state) {
                     if (trackId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.trackId,
-                                referencedTable: $$TrackLyricsTableReferences
-                                    ._trackIdTable(db),
-                                referencedColumn: $$TrackLyricsTableReferences
-                                    ._trackIdTable(db)
-                                    .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.trackId,
+                        referencedTable: $$TrackLyricsTableReferences
+                            ._trackIdTable(db),
+                        referencedColumn: $$TrackLyricsTableReferences
+                            ._trackIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;

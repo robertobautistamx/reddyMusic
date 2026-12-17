@@ -20,6 +20,7 @@ class _HomeCustomizeSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final prefs = ref.watch(activePersonalizationProvider);
     final notifier = ref.read(personalizationProvider.notifier);
 
@@ -36,7 +37,7 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Personalizar Inicio',
+                      strings.tr('Personalizar Inicio', 'Customize Home'),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -54,7 +55,7 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                       );
                     },
                     icon: const Icon(Icons.restore_rounded, size: 18),
-                    label: const Text('Restaurar'),
+                    label: Text(strings.tr('Restaurar', 'Restore')),
                   ),
                 ],
               ),
@@ -67,9 +68,17 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                 children: [
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Tarjetas compactas en Inicio'),
-                    subtitle: const Text(
-                      'Muestra carruseles más densos para ver más música de un vistazo',
+                    title: Text(
+                      strings.tr(
+                        'Tarjetas compactas en Inicio',
+                        'Compact cards on Home',
+                      ),
+                    ),
+                    subtitle: Text(
+                      strings.tr(
+                        'Muestra carruseles más densos para ver más música de un vistazo',
+                        'Shows denser carousels to see more music at a glance',
+                      ),
                     ),
                     value: prefs.homeCompactCards,
                     onChanged: (v) =>
@@ -77,18 +86,30 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pestaña al abrir la aplicación',
+                    strings.tr('Pestaña al abrir la aplicación', 'Startup tab'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 8),
                   SegmentedButton<int>(
-                    segments: const [
-                      ButtonSegment(value: 0, label: Text('Inicio')),
-                      ButtonSegment(value: 1, label: Text('Buscar')),
-                      ButtonSegment(value: 2, label: Text('Biblioteca')),
-                      ButtonSegment(value: 3, label: Text('Favoritos')),
+                    segments: [
+                      ButtonSegment(
+                        value: 0,
+                        label: Text(strings.tr('Inicio', 'Home')),
+                      ),
+                      ButtonSegment(
+                        value: 1,
+                        label: Text(strings.tr('Buscar', 'Search')),
+                      ),
+                      ButtonSegment(
+                        value: 2,
+                        label: Text(strings.tr('Biblioteca', 'Library')),
+                      ),
+                      ButtonSegment(
+                        value: 3,
+                        label: Text(strings.tr('Favoritos', 'Favorites')),
+                      ),
                     ],
                     selected: {prefs.initialTabIndex.clamp(0, 3)},
                     onSelectionChanged: (sel) {
@@ -99,14 +120,20 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Orden y visibilidad de secciones',
+                    strings.tr(
+                      'Orden y visibilidad de secciones',
+                      'Section order & visibility',
+                    ),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Arrastra para cambiar el orden o desactiva las secciones que no necesites.',
+                    strings.tr(
+                      'Arrastra para cambiar el orden o desactiva las secciones que no necesites.',
+                      'Drag to reorder or disable sections you do not need.',
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -151,7 +178,7 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                             );
                           },
                         ),
-                        title: Text(section.label),
+                        title: Text(strings.translate(section.label)),
                         trailing: ReorderableDragStartListener(
                           index: index,
                           child: const Padding(

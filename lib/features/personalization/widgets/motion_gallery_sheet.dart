@@ -14,14 +14,15 @@ class MotionGalleryScreen extends ConsumerStatefulWidget {
 }
 
 enum _MotionSurface {
-  trackChange('Cambio de canción'),
-  library('Biblioteca'),
-  home('Pantalla de inicio'),
-  playerOpen('Apertura reproductor'),
-  navigation('Navegación');
+  trackChange('Cambio de canción', 'Track change'),
+  library('Biblioteca', 'Library'),
+  home('Pantalla de inicio', 'Home screen'),
+  playerOpen('Apertura reproductor', 'Player open'),
+  navigation('Navegación', 'Navigation');
 
-  const _MotionSurface(this.label);
-  final String label;
+  const _MotionSurface(this.labelEs, this.labelEn);
+  final String labelEs;
+  final String labelEn;
 }
 
 class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
@@ -59,6 +60,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final prefs = ref.watch(activePersonalizationProvider);
+    final strings = ref.watch(appStringsProvider);
     final motion = prefs.motion;
     final selectedEffect = _effectForSurface(motion);
     final notifier = ref.read(personalizationProvider.notifier);
@@ -72,7 +74,9 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Efectos de movimiento')),
+      appBar: AppBar(
+        title: Text(strings.tr('Efectos de movimiento', 'Motion effects')),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -84,7 +88,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(s.label),
+                      label: Text(strings.tr(s.labelEs, s.labelEn)),
                       selected: _surface == s,
                       onSelected: (_) => setState(() => _surface = s),
                     ),
@@ -104,13 +108,16 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Vista previa · ${selectedEffect.label}',
+                          '${strings.tr('Vista previa', 'Preview')} · ${strings.translate(selectedEffect.label)}',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      const Text('Desliza →', style: TextStyle(fontSize: 12)),
+                      Text(
+                        strings.tr('Desliza →', 'Swipe →'),
+                        style: const TextStyle(fontSize: 12),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -136,7 +143,10 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Pista ${index + 1}',
+                                  strings.tr(
+                                    'Pista ${index + 1}',
+                                    'Track ${index + 1}',
+                                  ),
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -178,7 +188,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    selectedEffect.description,
+                    strings.translate(selectedEffect.description),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -190,7 +200,10 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
           const SizedBox(height: 14),
 
           Text(
-            'Efectos fluidos y ligeros',
+            strings.tr(
+              'Efectos fluidos y ligeros',
+              'Smooth and lightweight effects',
+            ),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -202,7 +215,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
             children: [
               for (final effect in ScrollEffectType.curatedLightEffects)
                 ChoiceChip(
-                  label: Text(effect.label),
+                  label: Text(strings.translate(effect.label)),
                   selected: selectedEffect == effect,
                   onSelected: (_) => notifier.modify(
                     (c) => c.copyWith(motion: _withEffect(c.motion, effect)),
@@ -219,13 +232,13 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Ajustes de movimiento',
+                    strings.tr('Ajustes de movimiento', 'Motion settings'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   _ParamSlider(
-                    label: 'Intensidad',
+                    label: strings.tr('Intensidad', 'Intensity'),
                     value: motion.intensity,
                     min: 0.1,
                     max: 1.0,
@@ -236,7 +249,7 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                     ),
                   ),
                   _ParamSlider(
-                    label: 'Velocidad',
+                    label: strings.tr('Velocidad', 'Speed'),
                     value: motion.speed,
                     min: 0.5,
                     max: 2.0,
@@ -247,8 +260,11 @@ class _MotionGalleryScreenState extends ConsumerState<MotionGalleryScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Reducir animaciones (ahorro de batería)',
+                    title: Text(
+                      strings.tr(
+                        'Reducir animaciones (ahorro de batería)',
+                        'Reduce animations (battery saver)',
+                      ),
                     ),
                     value: prefs.batterySaverMode,
                     onChanged: (v) =>

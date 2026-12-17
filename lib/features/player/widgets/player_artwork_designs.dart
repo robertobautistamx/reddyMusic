@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../shared/widgets/track_cover.dart';
 import '../../personalization/models/personalization_models.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import 'music_visualizer.dart';
 
-class PlayerArtworkStage extends StatefulWidget {
+class PlayerArtworkStage extends ConsumerStatefulWidget {
   const PlayerArtworkStage({
     super.key,
     required this.track,
@@ -34,10 +36,10 @@ class PlayerArtworkStage extends StatefulWidget {
   final VoidCallback? onOpenLyrics;
 
   @override
-  State<PlayerArtworkStage> createState() => _PlayerArtworkStageState();
+  ConsumerState<PlayerArtworkStage> createState() => _PlayerArtworkStageState();
 }
 
-class _PlayerArtworkStageState extends State<PlayerArtworkStage>
+class _PlayerArtworkStageState extends ConsumerState<PlayerArtworkStage>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _spinController;
   bool _inForeground = true;
@@ -369,7 +371,13 @@ class _PlayerArtworkStageState extends State<PlayerArtworkStage>
                 Expanded(
                   child: Center(
                     child: Text(
-                      widget.lyricsPreviewText ?? 'Toca aquí para abrir, importar o editar la letra de esta canción.',
+                      widget.lyricsPreviewText ??
+                          ref
+                              .watch(appStringsProvider)
+                              .tr(
+                                'Toca aquí para abrir, importar o editar la letra de esta canción.',
+                                'Tap here to open, import, or edit the lyrics for this song.',
+                              ),
                       maxLines: 7,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

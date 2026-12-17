@@ -14,11 +14,16 @@ class VisualizerStudioScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final prefs = ref.watch(activePersonalizationProvider);
+    final strings = ref.watch(appStringsProvider);
     final viz = prefs.visualizer;
     final notifier = ref.read(personalizationProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Visualizadores musicales')),
+      appBar: AppBar(
+        title: Text(
+          strings.tr('Visualizadores musicales', 'Music visualizers'),
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
@@ -32,7 +37,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Vista previa · ${viz.style.label}',
+                          '${strings.tr('Vista previa', 'Preview')} · ${strings.translate(viz.style.label)}',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -64,7 +69,10 @@ class VisualizerStudioScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Optimizado a 30 fps para ahorrar batería: no usa micrófono y se pausa automáticamente al detener la música o minimizar la app.',
+                    strings.tr(
+                      'Optimizado a 30 fps para ahorrar batería: no usa micrófono y se pausa automáticamente al detener la música o minimizar la app.',
+                      'Optimized at 30 fps to save battery: does not use the microphone and pauses automatically when music stops or the app is minimized.',
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
                     ),
@@ -76,7 +84,10 @@ class VisualizerStudioScreen extends ConsumerWidget {
           const SizedBox(height: 14),
 
           Text(
-            'Estilos ligeros disponibles',
+            strings.tr(
+              'Estilos ligeros disponibles',
+              'Available lightweight styles',
+            ),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -88,7 +99,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
             children: [
               for (final style in VisualizerStyle.curatedLightStyles)
                 ChoiceChip(
-                  label: Text(style.label),
+                  label: Text(strings.translate(style.label)),
                   selected: viz.style == style,
                   onSelected: (_) => notifier.modify(
                     (c) => c.copyWith(
@@ -110,18 +121,26 @@ class VisualizerStudioScreen extends ConsumerWidget {
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Color del visualizador'),
+                    title: Text(
+                      strings.tr('Color del visualizador', 'Visualizer color'),
+                    ),
                     subtitle: Text(
                       viz.customColor == null
-                          ? 'Hereda color dinámico de portada / tema'
-                          : 'Color personalizado',
+                          ? strings.tr(
+                              'Hereda color dinámico de portada / tema',
+                              'Inherits dynamic cover / theme color',
+                            )
+                          : strings.tr('Color personalizado', 'Custom color'),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (viz.customColor != null)
                           IconButton(
-                            tooltip: 'Usar color automático',
+                            tooltip: strings.tr(
+                              'Usar color automático',
+                              'Use automatic color',
+                            ),
                             icon: const Icon(Icons.restore_rounded, size: 19),
                             onPressed: () => notifier.modify(
                               (c) => c.copyWith(
@@ -138,7 +157,10 @@ class VisualizerStudioScreen extends ConsumerWidget {
                               initialColor: viz.customColor != null
                                   ? Color(viz.customColor!)
                                   : cs.primary,
-                              title: 'Color del visualizador',
+                              title: strings.tr(
+                                'Color del visualizador',
+                                'Visualizer color',
+                              ),
                               recentColors: prefs.recentColors,
                               favoriteColors: prefs.favoriteColors,
                               onToggleFavorite: notifier.toggleFavoriteColor,
@@ -170,7 +192,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     ),
                   ),
                   _VizSlider(
-                    label: 'Intensidad',
+                    label: strings.tr('Intensidad', 'Intensity'),
                     value: viz.intensity,
                     min: 0.2,
                     max: 1.0,
@@ -181,7 +203,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     ),
                   ),
                   _VizSlider(
-                    label: 'Velocidad',
+                    label: strings.tr('Velocidad', 'Speed'),
                     value: viz.speed,
                     min: 0.5,
                     max: 2.0,
@@ -192,7 +214,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     ),
                   ),
                   _VizSlider(
-                    label: 'Tamaño',
+                    label: strings.tr('Tamaño', 'Size'),
                     value: viz.height,
                     min: 40,
                     max: 112,
@@ -203,7 +225,7 @@ class VisualizerStudioScreen extends ConsumerWidget {
                     ),
                   ),
                   _VizSlider(
-                    label: 'Opacidad',
+                    label: strings.tr('Opacidad', 'Opacity'),
                     value: viz.opacity,
                     min: 0.25,
                     max: 1.0,

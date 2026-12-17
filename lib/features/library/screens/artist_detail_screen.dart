@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../../player/widgets/mini_player.dart';
 import '../models/library_models.dart';
 import '../providers/library_providers.dart';
@@ -17,18 +18,25 @@ class ArtistDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final strings = ref.watch(appStringsProvider);
     final tracksAsync = ref.watch(artistTracksProvider(artist.artist));
 
     final summary =
-        '${artist.albumCount} ${artist.albumCount == 1 ? 'álbum' : 'álbumes'} · '
-        '${artist.trackCount} ${artist.trackCount == 1 ? 'canción' : 'canciones'}';
+        '${artist.albumCount} ${artist.albumCount == 1 ? strings.tr('álbum', 'album') : strings.tr('álbumes', 'albums')} · '
+        '${artist.trackCount} ${artist.trackCount == 1 ? strings.tr('canción', 'song') : strings.tr('canciones', 'songs')}';
 
     return Scaffold(
       appBar: AppBar(title: Text(artist.artist)),
       bottomNavigationBar: const MiniPlayer(),
       body: tracksAsync.when(
-        loading: () => const Center(child: Text('Cargando artista...')),
-        error: (error, _) => Center(child: Text('Error al cargar: $error')),
+        loading: () => Center(
+          child: Text(strings.tr('Cargando artista...', 'Loading artist...')),
+        ),
+        error: (error, _) => Center(
+          child: Text(
+            strings.tr('Error al cargar: $error', 'Error loading: $error'),
+          ),
+        ),
         data: (tracks) {
           return CustomScrollView(
             slivers: [
@@ -71,7 +79,9 @@ class ArtistDetailScreen extends ConsumerWidget {
                                     .read(audioHandlerProvider)
                                     .playQueue(tracks),
                                 icon: const Icon(Icons.play_arrow_rounded),
-                                label: const Text('Reproducir todo'),
+                                label: Text(
+                                  strings.tr('Reproducir todo', 'Play all'),
+                                ),
                               ),
                             ],
                           ],

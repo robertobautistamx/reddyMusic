@@ -65,6 +65,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   Future<void> _showDuplicatesDialog() async {
     final groups = await ref.read(tracksDaoProvider).findPotentialDuplicates();
     if (!mounted) return;
+    final strings = ref.read(appStringsProvider);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -76,11 +77,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           maxChildSize: 0.9,
           builder: (_, scrollController) {
             if (groups.isEmpty) {
-              return const Center(
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(24),
                   child: Text(
-                    'No se detectaron canciones duplicadas en tu biblioteca.',
+                    strings.tr(
+                      'No se detectaron canciones duplicadas en tu biblioteca.',
+                      'No duplicate songs were detected in your library.',
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -95,8 +99,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'Posibles duplicados (${groups.length} grupos)\n'
-                      'Nada se elimina automáticamente; toca una pista para inspeccionar su ruta.',
+                      strings.tr(
+                        'Posibles duplicados (${groups.length} grupos)\n'
+                            'Nada se elimina automáticamente; toca una pista para inspeccionar su ruta.',
+                        'Potential duplicates (${groups.length} groups)\n'
+                            'Nothing is deleted automatically; tap a track to inspect its path.',
+                      ),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   );
@@ -155,8 +163,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         actions: [
           IconButton(
             tooltip: songsView.style.isGridLike
-                ? 'Cambiar a vista de lista'
-                : 'Cambiar a cuadrícula',
+                ? strings.tr('Cambiar a vista de lista', 'Switch to list view')
+                : strings.tr('Cambiar a cuadrícula', 'Switch to grid view'),
             icon: Icon(
               songsView.style.isGridLike
                   ? Icons.view_list_rounded
@@ -167,7 +175,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 .toggleSectionListGrid(LibrarySectionKey.songs),
           ),
           IconButton(
-            tooltip: ascending ? 'Orden ascendente' : 'Orden descendente',
+            tooltip: ascending
+                ? strings.tr('Orden ascendente', 'Ascending order')
+                : strings.tr('Orden descendente', 'Descending order'),
             icon: Icon(
               ascending
                   ? Icons.arrow_upward_rounded
@@ -178,7 +188,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 ref.read(librarySortAscendingProvider.notifier).toggle(),
           ),
           PopupMenuButton<TrackSortOption>(
-            tooltip: 'Ordenar canciones',
+            tooltip: strings.tr('Ordenar canciones', 'Sort songs'),
             initialValue: currentSort,
             icon: const Icon(Icons.sort_rounded),
             onSelected: (option) {
@@ -200,14 +210,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                             : colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
-                      Text(option.label),
+                      Text(strings.translate(option.label)),
                     ],
                   ),
                 ),
             ],
           ),
           IconButton(
-            tooltip: 'Detectar duplicados',
+            tooltip: strings.tr('Detectar duplicados', 'Find duplicates'),
             icon: const Icon(Icons.content_copy_outlined, size: 20),
             onPressed: _showDuplicatesDialog,
           ),
@@ -236,11 +246,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Filtrar en biblioteca...',
+                hintText: strings.tr(
+                  'Filtrar en biblioteca...',
+                  'Filter in library...',
+                ),
                 prefixIcon: const Icon(Icons.filter_list_rounded, size: 20),
                 suffixIcon: currentQuery.isNotEmpty
                     ? IconButton(
-                        tooltip: 'Limpiar filtro',
+                        tooltip: strings.tr('Limpiar filtro', 'Clear filter'),
                         onPressed: _clearSearch,
                         icon: const Icon(Icons.close_rounded, size: 20),
                       )
@@ -263,16 +276,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             dividerColor: colorScheme.outlineVariant.withAlpha(80),
-            tabs: const [
-              Tab(text: 'Canciones'),
-              Tab(text: 'Artistas'),
-              Tab(text: 'Álbumes'),
-              Tab(text: 'Géneros'),
-              Tab(text: 'Carpetas'),
-              Tab(text: 'Playlists'),
-              Tab(text: 'Recientes'),
-              Tab(text: 'Más escuchadas'),
-              Tab(text: 'Nunca reproducidas'),
+            tabs: [
+              Tab(text: strings.tr('Canciones', 'Songs')),
+              Tab(text: strings.tr('Artistas', 'Artists')),
+              Tab(text: strings.tr('Álbumes', 'Albums')),
+              Tab(text: strings.tr('Géneros', 'Genres')),
+              Tab(text: strings.tr('Carpetas', 'Folders')),
+              Tab(text: strings.tr('Playlists', 'Playlists')),
+              Tab(text: strings.tr('Recientes', 'Recent')),
+              Tab(text: strings.tr('Más escuchadas', 'Most played')),
+              Tab(text: strings.tr('Nunca reproducidas', 'Never played')),
             ],
           ),
           Expanded(
@@ -284,10 +297,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   sectionKey: LibrarySectionKey.songs,
                   hasActiveQuery: currentQuery.isNotEmpty,
                   emptyIcon: Icons.library_music_outlined,
-                  emptyTitle: 'Tu biblioteca está vacía',
-                  emptySubtitle:
-                      'Agrega una o varias carpetas de música local en Ajustes '
-                      'para ver tus canciones aquí.',
+                  emptyTitle: strings.tr(
+                    'Tu biblioteca está vacía',
+                    'Your library is empty',
+                  ),
+                  emptySubtitle: strings.tr(
+                    'Agrega una o varias carpetas de música local en Ajustes '
+                        'para ver tus canciones aquí.',
+                    'Add one or more local music folders in Settings '
+                        'to see your songs here.',
+                  ),
                   onOpenSettings: widget.onOpenSettings,
                   onClearSearch: _clearSearch,
                 ),
@@ -317,10 +336,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   sectionKey: LibrarySectionKey.songs,
                   hasActiveQuery: currentQuery.isNotEmpty,
                   emptyIcon: Icons.history_rounded,
-                  emptyTitle: 'Sin canciones recientes',
-                  emptySubtitle:
-                      'Aquí verás primero las canciones nuevas que escanees '
-                      'desde tus carpetas.',
+                  emptyTitle: strings.tr(
+                    'Sin canciones recientes',
+                    'No recent songs',
+                  ),
+                  emptySubtitle: strings.tr(
+                    'Aquí verás primero las canciones nuevas que escanees '
+                        'desde tus carpetas.',
+                    'New songs scanned from your folders will appear here first.',
+                  ),
                   onOpenSettings: widget.onOpenSettings,
                   onClearSearch: _clearSearch,
                 ),
@@ -329,8 +353,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   sectionKey: LibrarySectionKey.songs,
                   hasActiveQuery: false,
                   emptyIcon: Icons.local_fire_department_outlined,
-                  emptyTitle: 'Sin historial suficiente',
-                  emptySubtitle: 'Reproduce algunas canciones y aquí aparecerán tus temas más escuchados.',
+                  emptyTitle: strings.tr(
+                    'Sin historial suficiente',
+                    'Not enough history',
+                  ),
+                  emptySubtitle: strings.tr(
+                    'Reproduce algunas canciones y aquí aparecerán tus temas más escuchados.',
+                    'Play some songs and your most played tracks will appear here.',
+                  ),
                   onOpenSettings: null,
                   onClearSearch: _clearSearch,
                 ),
@@ -339,8 +369,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   sectionKey: LibrarySectionKey.songs,
                   hasActiveQuery: false,
                   emptyIcon: Icons.explore_outlined,
-                  emptyTitle: '¡Has escuchado toda tu música!',
-                  emptySubtitle: 'Todas las canciones de tu biblioteca tienen al menos una reproducción.',
+                  emptyTitle: strings.tr(
+                    '¡Has escuchado toda tu música!',
+                    'You have listened to all your music!',
+                  ),
+                  emptySubtitle: strings.tr(
+                    'Todas las canciones de tu biblioteca tienen al menos una reproducción.',
+                    'Every song in your library has at least one play.',
+                  ),
                   onOpenSettings: null,
                   onClearSearch: _clearSearch,
                 ),
@@ -376,22 +412,36 @@ class _TracksTabView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final tracksAsync = ref.watch(provider);
 
     return tracksAsync.when(
-      loading: () => const Center(child: Text('Cargando canciones...')),
-      error: (error, _) => Center(child: Text('Error al consultar: $error')),
+      loading: () => Center(
+        child: Text(strings.tr('Cargando canciones...', 'Loading songs...')),
+      ),
+      error: (error, _) => Center(
+        child: Text(
+          strings.tr('Error al consultar: $error', 'Error loading: $error'),
+        ),
+      ),
       data: (tracks) {
         if (tracks.isEmpty) {
           return _LibraryEmptyState(
             icon: hasActiveQuery ? Icons.search_off_rounded : emptyIcon,
-            title: hasActiveQuery ? 'Sin resultados' : emptyTitle,
+            title: hasActiveQuery
+                ? strings.tr('Sin resultados', 'No results')
+                : emptyTitle,
             subtitle: hasActiveQuery
-                ? 'No encontramos canciones que coincidan con tu filtro.'
+                ? strings.tr(
+                    'No encontramos canciones que coincidan con tu filtro.',
+                    'No songs matched your filter.',
+                  )
                 : emptySubtitle,
             actionLabel: hasActiveQuery
-                ? 'Limpiar filtro'
-                : (onOpenSettings != null ? 'Ir a Ajustes' : null),
+                ? strings.tr('Limpiar filtro', 'Clear filter')
+                : (onOpenSettings != null
+                      ? strings.tr('Ir a Ajustes', 'Go to Settings')
+                      : null),
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
         }
@@ -415,11 +465,18 @@ class _AlbumsTabView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final albumsAsync = ref.watch(libraryAlbumsProvider);
 
     return albumsAsync.when(
-      loading: () => const Center(child: Text('Cargando álbumes...')),
-      error: (error, _) => Center(child: Text('Error al consultar: $error')),
+      loading: () => Center(
+        child: Text(strings.tr('Cargando álbumes...', 'Loading albums...')),
+      ),
+      error: (error, _) => Center(
+        child: Text(
+          strings.tr('Error al consultar: $error', 'Error loading: $error'),
+        ),
+      ),
       data: (albums) {
         if (albums.isEmpty) {
           return _LibraryEmptyState(
@@ -427,10 +484,17 @@ class _AlbumsTabView extends ConsumerWidget {
                 ? Icons.search_off_rounded
                 : Icons.album_outlined,
             title: hasActiveQuery
-                ? 'Sin álbumes encontrados'
-                : 'Aún no hay álbumes',
-            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Escanea tus carpetas locales en Ajustes para agrupar tus álbumes.',
-            actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
+                ? strings.tr('Sin álbumes encontrados', 'No albums found')
+                : strings.tr('Aún no hay álbumes', 'No albums yet'),
+            subtitle: hasActiveQuery
+                ? strings.tr('Prueba con otro término.', 'Try another term.')
+                : strings.tr(
+                    'Escanea tus carpetas locales en Ajustes para agrupar tus álbumes.',
+                    'Scan your local folders in Settings to group your albums.',
+                  ),
+            actionLabel: hasActiveQuery
+                ? strings.tr('Limpiar filtro', 'Clear filter')
+                : strings.tr('Ir a Ajustes', 'Go to Settings'),
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
         }
@@ -463,11 +527,18 @@ class _ArtistsTabView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final artistsAsync = ref.watch(libraryArtistsProvider);
 
     return artistsAsync.when(
-      loading: () => const Center(child: Text('Cargando artistas...')),
-      error: (error, _) => Center(child: Text('Error al consultar: $error')),
+      loading: () => Center(
+        child: Text(strings.tr('Cargando artistas...', 'Loading artists...')),
+      ),
+      error: (error, _) => Center(
+        child: Text(
+          strings.tr('Error al consultar: $error', 'Error loading: $error'),
+        ),
+      ),
       data: (artists) {
         if (artists.isEmpty) {
           return _LibraryEmptyState(
@@ -475,10 +546,17 @@ class _ArtistsTabView extends ConsumerWidget {
                 ? Icons.search_off_rounded
                 : Icons.person_outline_rounded,
             title: hasActiveQuery
-                ? 'Sin artistas encontrados'
-                : 'Aún no hay artistas',
-            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Escanea tus carpetas locales en Ajustes para organizar por artista.',
-            actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
+                ? strings.tr('Sin artistas encontrados', 'No artists found')
+                : strings.tr('Aún no hay artistas', 'No artists yet'),
+            subtitle: hasActiveQuery
+                ? strings.tr('Prueba con otro término.', 'Try another term.')
+                : strings.tr(
+                    'Escanea tus carpetas locales en Ajustes para organizar por artista.',
+                    'Scan your local folders in Settings to organize by artist.',
+                  ),
+            actionLabel: hasActiveQuery
+                ? strings.tr('Limpiar filtro', 'Clear filter')
+                : strings.tr('Ir a Ajustes', 'Go to Settings'),
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
         }
@@ -511,21 +589,31 @@ class _GenresTabView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final genresAsync = ref.watch(libraryGenresProvider);
     final cs = Theme.of(context).colorScheme;
 
     return genresAsync.when(
-      loading: () => const Center(child: Text('Cargando géneros...')),
+      loading: () => Center(
+        child: Text(strings.tr('Cargando géneros...', 'Loading genres...')),
+      ),
       error: (error, _) => Center(child: Text('Error: $error')),
       data: (genres) {
         if (genres.isEmpty) {
           return _LibraryEmptyState(
             icon: Icons.category_outlined,
             title: hasActiveQuery
-                ? 'Sin géneros encontrados'
-                : 'Aún no hay géneros',
-            subtitle: hasActiveQuery ? 'Prueba con otro término.' : 'Los géneros se agrupan automáticamente a partir de los metadatos.',
-            actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
+                ? strings.tr('Sin géneros encontrados', 'No genres found')
+                : strings.tr('Aún no hay géneros', 'No genres yet'),
+            subtitle: hasActiveQuery
+                ? strings.tr('Prueba con otro término.', 'Try another term.')
+                : strings.tr(
+                    'Los géneros se agrupan automáticamente a partir de los metadatos.',
+                    'Genres are grouped automatically from metadata.',
+                  ),
+            actionLabel: hasActiveQuery
+                ? strings.tr('Limpiar filtro', 'Clear filter')
+                : strings.tr('Ir a Ajustes', 'Go to Settings'),
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
         }
@@ -570,7 +658,7 @@ class _GenresTabView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${genre.trackCount} ${genre.trackCount == 1 ? 'canción' : 'canciones'}',
+                      '${genre.trackCount} ${genre.trackCount == 1 ? strings.tr('canción', 'song') : strings.tr('canciones', 'songs')}',
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: cs.onSurfaceVariant),
                     ),
@@ -598,23 +686,31 @@ class _FoldersTabView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final foldersAsync = ref.watch(libraryFoldersProvider);
     final cs = Theme.of(context).colorScheme;
 
     return foldersAsync.when(
-      loading: () => const Center(child: Text('Cargando carpetas...')),
+      loading: () => Center(
+        child: Text(strings.tr('Cargando carpetas...', 'Loading folders...')),
+      ),
       error: (error, _) => Center(child: Text('Error: $error')),
       data: (folders) {
         if (folders.isEmpty) {
           return _LibraryEmptyState(
             icon: Icons.folder_outlined,
             title: hasActiveQuery
-                ? 'Sin carpetas encontradas'
-                : 'Aún no hay carpetas',
+                ? strings.tr('Sin carpetas encontradas', 'No folders found')
+                : strings.tr('Aún no hay carpetas', 'No folders yet'),
             subtitle: hasActiveQuery
-                ? 'Prueba con otro término.'
-                : 'Agrega y escanea tus carpetas musicales en Ajustes.',
-            actionLabel: hasActiveQuery ? 'Limpiar filtro' : 'Ir a Ajustes',
+                ? strings.tr('Prueba con otro término.', 'Try another term.')
+                : strings.tr(
+                    'Agrega y escanea tus carpetas musicales en Ajustes.',
+                    'Add and scan your music folders in Settings.',
+                  ),
+            actionLabel: hasActiveQuery
+                ? strings.tr('Limpiar filtro', 'Clear filter')
+                : strings.tr('Ir a Ajustes', 'Go to Settings'),
             onAction: hasActiveQuery ? onClearSearch : onOpenSettings,
           );
         }
@@ -641,7 +737,7 @@ class _FoldersTabView extends ConsumerWidget {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(
-                '${folder.trackCount} pistas · ${folder.folderPath}',
+                '${folder.trackCount} ${strings.tr('pistas', 'tracks')} · ${folder.folderPath}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

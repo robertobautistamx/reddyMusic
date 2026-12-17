@@ -509,7 +509,11 @@ class _AdaptiveTracksViewState extends ConsumerState<AdaptiveTracksView> {
                         .read(audioHandlerProvider)
                         .playQueue(widget.tracks, initialIndex: activeIdx),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: const Text('Reproducir selección'),
+                    label: Text(
+                      ref
+                          .watch(appStringsProvider)
+                          .tr('Reproducir selección', 'Play selection'),
+                    ),
                   ),
                 ],
               ),

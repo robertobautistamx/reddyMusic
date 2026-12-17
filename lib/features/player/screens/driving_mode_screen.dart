@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/player_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 
 class DrivingModeScreen extends ConsumerWidget {
   const DrivingModeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final (track, isPlaying, hasPrevious, hasNext) = ref.watch(
       playerStateProvider.select(
         (s) => (s.currentTrack, s.isPlaying, s.hasPrevious, s.hasNext),
@@ -21,7 +23,7 @@ class DrivingModeScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Modo conducción'),
+        title: Text(strings.tr('Modo conducción', 'Driving mode')),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded, size: 30),
           onPressed: () => Navigator.of(context).pop(),
@@ -29,10 +31,13 @@ class DrivingModeScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: track == null
-            ? const Center(
+            ? Center(
                 child: Text(
-                  'No hay música reproduciéndose',
-                  style: TextStyle(color: Colors.white70, fontSize: 20),
+                  strings.tr(
+                    'No hay música reproduciéndose',
+                    'No music playing',
+                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 20),
                 ),
               )
             : Padding(
@@ -125,8 +130,14 @@ class DrivingModeScreen extends ConsumerWidget {
                         ),
                         label: Text(
                           track.isFavorite
-                              ? 'Quitar de favoritos'
-                              : 'Agregar a favoritos',
+                              ? strings.tr(
+                                  'Quitar de favoritos',
+                                  'Remove from favorites',
+                                )
+                              : strings.tr(
+                                  'Agregar a favoritos',
+                                  'Add to favorites',
+                                ),
                           style: const TextStyle(fontSize: 18),
                         ),
                       ),

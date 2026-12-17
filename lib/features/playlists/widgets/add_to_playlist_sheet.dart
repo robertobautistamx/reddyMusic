@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
+import '../../personalization/providers/personalization_provider.dart';
 import '../providers/playlists_providers.dart';
 import 'playlist_editor_dialog.dart';
 
@@ -28,6 +29,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final playlistsAsync = ref.watch(playlistsSummaryProvider);
@@ -43,7 +45,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Agregar a playlist',
+                      strings.tr('Agregar a playlist', 'Add to playlist'),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -62,7 +64,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
               FilledButton.tonalIcon(
                 onPressed: () => _createAndAdd(context, ref),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Nueva'),
+                label: Text(strings.tr('Nueva', 'New')),
               ),
             ],
           ),
@@ -70,8 +72,13 @@ class _AddToPlaylistSheet extends ConsumerWidget {
         const Divider(height: 1),
         Expanded(
           child: playlistsAsync.when(
-            loading: () => const Center(child: Text('Cargando playlists...')),
-            error: (e, _) => Center(child: Text('Error: $e')),
+            loading: () => Center(
+              child: Text(
+                strings.tr('Cargando playlists...', 'Loading playlists...'),
+              ),
+            ),
+            error: (e, _) =>
+                Center(child: Text('${strings.tr('Error', 'Error')}: $e')),
             data: (items) {
               if (items.isEmpty) {
                 return Center(
@@ -87,14 +94,20 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Aún no tienes playlists',
+                          strings.tr(
+                            'Aún no tienes playlists',
+                            'You have no playlists yet',
+                          ),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Crea tu primera playlist con el botón "Nueva".',
+                          strings.tr(
+                            'Crea tu primera playlist con el botón "Nueva".',
+                            'Create your first playlist with the "New" button.',
+                          ),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
@@ -125,7 +138,12 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '${summary.trackCount} ${summary.trackCount == 1 ? 'canción' : 'canciones'}',
+                      summary.trackCount == 1
+                          ? strings.tr('1 canción', '1 song')
+                          : strings.tr(
+                              '${summary.trackCount} canciones',
+                              '${summary.trackCount} songs',
+                            ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -142,7 +160,10 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                         ..showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Agregada a “${summary.playlist.name}”.',
+                              strings.tr(
+                                'Agregada a “${summary.playlist.name}”.',
+                                'Added to “${summary.playlist.name}”.',
+                              ),
                             ),
                             behavior: SnackBarBehavior.floating,
                             duration: const Duration(seconds: 2),
@@ -160,6 +181,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
   }
 
   Future<void> _createAndAdd(BuildContext context, WidgetRef ref) async {
+    final strings = ref.read(appStringsProvider);
     final form = await showPlaylistEditorDialog(context, isEditing: false);
     if (form == null) return;
 
@@ -176,7 +198,12 @@ class _AddToPlaylistSheet extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Creada “${form.name}” y canción agregada.'),
+          content: Text(
+            strings.tr(
+              'Creada “${form.name}” y canción agregada.',
+              'Created “${form.name}” and added song.',
+            ),
+          ),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ),
