@@ -443,7 +443,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
         prefs.playerDesign == PlayerDesignStyle.amoled ||
         prefs.themePreset == ThemePresetId.amoled;
     final reduceMotion = prefs.reduceHeavyEffects;
-    final accentColor = (prefs.useDynamicCoverColors && palette != null)
+    final rawAccent = (prefs.useDynamicCoverColors && palette != null)
         ? palette.vibrant
         : cs.primary;
 
@@ -451,6 +451,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
         isAmoledStyle ||
         prefs.useDynamicCoverColors ||
         theme.brightness == Brightness.dark;
+    final accentHsl = HSLColor.fromColor(rawAccent);
+    final accentColor = (useDarkForeground && accentHsl.lightness < 0.48)
+        ? accentHsl
+              .withLightness(0.56)
+              .withSaturation(accentHsl.saturation.clamp(0.35, 0.90))
+              .toColor()
+        : rawAccent;
+    final playButtonFg = accentColor.computeLuminance() > 0.45
+        ? Colors.black
+        : Colors.white;
     final fgColor = useDarkForeground ? Colors.white : cs.onSurface;
     final fgSubtle = useDarkForeground
         ? Colors.white.withAlpha(185)
@@ -1166,17 +1176,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                             shape: const CircleBorder(),
                                             padding: EdgeInsets.zero,
                                             backgroundColor: accentColor,
+                                            foregroundColor: playButtonFg,
                                           ),
                                           onPressed: () =>
                                               handler.togglePlayPause(),
                                           child: state.isBuffering
-                                              ? const SizedBox(
+                                              ? SizedBox(
                                                   width: 26,
                                                   height: 26,
                                                   child:
                                                       CircularProgressIndicator(
                                                         strokeWidth: 2.5,
-                                                        color: Colors.white,
+                                                        color: playButtonFg,
                                                       ),
                                                 )
                                               : Icon(
