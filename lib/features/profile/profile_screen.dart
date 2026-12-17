@@ -491,9 +491,46 @@ class _EditProfileMediaModalState
   double _alignX = 0.0;
   double _alignY = 0.0;
   double _zoom = 1.0;
+  double _baseZoom = 1.0;
+  Offset? _lastFocalPoint;
   bool _picking = false;
   bool _saving = false;
   String? _error;
+
+  bool get _hasTransform =>
+      (_zoom - 1.0).abs() > 0.01 ||
+      _alignX.abs() > 0.01 ||
+      _alignY.abs() > 0.01;
+
+  void _resetFraming() {
+    setState(() {
+      _alignX = 0.0;
+      _alignY = 0.0;
+      _zoom = 1.0;
+    });
+  }
+
+  void _onScaleStart(ScaleStartDetails details) {
+    if (_saving || _selectedBytes == null) return;
+    _baseZoom = _zoom;
+    _lastFocalPoint = details.focalPoint;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details, double boxSize) {
+    if (_saving || _selectedBytes == null) return;
+    final prev = _lastFocalPoint;
+    _lastFocalPoint = details.focalPoint;
+    final delta = prev == null ? Offset.zero : (details.focalPoint - prev);
+    final divisor = (boxSize * 0.55).clamp(60.0, 260.0);
+
+    setState(() {
+      if ((details.scale - 1.0).abs() > 0.005) {
+        _zoom = (_baseZoom * details.scale).clamp(1.0, 2.5);
+      }
+      _alignX = (_alignX - (delta.dx / divisor)).clamp(-1.0, 1.0);
+      _alignY = (_alignY - (delta.dy / divisor)).clamp(-1.0, 1.0);
+    });
+  }
 
   Future<void> _pickImage() async {
     if (_picking || _saving) return;
@@ -571,7 +608,7 @@ class _EditProfileMediaModalState
         : (t.isEn ? 'Save photo' : 'Guardar foto');
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: const EdgeInsets.all(20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -602,85 +639,72 @@ class _EditProfileMediaModalState
                     aspectRatio: 8 / 3,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(16),
-                      child: _buildPreviewSurface(cs, bytes),
+                      child: _buildPreviewSurface(cs, bytes, 280),
                     ),
                   )
                 : SizedBox(
-                    width: 172,
-                    height: 172,
-                    child: ClipOval(child: _buildPreviewSurface(cs, bytes)),
-                  ),
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: OutlinedButton.icon(
-              onPressed: (_picking || _saving) ? null : _pickImage,
-              icon: _picking
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.photo_library_outlined, size: 18),
-              label: Text(
-                bytes == null
-                    ? (t.isEn ? 'Select image' : 'Seleccionar imagen')
-                    : (t.isEn ? 'Choose another image' : 'Elegir otra imagen'),
-              ),
-            ),
-          ),
-          if (bytes != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: cs.outlineVariant.withAlpha(75)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.isEn ? 'Adjust framing' : 'Ajustar encuadre',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    width: 184,
+                    height: 184,
+                    child: ClipOval(
+                      child: _buildPreviewSurface(cs, bytes, 184),
                     ),
                   ),
-                  _FrameSliderRow(
-                    icon: Icons.zoom_in_rounded,
-                    label: 'Zoom',
-                    value: _zoom,
-                    min: 1.0,
-                    max: 2.2,
-                    onChanged: _saving
-                        ? null
-                        : (v) => setState(() => _zoom = v),
+          ),
+          if (bytes != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.open_with_rounded,
+                  size: 14,
+                  color: cs.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    t.isEn
+                        ? 'Drag or pinch image to adjust'
+                        : 'Arrastra o pellizca la imagen para encuadrar',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
-                  _FrameSliderRow(
-                    icon: Icons.swap_horiz_rounded,
-                    label: t.isEn ? 'Horizontal' : 'Horizontal',
-                    value: _alignX,
-                    min: -1.0,
-                    max: 1.0,
-                    onChanged: _saving
-                        ? null
-                        : (v) => setState(() => _alignX = v),
-                  ),
-                  _FrameSliderRow(
-                    icon: Icons.swap_vert_rounded,
-                    label: t.isEn ? 'Vertical' : 'Vertical',
-                    value: _alignY,
-                    min: -1.0,
-                    max: 1.0,
-                    onChanged: _saving
-                        ? null
-                        : (v) => setState(() => _alignY = v),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: (_picking || _saving) ? null : _pickImage,
+                icon: _picking
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(
+                  bytes == null
+                      ? (t.isEn ? 'Select image' : 'Seleccionar imagen')
+                      : (t.isEn ? 'Choose another' : 'Cambiar imagen'),
+                ),
+              ),
+              if (bytes != null && _hasTransform)
+                TextButton.icon(
+                  onPressed: _saving ? null : _resetFraming,
+                  icon: const Icon(Icons.center_focus_strong_rounded, size: 18),
+                  label: Text(t.isEn ? 'Center' : 'Centrar'),
+                ),
+            ],
+          ),
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(
@@ -724,7 +748,11 @@ class _EditProfileMediaModalState
     );
   }
 
-  Widget _buildPreviewSurface(ColorScheme cs, Uint8List? bytes) {
+  Widget _buildPreviewSurface(
+    ColorScheme cs,
+    Uint8List? bytes,
+    double boxSize,
+  ) {
     if (bytes == null) {
       return Container(
         color: cs.surfaceContainerHighest,
@@ -739,61 +767,24 @@ class _EditProfileMediaModalState
       );
     }
 
-    return ColoredBox(
-      color: Colors.black,
-      child: Transform.scale(
-        scale: _zoom,
-        child: Image.memory(
-          bytes,
-          fit: BoxFit.cover,
-          alignment: Alignment(_alignX, _alignY),
-          width: double.infinity,
-          height: double.infinity,
-          gaplessPlayback: true,
-        ),
-      ),
-    );
-  }
-}
-
-class _FrameSliderRow extends StatelessWidget {
-  const _FrameSliderRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final ValueChanged<double>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: cs.onSurfaceVariant),
-        const SizedBox(width: 6),
-        SizedBox(
-          width: 66,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: cs.onSurfaceVariant),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onScaleStart: _onScaleStart,
+      onScaleUpdate: (d) => _onScaleUpdate(d, boxSize),
+      child: ColoredBox(
+        color: Colors.black,
+        child: Transform.scale(
+          scale: _zoom,
+          child: Image.memory(
+            bytes,
+            fit: BoxFit.cover,
+            alignment: Alignment(_alignX, _alignY),
+            width: double.infinity,
+            height: double.infinity,
+            gaplessPlayback: true,
           ),
         ),
-        Expanded(
-          child: Slider(value: value, min: min, max: max, onChanged: onChanged),
-        ),
-      ],
+      ),
     );
   }
 }
