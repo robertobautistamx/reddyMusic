@@ -24,8 +24,125 @@ import '../profile/widgets/user_avatar.dart';
 import '../wrapped/wrapped_screen.dart';
 import 'widgets/music_folders_card.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  int? _draftMinDurationSeconds;
+  int? _draftMinFileSizeKb;
+  bool? _draftHideVoiceNotes;
+  AppLanguage? _draftLanguage;
+  bool? _draftPerformanceMode;
+  bool? _draftBatterySaverMode;
+  bool _saving = false;
+
+  bool _hasUnsavedChanges(AppPersonalization prefs) {
+    return (_draftMinDurationSeconds != null &&
+            _draftMinDurationSeconds != prefs.scanFilters.minDurationSeconds) ||
+        (_draftMinFileSizeKb != null &&
+            _draftMinFileSizeKb != prefs.scanFilters.minFileSizeKb) ||
+        (_draftHideVoiceNotes != null &&
+            _draftHideVoiceNotes !=
+                prefs.scanFilters.hideVoiceNotesAndRingtones) ||
+        (_draftLanguage != null && _draftLanguage != prefs.language) ||
+        (_draftPerformanceMode != null &&
+            _draftPerformanceMode != prefs.performanceMode) ||
+        (_draftBatterySaverMode != null &&
+            _draftBatterySaverMode != prefs.batterySaverMode);
+  }
+
+  void _discardChanges(AppStrings strings) {
+    setState(() {
+      _draftMinDurationSeconds = null;
+      _draftMinFileSizeKb = null;
+      _draftHideVoiceNotes = null;
+      _draftLanguage = null;
+      _draftPerformanceMode = null;
+      _draftBatterySaverMode = null;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            strings.tr('Cambios descartados.', 'Changes discarded.'),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Future<void> _saveChanges(AppPersonalization prefs) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final targetLanguage = _draftLanguage ?? prefs.language;
+      await ref
+          .read(personalizationProvider.notifier)
+          .modify(
+            (c) => c.copyWith(
+              language: targetLanguage,
+              performanceMode: _draftPerformanceMode ?? c.performanceMode,
+              batterySaverMode: _draftBatterySaverMode ?? c.batterySaverMode,
+              scanFilters: c.scanFilters.copyWith(
+                minDurationSeconds:
+                    _draftMinDurationSeconds ??
+                    c.scanFilters.minDurationSeconds,
+                minFileSizeKb:
+                    _draftMinFileSizeKb ?? c.scanFilters.minFileSizeKb,
+                hideVoiceNotesAndRingtones:
+                    _draftHideVoiceNotes ??
+                    c.scanFilters.hideVoiceNotesAndRingtones,
+              ),
+            ),
+          );
+      if (!mounted) return;
+      final savedStrings = AppStrings(targetLanguage);
+      setState(() {
+        _draftMinDurationSeconds = null;
+        _draftMinFileSizeKb = null;
+        _draftHideVoiceNotes = null;
+        _draftLanguage = null;
+        _draftPerformanceMode = null;
+        _draftBatterySaverMode = null;
+        _saving = false;
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              savedStrings.tr(
+                'Configuración guardada correctamente.',
+                'Settings saved successfully.',
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    } catch (e) {
+      if (!mounted) return;
+      final s = ref.read(appStringsProvider);
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              s.tr(
+                'No se pudo guardar la configuración: $e',
+                'Could not save settings: $e',
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+    }
+  }
 
   Future<void> _exportPreferences(
     BuildContext context,
@@ -117,14 +234,24 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final prefs = ref.watch(activePersonalizationProvider);
     final profile = ref.watch(activeUserProfileProvider);
-    final notifier = ref.read(personalizationProvider.notifier);
     final strings = ref.watch(appStringsProvider);
     final excludedAsync = ref.watch(excludedFoldersStreamProvider);
+
+    final minDurationSeconds =
+        _draftMinDurationSeconds ?? prefs.scanFilters.minDurationSeconds;
+    final minFileSizeKb =
+        _draftMinFileSizeKb ?? prefs.scanFilters.minFileSizeKb;
+    final hideVoiceNotes =
+        _draftHideVoiceNotes ?? prefs.scanFilters.hideVoiceNotesAndRingtones;
+    final selectedLanguage = _draftLanguage ?? prefs.language;
+    final performanceMode = _draftPerformanceMode ?? prefs.performanceMode;
+    final batterySaverMode = _draftBatterySaverMode ?? prefs.batterySaverMode;
+    final hasChanges = _hasUnsavedChanges(prefs);
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.settings)),
@@ -285,41 +412,32 @@ class SettingsScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         strings.tr(
-                          'Duración mínima: ${prefs.scanFilters.minDurationSeconds} s',
-                          'Minimum duration: ${prefs.scanFilters.minDurationSeconds} s',
+                          'Duración mínima: $minDurationSeconds s',
+                          'Minimum duration: $minDurationSeconds s',
                         ),
                       ),
                       Slider(
-                        value: prefs.scanFilters.minDurationSeconds.toDouble(),
+                        value: minDurationSeconds.toDouble(),
                         min: 0,
                         max: 120,
                         divisions: 24,
-                        onChanged: (v) => notifier.modify(
-                          (c) => c.copyWith(
-                            scanFilters: c.scanFilters.copyWith(
-                              minDurationSeconds: v.round(),
-                            ),
-                          ),
+                        onChanged: (v) => setState(
+                          () => _draftMinDurationSeconds = v.round(),
                         ),
                       ),
                       Text(
                         strings.tr(
-                          'Tamaño mínimo: ${prefs.scanFilters.minFileSizeKb} KB',
-                          'Minimum size: ${prefs.scanFilters.minFileSizeKb} KB',
+                          'Tamaño mínimo: $minFileSizeKb KB',
+                          'Minimum size: $minFileSizeKb KB',
                         ),
                       ),
                       Slider(
-                        value: prefs.scanFilters.minFileSizeKb.toDouble(),
+                        value: minFileSizeKb.toDouble(),
                         min: 0,
                         max: 2000,
                         divisions: 20,
-                        onChanged: (v) => notifier.modify(
-                          (c) => c.copyWith(
-                            scanFilters: c.scanFilters.copyWith(
-                              minFileSizeKb: v.round(),
-                            ),
-                          ),
-                        ),
+                        onChanged: (v) =>
+                            setState(() => _draftMinFileSizeKb = v.round()),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -333,14 +451,9 @@ class SettingsScreen extends ConsumerWidget {
                             'Filtra carpetas típicas como Call Recordings, WhatsApp Audio y Ringtones',
                           ),
                         ),
-                        value: prefs.scanFilters.hideVoiceNotesAndRingtones,
-                        onChanged: (v) => notifier.modify(
-                          (c) => c.copyWith(
-                            scanFilters: c.scanFilters.copyWith(
-                              hideVoiceNotesAndRingtones: v,
-                            ),
-                          ),
-                        ),
+                        value: hideVoiceNotes,
+                        onChanged: (v) =>
+                            setState(() => _draftHideVoiceNotes = v),
                       ),
                       const Divider(height: 20),
                       Row(
@@ -445,10 +558,9 @@ class SettingsScreen extends ConsumerWidget {
                             label: Text('English'),
                           ),
                         ],
-                        selected: {prefs.language},
-                        onSelectionChanged: (sel) => notifier.modify(
-                          (c) => c.copyWith(language: sel.first),
-                        ),
+                        selected: {selectedLanguage},
+                        onSelectionChanged: (sel) =>
+                            setState(() => _draftLanguage = sel.first),
                       ),
                       const SizedBox(height: 10),
                       SwitchListTile(
@@ -459,10 +571,9 @@ class SettingsScreen extends ConsumerWidget {
                         subtitle: Text(
                           strings.settingsSection.performanceModeSubtitle,
                         ),
-                        value: prefs.performanceMode,
-                        onChanged: (v) => notifier.modify(
-                          (c) => c.copyWith(performanceMode: v),
-                        ),
+                        value: performanceMode,
+                        onChanged: (v) =>
+                            setState(() => _draftPerformanceMode = v),
                       ),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
@@ -470,10 +581,9 @@ class SettingsScreen extends ConsumerWidget {
                         subtitle: Text(
                           strings.settingsSection.batterySaverSubtitle,
                         ),
-                        value: prefs.batterySaverMode,
-                        onChanged: (v) => notifier.modify(
-                          (c) => c.copyWith(batterySaverMode: v),
-                        ),
+                        value: batterySaverMode,
+                        onChanged: (v) =>
+                            setState(() => _draftBatterySaverMode = v),
                       ),
                     ],
                   ),
@@ -584,6 +694,60 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: BoxDecoration(
+            color: theme.scaffoldBackgroundColor,
+            border: Border(
+              top: BorderSide(color: colorScheme.outlineVariant.withAlpha(90)),
+            ),
+          ),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: (!hasChanges || _saving)
+                          ? null
+                          : () => _discardChanges(strings),
+                      child: Text(strings.cancel),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      onPressed: (!hasChanges || _saving)
+                          ? null
+                          : () => _saveChanges(prefs),
+                      icon: _saving
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: colorScheme.onPrimary,
+                              ),
+                            )
+                          : const Icon(Icons.check_rounded, size: 18),
+                      label: Text(
+                        _saving
+                            ? strings.tr('Guardando...', 'Saving...')
+                            : strings.translate('Guardar cambios'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -556,10 +556,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
 
     if (_enableAudioEngine && _player != null) {
       if (!kIsWeb && Platform.isAndroid) {
-        unawaited(
-          const StoragePermissionService()
-              .ensureNotificationPermissionRequested(),
-        );
+        unawaited(_ensureAndroidNotificationReady());
       }
       if (_player!.audioSource == null) {
         await _loadAndPlayCurrentTrack(
@@ -804,10 +801,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
       }
 
       if (autoPlay && _enableAudioEngine && !kIsWeb && Platform.isAndroid) {
-        unawaited(
-          const StoragePermissionService()
-              .ensureNotificationPermissionRequested(),
-        );
+        unawaited(_ensureAndroidNotificationReady());
       }
 
       await _publishMediaItem(track);
@@ -1064,16 +1058,26 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
     _lastPublishedMediaFavorite = track.isFavorite;
     _lastPublishedMediaCoverPath = coverPath;
 
-    mediaItem.add(
-      MediaItem(
-        id: track.id,
-        title: track.title,
-        artist: track.artist,
-        album: track.album,
-        duration: resolvedDuration,
-        artUri: artUri,
-        extras: {'isFavorite': track.isFavorite},
-      ),
+    final item = MediaItem(
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      duration: resolvedDuration,
+      artUri: artUri,
+      extras: {'isFavorite': track.isFavorite},
+    );
+    queue.add([item]);
+    mediaItem.add(item);
+  }
+
+  Future<void> _ensureAndroidNotificationReady() async {
+    await const StoragePermissionService()
+        .ensureNotificationPermissionRequested();
+    if (_disposed || !_uiState.hasTrack) return;
+    _updateAudioServicePlaybackState(
+      playing: _player?.playing ?? _uiState.isPlaying,
+      processingState: _player?.processingState,
     );
   }
 
@@ -1124,7 +1128,7 @@ class ReddyAudioHandler extends BaseAudioHandler with SeekHandler {
         playing: playing,
         updatePosition: _currentPosition,
         speed: playing ? _uiState.effects.speed : 0.0,
-        queueIndex: _queue.currentIndex >= 0 ? _queue.currentIndex : null,
+        queueIndex: _uiState.hasTrack ? 0 : null,
       ),
     );
   }
