@@ -454,6 +454,74 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.tr(
+                          'Opciones del reproductor',
+                          'Player quick actions',
+                        ),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        strings.tr(
+                          'Activa o quita los accesos rápidos en el reproductor',
+                          'Show or hide quick action buttons in the player',
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Cola', 'Queue')),
+                        value: prefs.showPlayerQueue,
+                        onChanged: (v) => ref
+                            .read(personalizationProvider.notifier)
+                            .modify((c) => c.copyWith(showPlayerQueue: v)),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Letras', 'Lyrics')),
+                        value: prefs.showPlayerLyrics,
+                        onChanged: (v) => ref
+                            .read(personalizationProvider.notifier)
+                            .modify((c) => c.copyWith(showPlayerLyrics: v)),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          strings.tr(
+                            'Audio / Ecualizador',
+                            'Audio / Equalizer',
+                          ),
+                        ),
+                        value: prefs.showPlayerEqualizer,
+                        onChanged: (v) => ref
+                            .read(personalizationProvider.notifier)
+                            .modify((c) => c.copyWith(showPlayerEqualizer: v)),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Temporizador', 'Sleep timer')),
+                        value: prefs.showPlayerSleepTimer,
+                        onChanged: (v) => ref
+                            .read(personalizationProvider.notifier)
+                            .modify((c) => c.copyWith(showPlayerSleepTimer: v)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
 
               const SizedBox(height: 22),
 

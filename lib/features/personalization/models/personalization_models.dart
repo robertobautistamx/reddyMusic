@@ -780,6 +780,12 @@ class AppPersonalization {
     this.showArtistsTab = true,
     this.showAlbumsTab = true,
     this.showPlaylistsTab = true,
+    this.showPlayerQueue = true,
+    this.showPlayerLyrics = true,
+    this.showPlayerEqualizer = true,
+    this.showPlayerSleepTimer = true,
+    this.showPlayerDrivingMode = true,
+    this.showPlayerTouchLock = true,
     this.fontScale = 1.0,
     this.roundedIcons = true,
     this.performanceMode = false,
@@ -813,6 +819,12 @@ class AppPersonalization {
   final bool showArtistsTab;
   final bool showAlbumsTab;
   final bool showPlaylistsTab;
+  final bool showPlayerQueue;
+  final bool showPlayerLyrics;
+  final bool showPlayerEqualizer;
+  final bool showPlayerSleepTimer;
+  final bool showPlayerDrivingMode;
+  final bool showPlayerTouchLock;
   final double fontScale;
   final bool roundedIcons;
   final bool performanceMode;
@@ -864,6 +876,12 @@ class AppPersonalization {
     bool? showArtistsTab,
     bool? showAlbumsTab,
     bool? showPlaylistsTab,
+    bool? showPlayerQueue,
+    bool? showPlayerLyrics,
+    bool? showPlayerEqualizer,
+    bool? showPlayerSleepTimer,
+    bool? showPlayerDrivingMode,
+    bool? showPlayerTouchLock,
     double? fontScale,
     bool? roundedIcons,
     bool? performanceMode,
@@ -899,6 +917,13 @@ class AppPersonalization {
       showArtistsTab: showArtistsTab ?? this.showArtistsTab,
       showAlbumsTab: showAlbumsTab ?? this.showAlbumsTab,
       showPlaylistsTab: showPlaylistsTab ?? this.showPlaylistsTab,
+      showPlayerQueue: showPlayerQueue ?? this.showPlayerQueue,
+      showPlayerLyrics: showPlayerLyrics ?? this.showPlayerLyrics,
+      showPlayerEqualizer: showPlayerEqualizer ?? this.showPlayerEqualizer,
+      showPlayerSleepTimer: showPlayerSleepTimer ?? this.showPlayerSleepTimer,
+      showPlayerDrivingMode:
+          showPlayerDrivingMode ?? this.showPlayerDrivingMode,
+      showPlayerTouchLock: showPlayerTouchLock ?? this.showPlayerTouchLock,
       fontScale: fontScale ?? this.fontScale,
       roundedIcons: roundedIcons ?? this.roundedIcons,
       performanceMode: performanceMode ?? this.performanceMode,
@@ -937,6 +962,12 @@ class AppPersonalization {
     'showArtistsTab': showArtistsTab,
     'showAlbumsTab': showAlbumsTab,
     'showPlaylistsTab': showPlaylistsTab,
+    'showPlayerQueue': showPlayerQueue,
+    'showPlayerLyrics': showPlayerLyrics,
+    'showPlayerEqualizer': showPlayerEqualizer,
+    'showPlayerSleepTimer': showPlayerSleepTimer,
+    'showPlayerDrivingMode': showPlayerDrivingMode,
+    'showPlayerTouchLock': showPlayerTouchLock,
     'fontScale': fontScale,
     'roundedIcons': roundedIcons,
     'performanceMode': performanceMode,
@@ -1051,6 +1082,12 @@ class AppPersonalization {
       showArtistsTab: map['showArtistsTab'] as bool? ?? true,
       showAlbumsTab: map['showAlbumsTab'] as bool? ?? true,
       showPlaylistsTab: map['showPlaylistsTab'] as bool? ?? true,
+      showPlayerQueue: map['showPlayerQueue'] as bool? ?? true,
+      showPlayerLyrics: map['showPlayerLyrics'] as bool? ?? true,
+      showPlayerEqualizer: map['showPlayerEqualizer'] as bool? ?? true,
+      showPlayerSleepTimer: map['showPlayerSleepTimer'] as bool? ?? true,
+      showPlayerDrivingMode: map['showPlayerDrivingMode'] as bool? ?? true,
+      showPlayerTouchLock: map['showPlayerTouchLock'] as bool? ?? true,
       fontScale: ((map['fontScale'] as num?)?.toDouble() ?? 1.0).clamp(
         0.85,
         1.3,

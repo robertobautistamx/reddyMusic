@@ -1263,52 +1263,57 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      _ToolIconButton(
-                                        icon: Icons.lyrics_outlined,
-                                        label: strings.tr('Letras', 'Lyrics'),
-                                        color: fgSubtle,
-                                        onTap: () => Navigator.of(context).push(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const LyricsScreen(),
+                                      if (prefs.showPlayerLyrics)
+                                        _ToolIconButton(
+                                          icon: Icons.lyrics_outlined,
+                                          label: strings.tr('Letras', 'Lyrics'),
+                                          color: fgSubtle,
+                                          onTap: () => Navigator.of(context)
+                                              .push(
+                                                MaterialPageRoute<void>(
+                                                  builder: (_) =>
+                                                      const LyricsScreen(),
+                                                ),
+                                              ),
+                                        ),
+                                      if (prefs.showPlayerEqualizer)
+                                        _ToolIconButton(
+                                          icon: Icons.equalizer_rounded,
+                                          label: strings.tr('Audio', 'Audio'),
+                                          color:
+                                              state.effects.equalizerEnabled ||
+                                                  state.isAbLoopActive
+                                              ? accentColor
+                                              : fgSubtle,
+                                          onTap: () => Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  const AudioAdvancedScreen(),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      _ToolIconButton(
-                                        icon: Icons.equalizer_rounded,
-                                        label: strings.tr('Audio', 'Audio'),
-                                        color:
-                                            state.effects.equalizerEnabled ||
-                                                state.isAbLoopActive
-                                            ? accentColor
-                                            : fgSubtle,
-                                        onTap: () => Navigator.of(context).push(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                const AudioAdvancedScreen(),
-                                          ),
+                                      if (prefs.showPlayerSleepTimer)
+                                        _ToolIconButton(
+                                          icon: Icons.bedtime_outlined,
+                                          label: state.isSleepTimerActive
+                                              ? (state.sleepTimerRemaining !=
+                                                        null
+                                                    ? formatDurationMs(
+                                                        state
+                                                            .sleepTimerRemaining!
+                                                            .inMilliseconds,
+                                                      )
+                                                    : strings.tr(
+                                                        'Activo',
+                                                        'Active',
+                                                      ))
+                                              : strings.tr('Timer', 'Timer'),
+                                          color: state.isSleepTimerActive
+                                              ? accentColor
+                                              : fgSubtle,
+                                          onTap: () =>
+                                              _showSleepTimerQuickSheet(state),
                                         ),
-                                      ),
-                                      _ToolIconButton(
-                                        icon: Icons.bedtime_outlined,
-                                        label: state.isSleepTimerActive
-                                            ? (state.sleepTimerRemaining != null
-                                                  ? formatDurationMs(
-                                                      state
-                                                          .sleepTimerRemaining!
-                                                          .inMilliseconds,
-                                                    )
-                                                  : strings.tr(
-                                                      'Activo',
-                                                      'Active',
-                                                    ))
-                                            : strings.tr('Timer', 'Timer'),
-                                        color: state.isSleepTimerActive
-                                            ? accentColor
-                                            : fgSubtle,
-                                        onTap: () =>
-                                            _showSleepTimerQuickSheet(state),
-                                      ),
                                       _ToolIconButton(
                                         icon: Icons.speed_rounded,
                                         label:
@@ -1322,12 +1327,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                           state.effects.speed,
                                         ),
                                       ),
-                                      _ToolIconButton(
-                                        icon: Icons.queue_music_rounded,
-                                        label: strings.tr('Cola', 'Queue'),
-                                        color: fgSubtle,
-                                        onTap: () => showQueueSheet(context),
-                                      ),
+                                      if (prefs.showPlayerQueue)
+                                        _ToolIconButton(
+                                          icon: Icons.queue_music_rounded,
+                                          label: strings.tr('Cola', 'Queue'),
+                                          color: fgSubtle,
+                                          onTap: () => showQueueSheet(context),
+                                        ),
                                     ],
                                   ),
                                 ],
