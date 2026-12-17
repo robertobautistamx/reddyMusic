@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -32,6 +34,38 @@ class UserProfileNotifier extends AsyncNotifier<UserProfile> {
         ? cleaned.substring(0, UserProfile.maxNameLength)
         : cleaned;
     await _persist(current.copyWith(name: clamped));
+  }
+
+  Future<void> saveAvatarFromBytes(
+    Uint8List rawBytes, {
+    double alignmentX = 0.0,
+    double alignmentY = 0.0,
+    double zoom = 1.0,
+  }) async {
+    final saved = await ProfileMediaService.saveAvatarBytes(
+      rawBytes,
+      previousPath: current.avatarPath,
+      alignmentX: alignmentX,
+      alignmentY: alignmentY,
+      zoom: zoom,
+    );
+    await _persist(current.copyWith(avatarPath: saved));
+  }
+
+  Future<void> saveBannerFromBytes(
+    Uint8List rawBytes, {
+    double alignmentX = 0.0,
+    double alignmentY = 0.0,
+    double zoom = 1.0,
+  }) async {
+    final saved = await ProfileMediaService.saveBannerBytes(
+      rawBytes,
+      previousPath: current.bannerPath,
+      alignmentX: alignmentX,
+      alignmentY: alignmentY,
+      zoom: zoom,
+    );
+    await _persist(current.copyWith(bannerPath: saved));
   }
 
   Future<bool> pickAndUpdateAvatar() async {

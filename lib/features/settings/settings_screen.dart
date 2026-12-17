@@ -13,6 +13,7 @@ import '../../core/scanner/scanner_provider.dart';
 import '../audio_advanced/audio_advanced_screen.dart';
 import '../backup/services/backup_service.dart';
 import '../backup/widgets/backup_card.dart';
+import '../home/home_customize_sheet.dart';
 import '../library/screens/library_maintenance_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../personalization/models/personalization_models.dart';
@@ -157,6 +158,19 @@ class SettingsScreen extends ConsumerWidget {
                           builder: (_) => const PersonalizationScreen(),
                         ),
                       ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: Icon(
+                        Icons.dashboard_customize_outlined,
+                        color: colorScheme.primary,
+                      ),
+                      title: const Text('Personalizar pantalla de Inicio'),
+                      subtitle: const Text(
+                        'Ordenar secciones visibles y densidad de tarjetas',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showHomeCustomizeSheet(context),
                     ),
                     const Divider(height: 1, indent: 16, endIndent: 16),
                     ListTile(

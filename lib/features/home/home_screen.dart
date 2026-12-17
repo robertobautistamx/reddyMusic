@@ -20,7 +20,6 @@ import '../playlists/widgets/playlist_cover_mosaic.dart';
 import '../profile/profile_screen.dart';
 import '../profile/providers/user_profile_provider.dart';
 import '../profile/widgets/user_avatar.dart';
-import 'home_customize_sheet.dart';
 
 final _homeDiscoverTracksProvider = Provider.autoDispose<List<Track>>((ref) {
   final allTracks =
@@ -148,11 +147,6 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Personalizar inicio',
-            icon: const Icon(Icons.tune_rounded, size: 22),
-            onPressed: () => showHomeCustomizeSheet(context),
-          ),
-          IconButton(
             tooltip: strings.settings,
             icon: const Icon(Icons.settings_outlined, size: 22),
             onPressed: onOpenSettings,
@@ -179,19 +173,6 @@ class HomeScreen extends ConsumerWidget {
                           icon: Icons.insights_rounded,
                           label: strings.stats,
                           onTap: onOpenStats,
-                        ),
-                        const SizedBox(width: 8),
-                        _QuickHubChip(
-                          icon: Icons.palette_outlined,
-                          label: strings.personalization,
-                          onTap: onOpenPersonalization,
-                        ),
-                        const SizedBox(width: 8),
-                        _QuickHubChip(
-                          icon: Icons.auto_awesome_rounded,
-                          label: strings.premiumFreeBadge,
-                          highlight: true,
-                          onTap: onOpenPremium,
                         ),
                       ],
                     ),

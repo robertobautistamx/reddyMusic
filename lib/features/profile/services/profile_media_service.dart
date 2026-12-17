@@ -26,6 +26,9 @@ abstract final class ProfileMediaService {
     Uint8List sourceBytes, {
     required int targetWidth,
     required int targetHeight,
+    double alignmentX = 0.0,
+    double alignmentY = 0.0,
+    double zoom = 1.0,
   }) async {
     if (sourceBytes.isEmpty || sourceBytes.length > maxSourceImageBytes) {
       throw const FormatException(
@@ -44,15 +47,27 @@ abstract final class ProfileMediaService {
       final srcH = srcImage.height.toDouble();
       final targetAspect = targetWidth / targetHeight;
       final srcAspect = srcW / srcH;
+      final clampedZoom = zoom.clamp(1.0, 2.5);
+      final alignX = alignmentX.clamp(-1.0, 1.0);
+      final alignY = alignmentY.clamp(-1.0, 1.0);
 
-      late final Rect srcRect;
+      double baseCropW;
+      double baseCropH;
       if (srcAspect > targetAspect) {
-        final cropW = srcH * targetAspect;
-        srcRect = Rect.fromLTWH((srcW - cropW) / 2.0, 0, cropW, srcH);
+        baseCropH = srcH;
+        baseCropW = srcH * targetAspect;
       } else {
-        final cropH = srcW / targetAspect;
-        srcRect = Rect.fromLTWH(0, (srcH - cropH) / 2.0, srcW, cropH);
+        baseCropW = srcW;
+        baseCropH = srcW / targetAspect;
       }
+
+      final cropW = baseCropW / clampedZoom;
+      final cropH = baseCropH / clampedZoom;
+      final maxOffsetX = (srcW - cropW).clamp(0.0, srcW);
+      final maxOffsetY = (srcH - cropH).clamp(0.0, srcH);
+      final left = maxOffsetX * ((alignX + 1.0) / 2.0);
+      final top = maxOffsetY * ((alignY + 1.0) / 2.0);
+      final srcRect = Rect.fromLTWH(left, top, cropW, cropH);
 
       final dstRect = Rect.fromLTWH(
         0,
@@ -87,7 +102,7 @@ abstract final class ProfileMediaService {
     }
   }
 
-  static Future<Uint8List?> _pickImageBytes(String dialogTitle) async {
+  static Future<Uint8List?> pickImageBytes(String dialogTitle) async {
     final picked = await FilePicker.pickFiles(
       dialogTitle: dialogTitle,
       type: FileType.image,
@@ -114,16 +129,20 @@ abstract final class ProfileMediaService {
     return bytes;
   }
 
-  static Future<String?> pickAndSaveAvatar({String? previousPath}) async {
-    final raw = await _pickImageBytes(
-      'Elegir foto de perfil (se ajustará a 1:1 · 320×320 px)',
-    );
-    if (raw == null) return null;
-
+  static Future<String> saveAvatarBytes(
+    Uint8List rawBytes, {
+    String? previousPath,
+    double alignmentX = 0.0,
+    double alignmentY = 0.0,
+    double zoom = 1.0,
+  }) async {
     final processed = await cropImageCoverBytes(
-      raw,
+      rawBytes,
       targetWidth: avatarDimension,
       targetHeight: avatarDimension,
+      alignmentX: alignmentX,
+      alignmentY: alignmentY,
+      zoom: zoom,
     );
     final dir = await _profileDirectory();
     final targetPath = p.join(
@@ -135,16 +154,20 @@ abstract final class ProfileMediaService {
     return targetPath;
   }
 
-  static Future<String?> pickAndSaveBanner({String? previousPath}) async {
-    final raw = await _pickImageBytes(
-      'Elegir banner de perfil (se ajustará a 8:3 · 960×360 px)',
-    );
-    if (raw == null) return null;
-
+  static Future<String> saveBannerBytes(
+    Uint8List rawBytes, {
+    String? previousPath,
+    double alignmentX = 0.0,
+    double alignmentY = 0.0,
+    double zoom = 1.0,
+  }) async {
     final processed = await cropImageCoverBytes(
-      raw,
+      rawBytes,
       targetWidth: bannerWidth,
       targetHeight: bannerHeight,
+      alignmentX: alignmentX,
+      alignmentY: alignmentY,
+      zoom: zoom,
     );
     final dir = await _profileDirectory();
     final targetPath = p.join(
@@ -154,6 +177,22 @@ abstract final class ProfileMediaService {
     await File(targetPath).writeAsBytes(processed, flush: true);
     await deleteManagedFile(previousPath);
     return targetPath;
+  }
+
+  static Future<String?> pickAndSaveAvatar({String? previousPath}) async {
+    final raw = await pickImageBytes(
+      'Elegir foto de perfil (1:1 · 320×320 px)',
+    );
+    if (raw == null) return null;
+    return saveAvatarBytes(raw, previousPath: previousPath);
+  }
+
+  static Future<String?> pickAndSaveBanner({String? previousPath}) async {
+    final raw = await pickImageBytes(
+      'Elegir banner de perfil (8:3 · 960×360 px)',
+    );
+    if (raw == null) return null;
+    return saveBannerBytes(raw, previousPath: previousPath);
   }
 
   static Future<void> deleteManagedFile(String? filePath) async {
