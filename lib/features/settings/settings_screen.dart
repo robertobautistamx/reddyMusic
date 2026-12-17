@@ -22,6 +22,7 @@ import '../profile/profile_screen.dart';
 import '../profile/providers/user_profile_provider.dart';
 import '../profile/widgets/user_avatar.dart';
 import '../wrapped/wrapped_screen.dart';
+import 'legal_document_screen.dart';
 import 'widgets/music_folders_card.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -687,6 +688,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => const OnboardingScreen(),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(Icons.privacy_tip_outlined),
+                      title: Text(
+                        strings.tr('Política de privacidad', 'Privacy Policy'),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalDocumentScreen(
+                            type: LegalDocumentType.privacyPolicy,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(Icons.description_outlined),
+                      title: Text(
+                        strings.tr(
+                          'Términos y condiciones',
+                          'Terms & Conditions',
+                        ),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalDocumentScreen(
+                            type: LegalDocumentType.termsAndConditions,
+                          ),
                         ),
                       ),
                     ),
