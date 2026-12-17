@@ -133,10 +133,21 @@ class MiniPlayer extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                tooltip: strings.tr('Anterior', 'Previous'),
+                onPressed: hasPrevious ? () => handler.skipToPrevious() : null,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.skip_previous_rounded,
+                  color: hasPrevious ? fgColor : fgSubtle.withAlpha(90),
+                  size: isCompact ? 22 : 25,
+                ),
+              ),
+              IconButton(
                 tooltip: isPlaying
                     ? strings.tr('Pausar', 'Pause')
                     : strings.tr('Reproducir', 'Play'),
                 onPressed: () => handler.togglePlayPause(),
+                visualDensity: VisualDensity.compact,
                 icon: Icon(
                   isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                   color: fgColor,
@@ -146,6 +157,7 @@ class MiniPlayer extends ConsumerWidget {
               IconButton(
                 tooltip: strings.tr('Siguiente', 'Next'),
                 onPressed: hasNext ? () => handler.skipToNext() : null,
+                visualDensity: VisualDensity.compact,
                 icon: Icon(
                   Icons.skip_next_rounded,
                   color: hasNext ? fgColor : fgSubtle.withAlpha(90),
