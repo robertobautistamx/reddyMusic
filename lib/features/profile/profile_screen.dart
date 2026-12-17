@@ -126,51 +126,114 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                             Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Material(
+                                color: Colors.black.withAlpha(135),
+                                shape: const CircleBorder(),
+                                child: IconButton(
+                                  tooltip: pStrings.bannerTooltip,
+                                  onPressed: () =>
+                                      _openEditMediaModal(isBanner: true),
+                                  icon: const Icon(
+                                    Icons.edit_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Positioned(
                               left: 16,
                               top: 98,
-                              child: UserAvatar(
-                                profile: profile,
-                                size: 86,
-                                borderColor: cs.surfaceContainerLow,
-                                borderWidth: 4,
+                              child: Tooltip(
+                                message: pStrings.avatarTooltip,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(48),
+                                  onTap: () =>
+                                      _openEditMediaModal(isBanner: false),
+                                  child: Stack(
+                                    children: [
+                                      UserAvatar(
+                                        profile: profile,
+                                        size: 86,
+                                        borderColor: cs.surfaceContainerLow,
+                                        borderWidth: 4,
+                                      ),
+                                      Positioned(
+                                        right: 2,
+                                        bottom: 2,
+                                        child: Container(
+                                          width: 26,
+                                          height: 26,
+                                          decoration: BoxDecoration(
+                                            color: cs.primary,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: cs.surfaceContainerLow,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.edit_rounded,
+                                            size: 14,
+                                            color: cs.onPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        padding: const EdgeInsets.fromLTRB(16, 4, 12, 18),
+                        child: Row(
                           children: [
-                            Text(
-                              displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.person_outline_rounded,
-                                  size: 15,
-                                  color: cs.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    pStrings.localProfileSubtitle,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    displayName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: cs.onSurfaceVariant,
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.person_outline_rounded,
+                                        size: 15,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          pStrings.localProfileSubtitle,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: cs.onSurfaceVariant,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: pStrings.yourName,
+                              onPressed: () => _openEditNameModal(profile),
+                              icon: const Icon(Icons.edit_rounded, size: 20),
                             ),
                           ],
                         ),
@@ -178,146 +241,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
-                Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
+                if (profile.hasAvatar || profile.hasBanner) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
                     children: [
-                      ListTile(
-                        minTileHeight: 64,
-                        onTap: () => _openEditNameModal(profile),
-                        leading: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer.withAlpha(140),
-                            borderRadius: BorderRadius.circular(11),
+                      if (profile.hasAvatar)
+                        TextButton.icon(
+                          onPressed: _busyRemove ? null : _removeAvatar,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
                           ),
-                          child: Icon(Icons.badge_outlined, color: cs.primary),
+                          label: Text(pStrings.removeAvatarTooltip),
                         ),
-                        title: Text(
-                          pStrings.yourName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: FilledButton.tonal(
-                          onPressed: () => _openEditNameModal(profile),
-                          child: Text(t.common.change),
-                        ),
-                      ),
-                      Divider(
-                        height: 1,
-                        indent: 70,
-                        endIndent: 16,
-                        color: cs.outlineVariant.withAlpha(80),
-                      ),
-                      ListTile(
-                        minTileHeight: 64,
-                        onTap: () => _openEditMediaModal(isBanner: false),
-                        leading: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer.withAlpha(140),
-                            borderRadius: BorderRadius.circular(11),
+                      if (profile.hasBanner)
+                        TextButton.icon(
+                          onPressed: _busyRemove ? null : _removeBanner,
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            size: 18,
                           ),
-                          child: Icon(
-                            Icons.account_circle_rounded,
-                            color: cs.primary,
-                          ),
+                          label: Text(pStrings.removeBannerTooltip),
                         ),
-                        title: Text(
-                          pStrings.avatarTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          pStrings.avatarSubtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (profile.hasAvatar)
-                              IconButton(
-                                tooltip: pStrings.removeAvatarTooltip,
-                                onPressed: _busyRemove ? null : _removeAvatar,
-                                icon: const Icon(Icons.delete_outline_rounded),
-                              ),
-                            FilledButton.tonal(
-                              onPressed: () =>
-                                  _openEditMediaModal(isBanner: false),
-                              child: Text(
-                                profile.hasAvatar
-                                    ? t.common.change
-                                    : t.common.choose,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Divider(
-                        height: 1,
-                        indent: 70,
-                        endIndent: 16,
-                        color: cs.outlineVariant.withAlpha(80),
-                      ),
-                      ListTile(
-                        minTileHeight: 64,
-                        onTap: () => _openEditMediaModal(isBanner: true),
-                        leading: Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer.withAlpha(140),
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          child: Icon(
-                            Icons.wallpaper_rounded,
-                            color: cs.primary,
-                          ),
-                        ),
-                        title: Text(
-                          pStrings.bannerTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          pStrings.bannerSubtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (profile.hasBanner)
-                              IconButton(
-                                tooltip: pStrings.removeBannerTooltip,
-                                onPressed: _busyRemove ? null : _removeBanner,
-                                icon: const Icon(Icons.delete_outline_rounded),
-                              ),
-                            FilledButton.tonal(
-                              onPressed: () =>
-                                  _openEditMediaModal(isBanner: true),
-                              child: Text(
-                                profile.hasBanner
-                                    ? t.common.change
-                                    : t.common.choose,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
-                ),
+                ],
                 const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(14),
