@@ -126,114 +126,51 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               ),
                             ),
                             Positioned(
-                              top: 10,
-                              right: 10,
-                              child: Material(
-                                color: Colors.black.withAlpha(130),
-                                shape: const CircleBorder(),
-                                child: IconButton(
-                                  tooltip: pStrings.bannerTooltip,
-                                  onPressed: () =>
-                                      _openEditMediaModal(isBanner: true),
-                                  icon: const Icon(
-                                    Icons.photo_camera_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Positioned(
                               left: 16,
                               top: 98,
-                              child: Tooltip(
-                                message: pStrings.avatarTooltip,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(48),
-                                  onTap: () =>
-                                      _openEditMediaModal(isBanner: false),
-                                  child: Stack(
-                                    children: [
-                                      UserAvatar(
-                                        profile: profile,
-                                        size: 86,
-                                        borderColor: cs.surfaceContainerLow,
-                                        borderWidth: 4,
-                                      ),
-                                      Positioned(
-                                        right: 2,
-                                        bottom: 2,
-                                        child: Container(
-                                          width: 26,
-                                          height: 26,
-                                          decoration: BoxDecoration(
-                                            color: cs.primary,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: cs.surfaceContainerLow,
-                                              width: 2,
-                                            ),
-                                          ),
-                                          child: Icon(
-                                            Icons.edit_rounded,
-                                            size: 14,
-                                            color: cs.onPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                              child: UserAvatar(
+                                profile: profile,
+                                size: 86,
+                                borderColor: cs.surfaceContainerLow,
+                                borderWidth: 4,
                               ),
                             ),
                           ],
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 12, 18),
-                        child: Row(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    displayName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.person_outline_rounded,
-                                        size: 15,
-                                        color: cs.onSurfaceVariant,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          pStrings.localProfileSubtitle,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                color: cs.onSurfaceVariant,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                            Text(
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
-                            IconButton(
-                              tooltip: pStrings.yourName,
-                              onPressed: () => _openEditNameModal(profile),
-                              icon: const Icon(Icons.edit_outlined),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outline_rounded,
+                                  size: 15,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    pStrings.localProfileSubtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
