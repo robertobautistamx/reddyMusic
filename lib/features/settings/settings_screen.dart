@@ -38,6 +38,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   AppLanguage? _draftLanguage;
   bool? _draftPerformanceMode;
   bool? _draftBatterySaverMode;
+  bool? _draftShowSongsTab;
+  bool? _draftShowArtistsTab;
+  bool? _draftShowAlbumsTab;
+  bool? _draftShowPlaylistsTab;
   bool _saving = false;
 
   bool _hasUnsavedChanges(AppPersonalization prefs) {
@@ -52,7 +56,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         (_draftPerformanceMode != null &&
             _draftPerformanceMode != prefs.performanceMode) ||
         (_draftBatterySaverMode != null &&
-            _draftBatterySaverMode != prefs.batterySaverMode);
+            _draftBatterySaverMode != prefs.batterySaverMode) ||
+        (_draftShowSongsTab != null &&
+            _draftShowSongsTab != prefs.showSongsTab) ||
+        (_draftShowArtistsTab != null &&
+            _draftShowArtistsTab != prefs.showArtistsTab) ||
+        (_draftShowAlbumsTab != null &&
+            _draftShowAlbumsTab != prefs.showAlbumsTab) ||
+        (_draftShowPlaylistsTab != null &&
+            _draftShowPlaylistsTab != prefs.showPlaylistsTab);
   }
 
   void _discardChanges(AppStrings strings) {
@@ -63,6 +75,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _draftLanguage = null;
       _draftPerformanceMode = null;
       _draftBatterySaverMode = null;
+      _draftShowSongsTab = null;
+      _draftShowArtistsTab = null;
+      _draftShowAlbumsTab = null;
+      _draftShowPlaylistsTab = null;
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -88,6 +104,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               language: targetLanguage,
               performanceMode: _draftPerformanceMode ?? c.performanceMode,
               batterySaverMode: _draftBatterySaverMode ?? c.batterySaverMode,
+              showSongsTab: _draftShowSongsTab ?? c.showSongsTab,
+              showArtistsTab: _draftShowArtistsTab ?? c.showArtistsTab,
+              showAlbumsTab: _draftShowAlbumsTab ?? c.showAlbumsTab,
+              showPlaylistsTab: _draftShowPlaylistsTab ?? c.showPlaylistsTab,
               scanFilters: c.scanFilters.copyWith(
                 minDurationSeconds:
                     _draftMinDurationSeconds ??
@@ -109,6 +129,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _draftLanguage = null;
         _draftPerformanceMode = null;
         _draftBatterySaverMode = null;
+        _draftShowSongsTab = null;
+        _draftShowArtistsTab = null;
+        _draftShowAlbumsTab = null;
+        _draftShowPlaylistsTab = null;
         _saving = false;
       });
       ScaffoldMessenger.of(context)
@@ -251,6 +275,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final selectedLanguage = _draftLanguage ?? prefs.language;
     final performanceMode = _draftPerformanceMode ?? prefs.performanceMode;
     final batterySaverMode = _draftBatterySaverMode ?? prefs.batterySaverMode;
+    final showSongsTab = _draftShowSongsTab ?? prefs.showSongsTab;
+    final showArtistsTab = _draftShowArtistsTab ?? prefs.showArtistsTab;
+    final showAlbumsTab = _draftShowAlbumsTab ?? prefs.showAlbumsTab;
+    final showPlaylistsTab = _draftShowPlaylistsTab ?? prefs.showPlaylistsTab;
     final hasChanges = _hasUnsavedChanges(prefs);
 
     return Scaffold(
@@ -365,6 +393,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.tr(
+                          'Pestañas de la barra inferior',
+                          'Bottom navigation tabs',
+                        ),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        strings.tr(
+                          'Elige qué apartados mostrar en la barra inferior',
+                          'Choose which sections to show in the bottom bar',
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Canciones', 'Songs')),
+                        value: showSongsTab,
+                        onChanged: (v) =>
+                            setState(() => _draftShowSongsTab = v),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Artistas', 'Artists')),
+                        value: showArtistsTab,
+                        onChanged: (v) =>
+                            setState(() => _draftShowArtistsTab = v),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.tr('Álbumes', 'Albums')),
+                        value: showAlbumsTab,
+                        onChanged: (v) =>
+                            setState(() => _draftShowAlbumsTab = v),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings.navPlaylists),
+                        value: showPlaylistsTab,
+                        onChanged: (v) =>
+                            setState(() => _draftShowPlaylistsTab = v),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 

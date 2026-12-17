@@ -776,6 +776,10 @@ class AppPersonalization {
     this.hiddenHomeSections = const {},
     this.homeCompactCards = false,
     this.initialTabIndex = 0,
+    this.showSongsTab = true,
+    this.showArtistsTab = true,
+    this.showAlbumsTab = true,
+    this.showPlaylistsTab = true,
     this.fontScale = 1.0,
     this.roundedIcons = true,
     this.performanceMode = false,
@@ -805,6 +809,10 @@ class AppPersonalization {
   final Set<HomeSectionId> hiddenHomeSections;
   final bool homeCompactCards;
   final int initialTabIndex;
+  final bool showSongsTab;
+  final bool showArtistsTab;
+  final bool showAlbumsTab;
+  final bool showPlaylistsTab;
   final double fontScale;
   final bool roundedIcons;
   final bool performanceMode;
@@ -852,6 +860,10 @@ class AppPersonalization {
     Set<HomeSectionId>? hiddenHomeSections,
     bool? homeCompactCards,
     int? initialTabIndex,
+    bool? showSongsTab,
+    bool? showArtistsTab,
+    bool? showAlbumsTab,
+    bool? showPlaylistsTab,
     double? fontScale,
     bool? roundedIcons,
     bool? performanceMode,
@@ -883,6 +895,10 @@ class AppPersonalization {
       hiddenHomeSections: hiddenHomeSections ?? this.hiddenHomeSections,
       homeCompactCards: homeCompactCards ?? this.homeCompactCards,
       initialTabIndex: initialTabIndex ?? this.initialTabIndex,
+      showSongsTab: showSongsTab ?? this.showSongsTab,
+      showArtistsTab: showArtistsTab ?? this.showArtistsTab,
+      showAlbumsTab: showAlbumsTab ?? this.showAlbumsTab,
+      showPlaylistsTab: showPlaylistsTab ?? this.showPlaylistsTab,
       fontScale: fontScale ?? this.fontScale,
       roundedIcons: roundedIcons ?? this.roundedIcons,
       performanceMode: performanceMode ?? this.performanceMode,
@@ -917,6 +933,10 @@ class AppPersonalization {
     'hiddenHomeSections': hiddenHomeSections.map((e) => e.name).toList(),
     'homeCompactCards': homeCompactCards,
     'initialTabIndex': initialTabIndex,
+    'showSongsTab': showSongsTab,
+    'showArtistsTab': showArtistsTab,
+    'showAlbumsTab': showAlbumsTab,
+    'showPlaylistsTab': showPlaylistsTab,
     'fontScale': fontScale,
     'roundedIcons': roundedIcons,
     'performanceMode': performanceMode,
@@ -1025,8 +1045,12 @@ class AppPersonalization {
       homeCompactCards: (map['homeCompactCards'] as bool?) ?? false,
       initialTabIndex: ((map['initialTabIndex'] as num?)?.toInt() ?? 0).clamp(
         0,
-        3,
+        4,
       ),
+      showSongsTab: map['showSongsTab'] as bool? ?? true,
+      showArtistsTab: map['showArtistsTab'] as bool? ?? true,
+      showAlbumsTab: map['showAlbumsTab'] as bool? ?? true,
+      showPlaylistsTab: map['showPlaylistsTab'] as bool? ?? true,
       fontScale: ((map['fontScale'] as num?)?.toDouble() ?? 1.0).clamp(
         0.85,
         1.3,

@@ -153,57 +153,81 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
       _initializedTab = true;
     }
 
-    final destinations = [
+    final destinations = <_NavItem>[
       _NavItem(
         label: strings.navHome,
         icon: Icons.home_outlined,
         selectedIcon: Icons.home_rounded,
       ),
-      _NavItem(
-        label: strings.tr('Canciones', 'Songs'),
-        icon: Icons.music_note_outlined,
-        selectedIcon: Icons.music_note_rounded,
-      ),
-      _NavItem(
-        label: strings.tr('Artistas', 'Artists'),
-        icon: Icons.person_outline_rounded,
-        selectedIcon: Icons.person_rounded,
-      ),
-      _NavItem(
-        label: strings.tr('Álbumes', 'Albums'),
-        icon: Icons.album_outlined,
-        selectedIcon: Icons.album_rounded,
-      ),
-      _NavItem(
-        label: strings.navPlaylists,
-        icon: Icons.queue_music_outlined,
-        selectedIcon: Icons.queue_music_rounded,
-      ),
+      if (prefs.showSongsTab)
+        _NavItem(
+          label: strings.tr('Canciones', 'Songs'),
+          icon: Icons.music_note_outlined,
+          selectedIcon: Icons.music_note_rounded,
+        ),
+      if (prefs.showArtistsTab)
+        _NavItem(
+          label: strings.tr('Artistas', 'Artists'),
+          icon: Icons.person_outline_rounded,
+          selectedIcon: Icons.person_rounded,
+        ),
+      if (prefs.showAlbumsTab)
+        _NavItem(
+          label: strings.tr('Álbumes', 'Albums'),
+          icon: Icons.album_outlined,
+          selectedIcon: Icons.album_rounded,
+        ),
+      if (prefs.showPlaylistsTab)
+        _NavItem(
+          label: strings.navPlaylists,
+          icon: Icons.queue_music_outlined,
+          selectedIcon: Icons.queue_music_rounded,
+        ),
     ];
 
-    final pages = [
+    final pages = <Widget>[
       HomeScreen(
         onOpenSettings: _openSettings,
         onOpenPersonalization: _openPersonalization,
         onOpenPremium: _openPremium,
-        onOpenPlaylists: () => _onDestinationSelected(4),
+        onOpenPlaylists: _openPlaylists,
         onOpenStats: _openStats,
-        onOpenLibrary: () => _onDestinationSelected(1),
+        onOpenLibrary: () {
+          if (destinations.length > 1) {
+            _onDestinationSelected(1);
+          } else {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LibrarySectionScreen(
+                  kind: LibrarySectionKind.tracks,
+                  onOpenSearch: _openSearch,
+                ),
+              ),
+            );
+          }
+        },
       ),
-      LibrarySectionScreen(
-        kind: LibrarySectionKind.tracks,
-        onOpenSearch: _openSearch,
-      ),
-      LibrarySectionScreen(
-        kind: LibrarySectionKind.artists,
-        onOpenSearch: _openSearch,
-      ),
-      LibrarySectionScreen(
-        kind: LibrarySectionKind.albums,
-        onOpenSearch: _openSearch,
-      ),
-      const PlaylistsScreen(),
+      if (prefs.showSongsTab)
+        LibrarySectionScreen(
+          kind: LibrarySectionKind.tracks,
+          onOpenSearch: _openSearch,
+        ),
+      if (prefs.showArtistsTab)
+        LibrarySectionScreen(
+          kind: LibrarySectionKind.artists,
+          onOpenSearch: _openSearch,
+        ),
+      if (prefs.showAlbumsTab)
+        LibrarySectionScreen(
+          kind: LibrarySectionKind.albums,
+          onOpenSearch: _openSearch,
+        ),
+      if (prefs.showPlaylistsTab) const PlaylistsScreen(),
     ];
+
+    if (_selectedIndex >= pages.length) {
+      _selectedIndex = 0;
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
