@@ -53,8 +53,8 @@ class CacheCleanupResult {
 
 abstract final class LibraryMaintenanceService {
   static Future<Directory> _coverCacheDirectory() async {
-    final supportDir = await getApplicationSupportDirectory();
-    return Directory(p.join(supportDir.path, 'cover_cache'));
+    final cacheRoot = await getApplicationCacheDirectory();
+    return Directory(p.join(cacheRoot.path, 'cover_cache'));
   }
 
   static String formatBytes(int bytes) {

@@ -223,11 +223,18 @@ class LibraryScannerService {
   }
 
   static Future<String> _defaultCoverCacheDirResolver() async {
-    final supportDir = await getApplicationSupportDirectory();
-    final cacheDir = Directory(p.join(supportDir.path, 'cover_cache'));
+    final cacheRoot = await getApplicationCacheDirectory();
+    final cacheDir = Directory(p.join(cacheRoot.path, 'cover_cache'));
     if (!await cacheDir.exists()) {
       await cacheDir.create(recursive: true);
     }
+    try {
+      final supportDir = await getApplicationSupportDirectory();
+      final legacyDir = Directory(p.join(supportDir.path, 'cover_cache'));
+      if (await legacyDir.exists()) {
+        await legacyDir.delete(recursive: true);
+      }
+    } catch (_) {}
     return cacheDir.path;
   }
 }

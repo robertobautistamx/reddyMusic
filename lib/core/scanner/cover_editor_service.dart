@@ -104,8 +104,8 @@ abstract final class CoverEditorService {
     }
 
     final pngBytes = await cropToSquareCoverBytes(sourceBytes);
-    final supportDir = await getApplicationSupportDirectory();
-    final cacheDir = Directory(p.join(supportDir.path, 'cover_cache'));
+    final cacheRoot = await getApplicationCacheDirectory();
+    final cacheDir = Directory(p.join(cacheRoot.path, 'cover_cache'));
     if (!await cacheDir.exists()) {
       await cacheDir.create(recursive: true);
     }
