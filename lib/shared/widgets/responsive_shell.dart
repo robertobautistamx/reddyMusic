@@ -264,13 +264,13 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
               IgnorePointer(
                 child: RepaintBoundary(
                   child: Opacity(
-                    opacity: 0.14,
+                    opacity: 0.24,
                     child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                      imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                       child: Image.file(
                         File(currentCoverPath),
                         fit: BoxFit.cover,
-                        cacheWidth: 96,
+                        cacheWidth: 128,
                         gaplessPlayback: true,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
@@ -392,24 +392,19 @@ class _BrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(extended ? 16 : 8, 16, 16, 20),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: colorScheme.primary,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.graphic_eq_rounded,
-              color: colorScheme.onPrimary,
-              size: 22,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              'ReddyMusic.png',
+              width: 38,
+              height: 38,
+              fit: BoxFit.cover,
             ),
           ),
           if (extended) ...[

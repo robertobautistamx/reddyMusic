@@ -143,6 +143,24 @@ class _PersonalizationScreenState extends ConsumerState<PersonalizationScreen> {
                 onChanged: (v) =>
                     _editDraft((c) => c.copyWith(useDynamicCoverColors: v)),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  strings.tr(
+                    'Fondo con portada desenfocada',
+                    'Blurred cover background',
+                  ),
+                ),
+                subtitle: Text(
+                  strings.tr(
+                    'Muestra la portada de la canción actual desenfocada detrás de la app y el reproductor',
+                    'Shows the current song cover blurred behind the app and player',
+                  ),
+                ),
+                value: _draft.playerBlurBackground,
+                onChanged: (v) =>
+                    _editDraft((c) => c.copyWith(playerBlurBackground: v)),
+              ),
             ],
           ),
         ),

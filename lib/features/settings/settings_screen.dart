@@ -422,9 +422,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: Icon(
-                        Icons.music_note_rounded,
-                        color: colorScheme.primary,
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(
+                          'ReddyMusic.png',
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                       title: const Text('Reddy Music'),
                       subtitle: Text(

@@ -97,6 +97,7 @@ class HomeScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Row(
           children: [

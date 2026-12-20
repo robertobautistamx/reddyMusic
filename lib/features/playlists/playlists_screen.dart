@@ -148,6 +148,7 @@ class PlaylistsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(strings.tr('Playlists', 'Playlists'))),
       body: body,
       floatingActionButton: fab,
