@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/audio/player_provider.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/database_provider.dart';
 import '../../../shared/widgets/track_cover.dart';
@@ -33,6 +34,9 @@ class _AddToPlaylistSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final playlistsAsync = ref.watch(playlistsSummaryProvider);
+    final isFavorite = ref
+        .watch(trackFavoriteStatusProvider(track.id))
+        .maybeWhen(data: (v) => v, orElse: () => track.isFavorite);
 
     return Column(
       children: [
@@ -45,7 +49,7 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      strings.tr('Agregar a playlist', 'Add to playlist'),
+                      strings.tr('Guardar en...', 'Save to...'),
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -67,6 +71,52 @@ class _AddToPlaylistSheet extends ConsumerWidget {
                 label: Text(strings.tr('Nueva', 'New')),
               ),
             ],
+          ),
+        ),
+        const Divider(height: 1),
+        ListTile(
+          leading: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              isFavorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              color: colorScheme.primary,
+            ),
+          ),
+          title: Text(
+            strings.tr('Tus me gusta', 'Liked songs'),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            isFavorite
+                ? strings.tr('En tus favoritos', 'In your favorites')
+                : strings.tr(
+                    'Agregar a tus favoritos',
+                    'Add to your favorites',
+                  ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          trailing: Icon(
+            isFavorite
+                ? Icons.check_circle_rounded
+                : Icons.add_circle_outline_rounded,
+            color: isFavorite
+                ? colorScheme.primary
+                : colorScheme.onSurfaceVariant,
+          ),
+          onTap: () => toggleTrackFavorite(
+            ref,
+            track.copyWith(isFavorite: isFavorite),
           ),
         ),
         const Divider(height: 1),

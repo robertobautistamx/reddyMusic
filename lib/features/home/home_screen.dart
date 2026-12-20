@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/audio/player_provider.dart';
 import '../../core/database/app_database.dart';
@@ -173,7 +174,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 8),
                         _QuickHubChip(
-                          icon: Icons.insights_rounded,
+                          icon: LucideIcons.chartColumn,
                           label: strings.stats,
                           onTap: onOpenStats,
                         ),
@@ -633,13 +634,11 @@ class _QuickHubChip extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.highlight = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -650,28 +649,21 @@ class _QuickHubChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: highlight ? cs.primaryContainer : cs.surfaceContainerLow,
+          color: cs.surfaceContainerLow,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: highlight
-                ? cs.primary.withAlpha(110)
-                : cs.outlineVariant.withAlpha(75),
+            color: cs.outlineVariant.withAlpha(75),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 17,
-              color: highlight ? cs.onPrimaryContainer : cs.primary,
-            ),
+            Icon(icon, size: 17, color: cs.primary),
             const SizedBox(width: 7),
             Text(
               label,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: highlight ? cs.onPrimaryContainer : null,
               ),
             ),
           ],

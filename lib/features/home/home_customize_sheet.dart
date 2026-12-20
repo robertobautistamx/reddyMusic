@@ -43,20 +43,6 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: () {
-                      notifier.modify(
-                        (c) => c.copyWith(
-                          homeSectionOrder: HomeSectionId.values,
-                          hiddenHomeSections: const {},
-                          homeCompactCards: false,
-                          initialTabIndex: 0,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.restore_rounded, size: 18),
-                    label: Text(strings.tr('Restaurar', 'Restore')),
-                  ),
                 ],
               ),
             ),
@@ -66,63 +52,10 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
                 children: [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      strings.tr(
-                        'Tarjetas compactas en Inicio',
-                        'Compact cards on Home',
-                      ),
-                    ),
-                    subtitle: Text(
-                      strings.tr(
-                        'Muestra carruseles más densos para ver más música de un vistazo',
-                        'Shows denser carousels to see more music at a glance',
-                      ),
-                    ),
-                    value: prefs.homeCompactCards,
-                    onChanged: (v) =>
-                        notifier.modify((c) => c.copyWith(homeCompactCards: v)),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    strings.tr('Pestaña al abrir la aplicación', 'Startup tab'),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SegmentedButton<int>(
-                    segments: [
-                      ButtonSegment(
-                        value: 0,
-                        label: Text(strings.tr('Inicio', 'Home')),
-                      ),
-                      ButtonSegment(
-                        value: 1,
-                        label: Text(strings.tr('Buscar', 'Search')),
-                      ),
-                      ButtonSegment(
-                        value: 2,
-                        label: Text(strings.tr('Biblioteca', 'Library')),
-                      ),
-                      ButtonSegment(
-                        value: 3,
-                        label: Text(strings.tr('Favoritos', 'Favorites')),
-                      ),
-                    ],
-                    selected: {prefs.initialTabIndex.clamp(0, 3)},
-                    onSelectionChanged: (sel) {
-                      notifier.modify(
-                        (c) => c.copyWith(initialTabIndex: sel.first),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 18),
                   Text(
                     strings.tr(
-                      'Orden y visibilidad de secciones',
-                      'Section order & visibility',
+                      'Secciones en Inicio',
+                      'Sections on Home',
                     ),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -188,6 +121,107 @@ class _HomeCustomizeSheet extends ConsumerWidget {
                         ),
                       );
                     },
+                  ),
+                  const Divider(height: 28),
+                  Text(
+                    strings.tr(
+                      'Controles al reproducir',
+                      'Now playing controls',
+                    ),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    strings.tr(
+                      'Elige qué opciones se muestran en la pantalla de reproducción.',
+                      'Choose which options appear on the player screen.',
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.tune_rounded),
+                    title: Text(strings.tr('Audio', 'Audio')),
+                    value: prefs.showPlayerEqualizer,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showPlayerEqualizer: v),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.queue_music_rounded),
+                    title: Text(strings.tr('Cola', 'Queue')),
+                    value: prefs.showPlayerQueue,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showPlayerQueue: v),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: const Icon(Icons.directions_car_outlined),
+                    title: Text(strings.tr('Modo conducción', 'Driving mode')),
+                    value: prefs.showPlayerDrivingMode,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showPlayerDrivingMode: v),
+                    ),
+                  ),
+                  const Divider(height: 28),
+                  Text(
+                    strings.tr(
+                      'Pestañas de la barra inferior',
+                      'Bottom navigation tabs',
+                    ),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    strings.tr(
+                      'Elige qué apartados mostrar en la barra inferior.',
+                      'Choose which sections to show in the bottom bar.',
+                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings.tr('Canciones', 'Songs')),
+                    value: prefs.showSongsTab,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showSongsTab: v),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings.tr('Artistas', 'Artists')),
+                    value: prefs.showArtistsTab,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showArtistsTab: v),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings.tr('Álbumes', 'Albums')),
+                    value: prefs.showAlbumsTab,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showAlbumsTab: v),
+                    ),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(strings.navPlaylists),
+                    value: prefs.showPlaylistsTab,
+                    onChanged: (v) => notifier.modify(
+                      (c) => c.copyWith(showPlaylistsTab: v),
+                    ),
                   ),
                 ],
               ),

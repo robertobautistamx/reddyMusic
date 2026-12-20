@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/animations/motion_effects.dart';
 import '../../../core/audio/player_provider.dart';
@@ -137,9 +138,9 @@ class MiniPlayer extends ConsumerWidget {
                 onPressed: hasPrevious ? () => handler.skipToPrevious() : null,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  Icons.skip_previous_rounded,
+                  LucideIcons.skipBack,
                   color: hasPrevious ? fgColor : fgSubtle.withAlpha(90),
-                  size: isCompact ? 22 : 25,
+                  size: isCompact ? 19 : 21,
                 ),
               ),
               IconButton(
@@ -149,9 +150,9 @@ class MiniPlayer extends ConsumerWidget {
                 onPressed: () => handler.togglePlayPause(),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  isPlaying ? LucideIcons.pause : LucideIcons.play,
                   color: fgColor,
-                  size: isCompact ? 24 : 27,
+                  size: isCompact ? 20 : 22,
                 ),
               ),
               IconButton(
@@ -159,9 +160,9 @@ class MiniPlayer extends ConsumerWidget {
                 onPressed: hasNext ? () => handler.skipToNext() : null,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(
-                  Icons.skip_next_rounded,
+                  LucideIcons.skipForward,
                   color: hasNext ? fgColor : fgSubtle.withAlpha(90),
-                  size: isCompact ? 22 : 25,
+                  size: isCompact ? 19 : 21,
                 ),
               ),
             ],

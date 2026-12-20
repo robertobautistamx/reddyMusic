@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,7 +7,6 @@ import '../personalization/providers/personalization_provider.dart';
 import 'models/playlist_models.dart';
 import 'providers/playlists_providers.dart';
 import 'screens/playlist_detail_screen.dart';
-import 'screens/smart_playlist_detail_screen.dart';
 import 'widgets/playlist_cover_mosaic.dart';
 import 'widgets/playlist_editor_dialog.dart';
 
@@ -28,76 +26,6 @@ class PlaylistsScreen extends ConsumerWidget {
 
     final body = CustomScrollView(
       slivers: [
-        if (embedded)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Row(
-                children: [
-                  FilledButton.tonalIcon(
-                    onPressed: () => _createPlaylist(context, ref),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(strings.tr('Nueva playlist', 'New playlist')),
-                  ),
-                  const SizedBox(width: 10),
-                  OutlinedButton.icon(
-                    onPressed: () => _importM3u8(context, ref),
-                    icon: const Icon(Icons.file_open_outlined, size: 18),
-                    label: Text(strings.tr('Importar M3U8', 'Import M3U8')),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: Text(
-              strings.tr('Playlists inteligentes', 'Smart playlists'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 112,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              scrollDirection: Axis.horizontal,
-              itemCount: SmartPlaylistType.values.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (context, index) {
-                final type = SmartPlaylistType.values[index];
-                return _SmartPlaylistChipCard(
-                  type: type,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SmartPlaylistDetailScreen(type: type),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ),
-
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: Text(
-              strings.tr('Tus playlists', 'Your playlists'),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-
         playlistsAsync.when(
           loading: () => SliverToBoxAdapter(
             child: Padding(
@@ -148,8 +76,8 @@ class PlaylistsScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         strings.tr(
-                          'Crea tus propias listas para organizar tu música o importa un archivo .m3u8.',
-                          'Create your own playlists to organize your music or import an .m3u8 file.',
+                          'Crea tus propias listas para organizar tu música.',
+                          'Create your own lists to organize your music.',
                         ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -174,7 +102,7 @@ class PlaylistsScreen extends ConsumerWidget {
             }
 
             return SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
               sliver: SliverList.separated(
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -204,31 +132,25 @@ class PlaylistsScreen extends ConsumerWidget {
       ],
     );
 
-    if (embedded) return body;
+    final fab = FloatingActionButton.extended(
+      onPressed: () => _createPlaylist(context, ref),
+      icon: const Icon(Icons.add_rounded),
+      label: Text(strings.tr('Nueva', 'New')),
+    );
+
+    if (embedded) {
+      return Stack(
+        children: [
+          body,
+          Positioned(right: 16, bottom: 16, child: fab),
+        ],
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.tr('Playlists', 'Playlists')),
-        actions: [
-          IconButton(
-            tooltip: strings.tr(
-              'Importar playlist M3U8',
-              'Import M3U8 playlist',
-            ),
-            onPressed: () => _importM3u8(context, ref),
-            icon: const Icon(Icons.file_open_outlined),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.tonalIcon(
-              onPressed: () => _createPlaylist(context, ref),
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(strings.tr('Nueva', 'New')),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(strings.tr('Playlists', 'Playlists'))),
       body: body,
+      floatingActionButton: fab,
     );
   }
 
@@ -297,123 +219,6 @@ class PlaylistsScreen extends ConsumerWidget {
     if (!confirmed) return;
 
     await ref.read(playlistsDaoProvider).deletePlaylist(summary.playlist.id);
-  }
-
-  Future<void> _importM3u8(BuildContext context, WidgetRef ref) async {
-    final strings = ref.read(appStringsProvider);
-    final picked = await FilePicker.pickFiles(
-      dialogTitle: strings.tr(
-        'Importar playlist M3U / M3U8',
-        'Import M3U / M3U8 playlist',
-      ),
-      type: FileType.custom,
-      allowedExtensions: const ['m3u', 'm3u8'],
-    );
-    final path = picked.firstOrNull?.path;
-    if (path == null || path.isEmpty) return;
-
-    try {
-      final result = await ref.read(playlistsDaoProvider).importM3u8File(path);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              result.unmatched > 0
-                  ? strings.tr(
-                      'Playlist importada: ${result.matched} canciones vinculadas, ${result.unmatched} no encontradas en tu biblioteca.',
-                      'Playlist imported: ${result.matched} songs matched, ${result.unmatched} not found in your library.',
-                    )
-                  : strings.tr(
-                      'Playlist importada: ${result.matched} canciones vinculadas.',
-                      'Playlist imported: ${result.matched} songs matched.',
-                    ),
-            ),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              strings.tr(
-                'No se pudo importar la playlist: $e',
-                'Could not import playlist: $e',
-              ),
-            ),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    }
-  }
-}
-
-class _SmartPlaylistChipCard extends ConsumerWidget {
-  const _SmartPlaylistChipCard({required this.type, required this.onTap});
-
-  final SmartPlaylistType type;
-  final VoidCallback onTap;
-
-  IconData _iconFor(SmartPlaylistType t) => switch (t) {
-    SmartPlaylistType.favorites => Icons.favorite_rounded,
-    SmartPlaylistType.top50 => Icons.local_fire_department_rounded,
-    SmartPlaylistType.recentlyAdded => Icons.new_releases_outlined,
-    SmartPlaylistType.playedThisWeek => Icons.calendar_today_rounded,
-    SmartPlaylistType.forgotten => Icons.history_toggle_off_rounded,
-    SmartPlaylistType.neverPlayed => Icons.explore_outlined,
-    SmartPlaylistType.dailyMix => Icons.auto_awesome_rounded,
-    SmartPlaylistType.shortTrip => Icons.timer_outlined,
-    SmartPlaylistType.addedThisMonth => Icons.calendar_month_rounded,
-    SmartPlaylistType.forgottenFavorites => Icons.favorite_border_rounded,
-  };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = ref.watch(appStringsProvider);
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-
-    return SizedBox(
-      width: 174,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: cs.outlineVariant.withAlpha(75)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(_iconFor(type), size: 22, color: cs.primary),
-              const Spacer(),
-              Text(
-                strings.translate(type.title),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                strings.translate(type.subtitle),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

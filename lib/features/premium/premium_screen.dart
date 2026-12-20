@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../audio_advanced/audio_advanced_screen.dart';
 import '../personalization/personalization_screen.dart';
@@ -53,7 +54,7 @@ class PremiumScreen extends ConsumerWidget {
     PremiumFeature.coverStyles => Icons.grid_view_rounded,
     PremiumFeature.effects3D => Icons.view_in_ar_rounded,
     PremiumFeature.advancedMiniPlayer => Icons.dock_rounded,
-    PremiumFeature.detailedStatistics => Icons.insights_rounded,
+    PremiumFeature.detailedStatistics => LucideIcons.chartColumn,
     PremiumFeature.advancedAudio => Icons.equalizer_rounded,
   };
 

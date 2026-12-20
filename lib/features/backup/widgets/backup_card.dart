@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/scanner/scanner_provider.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -38,8 +39,8 @@ class _BackupCardState extends ConsumerState<BackupCard> {
           children: [
             Text(
               strings.tr(
-                'Backup portable (PC ↔ Celular)',
-                'Portable backup (PC ↔ Mobile)',
+                'Copia de seguridad (PC ↔ Celular)',
+                'Backup (PC ↔ Mobile)',
               ),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
@@ -48,12 +49,10 @@ class _BackupCardState extends ConsumerState<BackupCard> {
             const SizedBox(height: 4),
             Text(
               strings.tr(
-                'Exporta un .zip ligero (sin copiar MP3/FLAC) con tus playlists, '
-                    'favoritos, ajustes e historial de Reddy Pulse. Al importar puedes '
-                    'Reemplazar o Fusionar sin duplicar estadísticas.',
-                'Export a lightweight .zip (without copying MP3/FLAC) with your playlists, '
-                    'favorites, settings, and Reddy Pulse history. When importing you can '
-                    'Replace or Merge without duplicating stats.',
+                'Guarda o restaura tus playlists, favoritos, ajustes y estadísticas '
+                    'en un archivo ligero (no incluye tus canciones).',
+                'Save or restore your playlists, favorites, settings, and stats '
+                    'in a lightweight file (songs are not included).',
               ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -67,12 +66,12 @@ class _BackupCardState extends ConsumerState<BackupCard> {
                 FilledButton.icon(
                   onPressed: _isBusy ? null : _exportBackup,
                   icon: const Icon(Icons.upload_file_rounded, size: 18),
-                  label: Text(strings.tr('Exportar .zip', 'Export .zip')),
+                  label: Text(strings.tr('Crear copia', 'Create backup')),
                 ),
                 OutlinedButton.icon(
                   onPressed: _isBusy ? null : _importBackup,
                   icon: const Icon(Icons.download_rounded, size: 18),
-                  label: Text(strings.tr('Importar .zip', 'Import .zip')),
+                  label: Text(strings.tr('Restaurar copia', 'Restore backup')),
                 ),
                 if (missingCount > 0)
                   FilledButton.tonalIcon(
@@ -314,7 +313,7 @@ class _BackupCardState extends ConsumerState<BackupCard> {
             ),
             const SizedBox(height: 8),
             _SummaryRow(
-              icon: Icons.insights_rounded,
+              icon: LucideIcons.chartColumn,
               label: strings.tr(
                 'Escuchas de Reddy Pulse agregadas',
                 'Reddy Pulse plays added',

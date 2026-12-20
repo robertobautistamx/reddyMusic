@@ -38,6 +38,7 @@ class MusicFoldersCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
@@ -62,8 +63,30 @@ class MusicFoldersCard extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                _StatPill(
+                  icon: Icons.music_note_rounded,
+                  label: strings.tr(
+                    '$activeCount ${activeCount == 1 ? 'canción' : 'canciones'}',
+                    '$activeCount ${activeCount == 1 ? 'song' : 'songs'}',
+                  ),
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                ),
               ],
             ),
+            if (missingCount > 0) ...[
+              const SizedBox(height: 10),
+              _StatPill(
+                icon: Icons.warning_amber_rounded,
+                label: strings.tr(
+                  '$missingCount ${missingCount == 1 ? 'no encontrada' : 'no encontradas'}',
+                  '$missingCount missing',
+                ),
+                backgroundColor: colorScheme.errorContainer,
+                foregroundColor: colorScheme.onErrorContainer,
+              ),
+            ],
             const SizedBox(height: 14),
 
             if (permissionStatus != StoragePermissionStatus.granted) ...[
@@ -166,35 +189,9 @@ class MusicFoldersCard extends ConsumerWidget {
             ],
 
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _StatPill(
-                  icon: Icons.music_note_rounded,
-                  label: strings.tr(
-                    '$activeCount ${activeCount == 1 ? 'canción' : 'canciones'}',
-                    '$activeCount ${activeCount == 1 ? 'song' : 'songs'}',
-                  ),
-                  backgroundColor: colorScheme.primaryContainer,
-                  foregroundColor: colorScheme.onPrimaryContainer,
-                ),
-                if (missingCount > 0)
-                  _StatPill(
-                    icon: Icons.warning_amber_rounded,
-                    label: strings.tr(
-                      '$missingCount ${missingCount == 1 ? 'no encontrada' : 'no encontradas'}',
-                      '$missingCount missing',
-                    ),
-                    backgroundColor: colorScheme.errorContainer,
-                    foregroundColor: colorScheme.onErrorContainer,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            Wrap(
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (supportsAndroidAutoDiscovery)
                   FilledButton.icon(
@@ -205,10 +202,7 @@ class MusicFoldersCard extends ConsumerWidget {
                               .discoverAndScanAndroidMusic(),
                     icon: const Icon(Icons.manage_search_rounded, size: 18),
                     label: Text(
-                      strings.tr(
-                        'Buscar música en el celular',
-                        'Find music on phone',
-                      ),
+                      strings.tr('Buscar música', 'Find music'),
                     ),
                   ),
                 if (supportsAndroidAutoDiscovery)
@@ -244,20 +238,8 @@ class MusicFoldersCard extends ConsumerWidget {
                             .read(scannerControllerProvider.notifier)
                             .scanLibrary(),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: Text(strings.tr('Re-escanear', 'Rescan')),
+                  label: Text(strings.tr('Actualizar', 'Refresh')),
                 ),
-                if (folders.isNotEmpty)
-                  TextButton.icon(
-                    onPressed: scanProgress.isScanning
-                        ? null
-                        : () => ref
-                              .read(scannerControllerProvider.notifier)
-                              .scanLibrary(forceFullRescan: true),
-                    icon: const Icon(Icons.sync_rounded, size: 18),
-                    label: Text(
-                      strings.tr('Re-escaneo completo', 'Full rescan'),
-                    ),
-                  ),
               ],
             ),
 

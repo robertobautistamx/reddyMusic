@@ -4,11 +4,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../personalization/providers/personalization_provider.dart';
-import '../models/user_profile.dart';
-import '../providers/user_profile_provider.dart';
-import '../services/profile_media_service.dart';
-import 'user_avatar.dart';
+import '../personalization/providers/personalization_provider.dart';
+import 'models/user_profile.dart';
+import 'providers/user_profile_provider.dart';
+import 'services/profile_media_service.dart';
+import 'widgets/user_avatar.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});

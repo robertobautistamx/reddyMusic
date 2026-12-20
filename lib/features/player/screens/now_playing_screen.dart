@@ -5,9 +5,9 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/animations/motion_effects.dart';
-import '../../../core/audio/audio_effects_state.dart';
 import '../../../core/audio/player_provider.dart';
 import '../../../core/audio/player_state.dart';
 import '../../../core/database/app_database.dart';
@@ -40,7 +40,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   int _lastSyncedQueueIndex = -1;
   bool _isProgrammaticJump = false;
   bool _controlsVisible = true;
-  bool _touchLocked = false;
   bool _showHeartBurst = false;
   Timer? _heartTimer;
   double? _lastDoubleTapLocalX;
@@ -83,7 +82,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   }
 
   void _handleDismissDragUpdate(DragUpdateDetails details) {
-    if (_touchLocked || _isDismissing) return;
+    if (_isDismissing) return;
     if (_dragResetController.isAnimating) {
       _dragResetController.stop();
     }
@@ -92,7 +91,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
   }
 
   void _handleDismissDragEnd(DragEndDetails details, double viewportHeight) {
-    if (_touchLocked || _isDismissing) return;
+    if (_isDismissing) return;
     final velocity = details.primaryVelocity ?? 0.0;
     final threshold = viewportHeight * 0.22;
     if (_dragOffsetY.value > threshold || velocity > 420.0) {
@@ -243,169 +242,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
     );
   }
 
-  Future<void> _showQuickDesignPicker(AppPersonalization prefs) async {
-    final strings = ref.read(appStringsProvider);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          Text(
-            strings.tr('Diseño del reproductor', 'Player design'),
-            style: Theme.of(ctx).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final style in PlayerDesignStyle.curatedStyles)
-                ChoiceChip(
-                  label: Text(strings.translate(style.label)),
-                  selected: prefs.playerDesign == style,
-                  onSelected: (_) {
-                    ref
-                        .read(personalizationProvider.notifier)
-                        .modify((c) => c.copyWith(playerDesign: style));
-                    Navigator.of(ctx).pop();
-                  },
-                ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Text(
-            strings.tr(
-              'Cambio de canción por gestos',
-              'Swipe gesture track change',
-            ),
-            style: Theme.of(ctx).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final mode in PlayerScrollNavigationMode.values)
-                ChoiceChip(
-                  label: Text(strings.translate(mode.label)),
-                  selected: prefs.playerScrollMode == mode,
-                  onSelected: (_) {
-                    ref
-                        .read(personalizationProvider.notifier)
-                        .modify((c) => c.copyWith(playerScrollMode: mode));
-                    Navigator.of(ctx).pop();
-                  },
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showSpeedSheet(double currentSpeed) async {
-    final strings = ref.read(appStringsProvider);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.tr('Velocidad de reproducción', 'Playback speed'),
-              style: Theme.of(ctx).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final spd in const [0.75, 0.9, 1.0, 1.15, 1.25, 1.5, 2.0])
-                  ChoiceChip(
-                    label: Text('${spd}x'),
-                    selected: (currentSpeed - spd).abs() < 0.03,
-                    onSelected: (_) {
-                      ref.read(audioHandlerProvider).setSpeed(spd);
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showSleepTimerQuickSheet(PlayerUiState state) async {
-    final strings = ref.read(appStringsProvider);
-    final handler = ref.read(audioHandlerProvider);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.tr('Temporizador de apagado', 'Sleep timer'),
-              style: Theme.of(ctx).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final m in const [10, 15, 30, 45, 60])
-                  ActionChip(
-                    label: Text('$m min'),
-                    onPressed: () {
-                      handler.setSleepTimerDuration(Duration(minutes: m));
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-                ActionChip(
-                  label: Text(strings.tr('Al terminar canción', 'End of song')),
-                  onPressed: () {
-                    handler.setSleepTimerMode(SleepTimerMode.endOfTrack);
-                    Navigator.of(ctx).pop();
-                  },
-                ),
-                ActionChip(
-                  label: Text(strings.tr('Al terminar cola', 'End of queue')),
-                  onPressed: () {
-                    handler.setSleepTimerMode(SleepTimerMode.endOfPlaylist);
-                    Navigator.of(ctx).pop();
-                  },
-                ),
-                if (state.isSleepTimerActive)
-                  ActionChip(
-                    avatar: const Icon(Icons.close_rounded, size: 16),
-                    label: Text(strings.tr('Desactivar', 'Turn off')),
-                    onPressed: () {
-                      handler.cancelSleepTimer();
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
@@ -478,7 +314,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
         : cs.surface;
 
     final allowSwipePaging =
-        !_touchLocked &&
         (prefs.playerScrollMode == PlayerScrollNavigationMode.vertical ||
             prefs.playerScrollMode == PlayerScrollNavigationMode.horizontal) &&
         state.queue.length > 1;
@@ -561,13 +396,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                               IconButton(
                                 tooltip: strings.tr('Minimizar', 'Minimize'),
                                 icon: Icon(
-                                  Icons.keyboard_arrow_down_rounded,
+                                  LucideIcons.chevronDown,
                                   color: fgColor,
-                                  size: 30,
+                                  size: 28,
                                 ),
-                                onPressed: _touchLocked
-                                    ? null
-                                    : () => Navigator.of(context).pop(),
+                                onPressed: () => Navigator.of(context).pop(),
                               ),
                               Expanded(
                                 child: Column(
@@ -592,33 +425,14 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                   ],
                                 ),
                               ),
-                              IconButton(
-                                tooltip: strings.tr(
-                                  'Estilos y gestos',
-                                  'Styles and gestures',
-                                ),
-                                icon: Icon(
-                                  Icons.style_outlined,
-                                  color: fgColor,
-                                ),
-                                onPressed: _touchLocked
-                                    ? null
-                                    : () => _showQuickDesignPicker(prefs),
-                              ),
                               PopupMenuButton<String>(
                                 tooltip: strings.tr('Opciones', 'Options'),
                                 icon: Icon(
-                                  Icons.more_vert_rounded,
+                                  LucideIcons.ellipsisVertical,
                                   color: fgColor,
                                 ),
-                                enabled: !_touchLocked,
                                 onSelected: (value) async {
                                   switch (value) {
-                                    case 'playlist':
-                                      showAddToPlaylistSheet(
-                                        context,
-                                        track: track,
-                                      );
                                     case 'cover':
                                       try {
                                         final updated =
@@ -669,27 +483,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                               const DrivingModeScreen(),
                                         ),
                                       );
-                                    case 'lock':
-                                      setState(() => _touchLocked = true);
                                   }
                                 },
                                 itemBuilder: (_) => [
-                                  PopupMenuItem(
-                                    value: 'playlist',
-                                    child: ListTile(
-                                      dense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                      leading: const Icon(
-                                        Icons.playlist_add_rounded,
-                                      ),
-                                      title: Text(
-                                        strings.tr(
-                                          'Agregar a playlist',
-                                          'Add to playlist',
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                   PopupMenuItem(
                                     value: 'cover',
                                     child: ListTile(
@@ -718,20 +514,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         strings.tr(
                                           'Modo conducción',
                                           'Driving mode',
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'lock',
-                                    child: ListTile(
-                                      dense: true,
-                                      contentPadding: EdgeInsets.zero,
-                                      leading: const Icon(Icons.lock_outline),
-                                      title: Text(
-                                        strings.tr(
-                                          'Bloquear controles táctiles',
-                                          'Lock touch controls',
                                         ),
                                       ),
                                     ),
@@ -800,49 +582,37 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                   );
                                   return Center(
                                     child: GestureDetector(
-                                      onTap: _touchLocked
-                                          ? null
-                                          : () {
-                                              if (prefs
-                                                  .tapCoverTogglesControls) {
-                                                setState(
-                                                  () => _controlsVisible =
-                                                      !_controlsVisible,
-                                                );
-                                              }
-                                            },
-                                      onDoubleTapDown: _touchLocked
-                                          ? null
-                                          : (details) {
-                                              _lastDoubleTapLocalX =
-                                                  details.localPosition.dx;
-                                            },
-                                      onDoubleTap: _touchLocked
-                                          ? null
-                                          : () {
-                                              final tapX = _lastDoubleTapLocalX;
-                                              final zoneWidth = artworkSize;
-                                              if (tapX != null &&
-                                                  zoneWidth > 0) {
-                                                if (tapX < zoneWidth * 0.32) {
-                                                  _triggerSeekBySeconds(-10);
-                                                  return;
-                                                }
-                                                if (tapX > zoneWidth * 0.68) {
-                                                  _triggerSeekBySeconds(10);
-                                                  return;
-                                                }
-                                              }
-                                              _triggerDoubleTapFavorite(
-                                                itemTrack,
-                                              );
-                                            },
-                                      onLongPress: _touchLocked
-                                          ? null
-                                          : () => showTrackInfoSheet(
-                                              context,
-                                              itemTrack,
-                                            ),
+                                      onTap: () {
+                                        if (prefs.tapCoverTogglesControls) {
+                                          setState(
+                                            () => _controlsVisible =
+                                                !_controlsVisible,
+                                          );
+                                        }
+                                      },
+                                      onDoubleTapDown: (details) {
+                                        _lastDoubleTapLocalX =
+                                            details.localPosition.dx;
+                                      },
+                                      onDoubleTap: () {
+                                        final tapX = _lastDoubleTapLocalX;
+                                        final zoneWidth = artworkSize;
+                                        if (tapX != null && zoneWidth > 0) {
+                                          if (tapX < zoneWidth * 0.32) {
+                                            _triggerSeekBySeconds(-10);
+                                            return;
+                                          }
+                                          if (tapX > zoneWidth * 0.68) {
+                                            _triggerSeekBySeconds(10);
+                                            return;
+                                          }
+                                        }
+                                        _triggerDoubleTapFavorite(itemTrack);
+                                      },
+                                      onLongPress: () => showTrackInfoSheet(
+                                        context,
+                                        itemTrack,
+                                      ),
                                       child: AnimatedBuilder(
                                         animation: controller,
                                         child: stage,
@@ -1005,7 +775,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                           opacity: _controlsVisible ? 1.0 : 0.12,
                           duration: const Duration(milliseconds: 220),
                           child: IgnorePointer(
-                            ignoring: !_controlsVisible || _touchLocked,
+                            ignoring: !_controlsVisible,
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(22, 6, 22, 14),
                               child: Column(
@@ -1084,29 +854,24 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: isFavorite
-                                            ? strings.tr(
-                                                'Quitar de favoritos',
-                                                'Remove from favorites',
-                                              )
-                                            : strings.tr(
-                                                'Agregar a favoritos',
-                                                'Add to favorites',
-                                              ),
-                                        onPressed: () => toggleTrackFavorite(
-                                          ref,
-                                          track.copyWith(
+                                        tooltip: strings.tr(
+                                          'Guardar en Tus me gusta o playlist',
+                                          'Save to Liked songs or playlist',
+                                        ),
+                                        onPressed: () => showAddToPlaylistSheet(
+                                          context,
+                                          track: track.copyWith(
                                             isFavorite: isFavorite,
                                           ),
                                         ),
                                         icon: Icon(
                                           isFavorite
-                                              ? Icons.favorite_rounded
-                                              : Icons.favorite_border_rounded,
+                                              ? LucideIcons.circleCheck
+                                              : LucideIcons.circlePlus,
                                           color: isFavorite
                                               ? tokens.favoriteColor
                                               : fgColor,
-                                          size: 26,
+                                          size: 25,
                                         ),
                                       ),
                                     ],
@@ -1148,7 +913,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         onPressed: () =>
                                             handler.toggleShuffle(),
                                         icon: Icon(
-                                          Icons.shuffle_rounded,
+                                          LucideIcons.shuffle,
                                           color: state.shuffleEnabled
                                               ? accentColor
                                               : fgSubtle,
@@ -1159,14 +924,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                           'Anterior',
                                           'Previous',
                                         ),
-                                        iconSize: 36,
+                                        iconSize: 30,
                                         color: fgColor,
                                         onPressed: state.hasPrevious
                                             ? () => handler.skipToPrevious()
                                             : null,
-                                        icon: const Icon(
-                                          Icons.skip_previous_rounded,
-                                        ),
+                                        icon: const Icon(LucideIcons.skipBack),
                                       ),
                                       SizedBox(
                                         width: 66,
@@ -1192,10 +955,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                                 )
                                               : Icon(
                                                   state.isPlaying
-                                                      ? Icons.pause_rounded
-                                                      : Icons
-                                                            .play_arrow_rounded,
-                                                  size: 36,
+                                                      ? LucideIcons.pause
+                                                      : LucideIcons.play,
+                                                  size: 30,
                                                 ),
                                         ),
                                       ),
@@ -1204,13 +966,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                           'Siguiente',
                                           'Next',
                                         ),
-                                        iconSize: 36,
+                                        iconSize: 30,
                                         color: fgColor,
                                         onPressed: state.hasNext
                                             ? () => handler.skipToNext()
                                             : null,
                                         icon: const Icon(
-                                          Icons.skip_next_rounded,
+                                          LucideIcons.skipForward,
                                         ),
                                       ),
                                       IconButton(
@@ -1222,8 +984,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                         icon: Icon(
                                           state.repeatMode ==
                                                   RepeatModeSetting.one
-                                              ? Icons.repeat_one_rounded
-                                              : Icons.repeat_rounded,
+                                              ? LucideIcons.repeat1
+                                              : LucideIcons.repeat,
                                           color:
                                               state.repeatMode !=
                                                   RepeatModeSetting.off
@@ -1263,26 +1025,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceAround,
                                     children: [
-                                      if (prefs.showPlayerLyrics)
-                                        _ToolIconButton(
-                                          icon: Icons.lyrics_outlined,
-                                          label: strings.tr('Letras', 'Lyrics'),
-                                          color: fgSubtle,
-                                          onTap: () => Navigator.of(context)
-                                              .push(
-                                                MaterialPageRoute<void>(
-                                                  builder: (_) =>
-                                                      const LyricsScreen(),
-                                                ),
-                                              ),
-                                        ),
                                       if (prefs.showPlayerEqualizer)
                                         _ToolIconButton(
-                                          icon: Icons.equalizer_rounded,
+                                          icon: LucideIcons.slidersHorizontal,
                                           label: strings.tr('Audio', 'Audio'),
-                                          color:
-                                              state.effects.equalizerEnabled ||
-                                                  state.isAbLoopActive
+                                          color: state.effects.crossfadeSeconds > 0 ||
+                                                  state.isSleepTimerActive
                                               ? accentColor
                                               : fgSubtle,
                                           onTap: () => Navigator.of(context).push(
@@ -1292,44 +1040,9 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                                             ),
                                           ),
                                         ),
-                                      if (prefs.showPlayerSleepTimer)
-                                        _ToolIconButton(
-                                          icon: Icons.bedtime_outlined,
-                                          label: state.isSleepTimerActive
-                                              ? (state.sleepTimerRemaining !=
-                                                        null
-                                                    ? formatDurationMs(
-                                                        state
-                                                            .sleepTimerRemaining!
-                                                            .inMilliseconds,
-                                                      )
-                                                    : strings.tr(
-                                                        'Activo',
-                                                        'Active',
-                                                      ))
-                                              : strings.tr('Timer', 'Timer'),
-                                          color: state.isSleepTimerActive
-                                              ? accentColor
-                                              : fgSubtle,
-                                          onTap: () =>
-                                              _showSleepTimerQuickSheet(state),
-                                        ),
-                                      _ToolIconButton(
-                                        icon: Icons.speed_rounded,
-                                        label:
-                                            '${state.effects.speed.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '')}x',
-                                        color:
-                                            (state.effects.speed - 1.0).abs() >
-                                                0.01
-                                            ? accentColor
-                                            : fgSubtle,
-                                        onTap: () => _showSpeedSheet(
-                                          state.effects.speed,
-                                        ),
-                                      ),
                                       if (prefs.showPlayerQueue)
                                         _ToolIconButton(
-                                          icon: Icons.queue_music_rounded,
+                                          icon: LucideIcons.listMusic,
                                           label: strings.tr('Cola', 'Queue'),
                                           color: fgSubtle,
                                           onTap: () => showQueueSheet(context),
@@ -1348,52 +1061,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
               },
             ),
           ),
-
-          if (_touchLocked)
-            Positioned.fill(
-              child: Container(
-                color: Colors.black.withAlpha(110),
-                alignment: Alignment.bottomCenter,
-                padding: const EdgeInsets.only(bottom: 42),
-                child: GestureDetector(
-                  onLongPress: () => setState(() => _touchLocked = false),
-                  child: FilledButton.tonalIcon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            strings.tr(
-                              'Mantén presionado el botón para desbloquear los controles.',
-                              'Press and hold the button to unlock controls.',
-                            ),
-                          ),
-                          duration: const Duration(seconds: 2),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.lock_open_rounded),
-                    label: Text(
-                      strings.tr(
-                        'Mantén presionado para desbloquear',
-                        'Press and hold to unlock',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onVerticalDragUpdate: _touchLocked ? null : _handleDismissDragUpdate,
-      onVerticalDragEnd: _touchLocked
-          ? null
-          : (details) => _handleDismissDragEnd(details, viewportHeight),
-      onVerticalDragCancel: _touchLocked ? null : _animateDragBackToZero,
+      onVerticalDragUpdate: _handleDismissDragUpdate,
+      onVerticalDragEnd: (details) =>
+          _handleDismissDragEnd(details, viewportHeight),
+      onVerticalDragCancel: _animateDragBackToZero,
       child: ValueListenableBuilder<double>(
         valueListenable: _dragOffsetY,
         child: playerScaffold,

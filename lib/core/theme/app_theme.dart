@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../features/personalization/models/personalization_models.dart';
 import 'cover_palette_service.dart';
@@ -221,10 +222,53 @@ abstract final class AppTheme {
       iconColor: iconColor,
     );
 
+    final fontFamily = GoogleFonts.plusJakartaSans().fontFamily;
+    final baseTheme = ThemeData(
+      useMaterial3: true,
+      brightness: effectiveBrightness,
+      colorScheme: colorScheme,
+    );
+    final jakartaBase = baseTheme.textTheme.apply(
+      fontFamily: fontFamily,
+      bodyColor: onSurfaceColor,
+      displayColor: onSurfaceColor,
+    );
+    final textTheme = jakartaBase.copyWith(
+      headlineMedium: jakartaBase.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.6,
+        height: 1.2,
+      ),
+      titleLarge: jakartaBase.titleLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        height: 1.25,
+      ),
+      titleMedium: jakartaBase.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        height: 1.3,
+      ),
+      titleSmall: jakartaBase.titleSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
+      ),
+      labelLarge: jakartaBase.labelLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.0,
+      ),
+      labelMedium: jakartaBase.labelMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.1,
+      ),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: effectiveBrightness,
       colorScheme: colorScheme,
+      fontFamily: fontFamily,
+      textTheme: textTheme,
       scaffoldBackgroundColor: scaffoldBg,
       extensions: [tokens],
       iconTheme: IconThemeData(color: iconColor),
@@ -234,11 +278,11 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: onSurfaceColor,
-        titleTextStyle: TextStyle(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: onSurfaceColor,
-          fontSize: 22,
+          fontSize: 21,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
+          letterSpacing: -0.45,
         ),
       ),
       cardTheme: CardThemeData(
@@ -263,6 +307,116 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryColor,
+          side: BorderSide(color: primaryColor.withAlpha(115)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: primaryColor),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: buttonColor,
+        foregroundColor: CoverPalette.bestOnColor(buttonColor),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colorScheme.surfaceContainerLow,
+        selectedColor: selectedColor,
+        checkmarkColor: primaryColor,
+        labelStyle: GoogleFonts.plusJakartaSans(
+          color: onSurfaceColor,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: GoogleFonts.plusJakartaSans(
+          color: primaryColor,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+        side: BorderSide(color: colorScheme.outlineVariant.withAlpha(90)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return CoverPalette.bestOnColor(primaryColor);
+          }
+          return colorScheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return primaryColor;
+          return colorScheme.surfaceContainerHighest;
+        }),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: progressBarColor,
+        thumbColor: progressBarColor,
+        inactiveTrackColor: primaryColor.withAlpha(55),
+        overlayColor: primaryColor.withAlpha(32),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: progressBarColor,
+        linearTrackColor: primaryColor.withAlpha(40),
+        circularTrackColor: primaryColor.withAlpha(30),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colorScheme.outlineVariant.withAlpha(70)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: colorScheme.onSurfaceVariant.withAlpha(120),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppTokens.radiusSheet),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTokens.radiusSurface + 4),
+        ),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        interactive: true,
+        thumbVisibility: const WidgetStatePropertyAll(true),
+        radius: const Radius.circular(999),
+        crossAxisMargin: 3,
+        mainAxisMargin: 4,
+        thickness: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged)) return 8.0;
+          if (states.contains(WidgetState.hovered)) return 6.5;
+          return 4.5;
+        }),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged)) return primaryColor;
+          if (states.contains(WidgetState.hovered)) {
+            return primaryColor.withAlpha(220);
+          }
+          return primaryColor.withAlpha(165);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.dragged) ||
+              states.contains(WidgetState.hovered)) {
+            return primaryColor.withAlpha(32);
+          }
+          return primaryColor.withAlpha(18);
+        }),
+        trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: navColor,
         height: 66,
@@ -277,10 +431,11 @@ abstract final class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
-          return TextStyle(
+          return GoogleFonts.plusJakartaSans(
             color: isSelected ? primaryColor : colorScheme.onSurfaceVariant,
-            fontSize: 12,
+            fontSize: 11.5,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            letterSpacing: -0.1,
           );
         }),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -290,13 +445,15 @@ abstract final class AppTheme {
         indicatorColor: selectedColor,
         selectedIconTheme: IconThemeData(color: primaryColor),
         unselectedIconTheme: IconThemeData(color: iconColor),
-        selectedLabelTextStyle: TextStyle(
+        selectedLabelTextStyle: GoogleFonts.plusJakartaSans(
           color: primaryColor,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.1,
         ),
-        unselectedLabelTextStyle: TextStyle(
+        unselectedLabelTextStyle: GoogleFonts.plusJakartaSans(
           color: colorScheme.onSurfaceVariant,
           fontWeight: FontWeight.w500,
+          letterSpacing: -0.1,
         ),
       ),
       dividerTheme: DividerThemeData(

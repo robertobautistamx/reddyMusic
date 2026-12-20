@@ -1,16 +1,18 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/audio/player_provider.dart';
 import '../../features/favorites/favorites_screen.dart';
 import '../../features/home/home_screen.dart';
-import '../../features/library/library_screen.dart';
 import '../../features/library/screens/library_section_screen.dart';
 import '../../features/library/providers/library_providers.dart';
+import '../../features/personalization/models/personalization_models.dart';
 import '../../features/personalization/personalization_screen.dart';
 import '../../features/personalization/providers/personalization_provider.dart';
 import '../../features/player/widgets/desktop_keyboard_shortcuts.dart';
@@ -38,13 +40,18 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
 
   int _selectedIndex = 0;
   bool _initializedTab = false;
-  int _libraryInitialTab = 0;
-  int _libraryVersion = 0;
+  final ValueNotifier<int> _scrollTopTick = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     _checkAndroidLaunchShortcut();
+  }
+
+  @override
+  void dispose() {
+    _scrollTopTick.dispose();
+    super.dispose();
   }
 
   Future<void> _checkAndroidLaunchShortcut() async {
@@ -137,6 +144,10 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
   }
 
   void _onDestinationSelected(int index) {
+    if (index == _selectedIndex) {
+      _scrollTopTick.value++;
+      return;
+    }
     setState(() {
       _selectedIndex = index;
       _initializedTab = true;
@@ -147,6 +158,9 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
   Widget build(BuildContext context) {
     final prefs = ref.watch(activePersonalizationProvider);
     final strings = ref.watch(appStringsProvider);
+    final currentCoverPath = ref.watch(
+      playerStateProvider.select((s) => s.currentTrack?.coverPath),
+    );
 
     if (!_initializedTab) {
       _selectedIndex = prefs.initialTabIndex.clamp(0, 4);
@@ -156,32 +170,32 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
     final destinations = <_NavItem>[
       _NavItem(
         label: strings.navHome,
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home_rounded,
+        icon: LucideIcons.house,
+        selectedIcon: LucideIcons.house,
       ),
       if (prefs.showSongsTab)
         _NavItem(
           label: strings.tr('Canciones', 'Songs'),
-          icon: Icons.music_note_outlined,
-          selectedIcon: Icons.music_note_rounded,
+          icon: LucideIcons.music,
+          selectedIcon: LucideIcons.music,
         ),
       if (prefs.showArtistsTab)
         _NavItem(
           label: strings.tr('Artistas', 'Artists'),
-          icon: Icons.person_outline_rounded,
-          selectedIcon: Icons.person_rounded,
+          icon: LucideIcons.userRound,
+          selectedIcon: LucideIcons.userRound,
         ),
       if (prefs.showAlbumsTab)
         _NavItem(
           label: strings.tr('Álbumes', 'Albums'),
-          icon: Icons.album_outlined,
-          selectedIcon: Icons.album_rounded,
+          icon: LucideIcons.disc3,
+          selectedIcon: LucideIcons.disc3,
         ),
       if (prefs.showPlaylistsTab)
         _NavItem(
           label: strings.navPlaylists,
-          icon: Icons.queue_music_outlined,
-          selectedIcon: Icons.queue_music_rounded,
+          icon: LucideIcons.listMusic,
+          selectedIcon: LucideIcons.listMusic,
         ),
     ];
 
@@ -211,16 +225,19 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         LibrarySectionScreen(
           kind: LibrarySectionKind.tracks,
           onOpenSearch: _openSearch,
+          scrollToTopListenable: _scrollTopTick,
         ),
       if (prefs.showArtistsTab)
         LibrarySectionScreen(
           kind: LibrarySectionKind.artists,
           onOpenSearch: _openSearch,
+          scrollToTopListenable: _scrollTopTick,
         ),
       if (prefs.showAlbumsTab)
         LibrarySectionScreen(
           kind: LibrarySectionKind.albums,
           onOpenSearch: _openSearch,
+          scrollToTopListenable: _scrollTopTick,
         ),
       if (prefs.showPlaylistsTab) const PlaylistsScreen(),
     ];
@@ -234,7 +251,36 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         final isDesktopLayout = constraints.maxWidth >= kDesktopBreakpoint;
         final isExtendedRail = constraints.maxWidth >= kExpandedRailBreakpoint;
 
-        final content = IndexedStack(index: _selectedIndex, children: pages);
+        final showCoverBackdrop =
+            currentCoverPath != null &&
+            currentCoverPath.isNotEmpty &&
+            prefs.playerBlurBackground &&
+            !prefs.reduceHeavyEffects &&
+            prefs.themePreset != ThemePresetId.amoled;
+        final content = Stack(
+          fit: StackFit.expand,
+          children: [
+            if (showCoverBackdrop)
+              IgnorePointer(
+                child: RepaintBoundary(
+                  child: Opacity(
+                    opacity: 0.14,
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                      child: Image.file(
+                        File(currentCoverPath),
+                        fit: BoxFit.cover,
+                        cacheWidth: 96,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            IndexedStack(index: _selectedIndex, children: pages),
+          ],
+        );
 
         if (isDesktopLayout) {
           return DesktopKeyboardShortcuts(

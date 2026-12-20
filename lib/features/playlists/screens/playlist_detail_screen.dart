@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +19,6 @@ enum _DetailMenuAction {
   changeCover,
   clearCover,
   duplicate,
-  exportM3u8,
   delete,
 }
 
@@ -48,14 +44,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(playlist?.name ?? strings.tr('Playlist', 'Playlist')),
+        title: Text(strings.tr('Mis playlists', 'My playlists')),
         actions: [
-          if (playlist != null) ...[
-            IconButton(
-              tooltip: strings.tr('Editar playlist', 'Edit playlist'),
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => _editPlaylist(context, ref, playlist),
-            ),
+          if (playlist != null)
             PopupMenuButton<_DetailMenuAction>(
               tooltip: strings.tr('Más opciones', 'More options'),
               onSelected: (action) =>
@@ -98,15 +89,6 @@ class PlaylistDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 PopupMenuItem(
-                  value: _DetailMenuAction.exportM3u8,
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.download_outlined),
-                    title: Text(strings.tr('Exportar M3U8', 'Export M3U8')),
-                  ),
-                ),
-                PopupMenuItem(
                   value: _DetailMenuAction.delete,
                   child: ListTile(
                     dense: true,
@@ -119,7 +101,6 @@ class PlaylistDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-          ],
         ],
       ),
       bottomNavigationBar: const MiniPlayer(),
@@ -424,8 +405,6 @@ class PlaylistDetailScreen extends ConsumerWidget {
             ),
           );
         }
-      case _DetailMenuAction.exportM3u8:
-        await _exportM3u8(context, ref, playlist);
       case _DetailMenuAction.delete:
         await _deletePlaylist(context, ref, playlist);
     }
@@ -450,61 +429,6 @@ class PlaylistDetailScreen extends ConsumerWidget {
     await ref
         .read(playlistsDaoProvider)
         .updateCustomCover(playlistId: playlist.id, coverPath: path);
-  }
-
-  Future<void> _exportM3u8(
-    BuildContext context,
-    WidgetRef ref,
-    Playlist playlist,
-  ) async {
-    final strings = ref.read(appStringsProvider);
-    final content = await ref
-        .read(playlistsDaoProvider)
-        .buildM3u8Content(playlist.id);
-    final safeName = playlist.name.replaceAll(RegExp(r'[^\w\- ]'), '_');
-    final savedUri = await FilePicker.saveFile(
-      dialogTitle: strings.tr('Exportar playlist M3U8', 'Export M3U8 playlist'),
-      fileName: '$safeName.m3u8',
-      bytes: Uint8List.fromList(utf8.encode(content)),
-      mimeType: 'audio/x-mpegurl',
-    );
-    if (savedUri == null) return;
-
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            strings.tr(
-              'Playlist exportada en formato M3U8.',
-              'Playlist exported in M3U8 format.',
-            ),
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  Future<void> _editPlaylist(
-    BuildContext context,
-    WidgetRef ref,
-    Playlist playlist,
-  ) async {
-    final result = await showPlaylistEditorDialog(
-      context,
-      initialName: playlist.name,
-      initialDescription: playlist.description,
-      isEditing: true,
-    );
-    if (result == null) return;
-
-    await ref
-        .read(playlistsDaoProvider)
-        .updatePlaylist(
-          playlistId: playlist.id,
-          name: result.name,
-          description: result.description,
-        );
   }
 
   Future<void> _deletePlaylist(
